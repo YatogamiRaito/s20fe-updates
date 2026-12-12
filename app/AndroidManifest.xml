@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.RECOVERY" />
     <uses-permission android:name="android.permission.ACCESS_CACHE_FILESYSTEM" />
     <uses-permission android:name="android.permission.REBOOT" />
+    <!-- self-update: lets this app ask Android to install its own new version (the user confirms) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- lets a later self-update go through without a prompt once this app is the installer of record -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <application
         android:label="Kernel updates"
         android:icon="@android:drawable/stat_sys_download"

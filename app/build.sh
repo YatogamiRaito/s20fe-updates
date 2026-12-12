@@ -5,17 +5,22 @@
 #   SIGN_KEY      signing key without extension (.pk8 + .x509.pem). Not the platform key: a platform-signed
 #                 app runs as platform_app, which SELinux does not let find the recovery service.
 #   OTA_PUBKEY    PEM public key that signs updates.json
-#   CLANG         clang for the native block-map helper (default: the kernel toolchain)
-#   VERSION_CODE / VERSION_NAME
+#   CLANG         clang for the native block-map helper (default: clang from PATH; needs an aarch64 target and lld)
+#   OTA_DEFAULT_URL  where the list is read from when the ROM does not set ro.s20fe.ota_url
+#   OUT           output apk (default: ./dist/S20FEUpdates.apk)
+#   VERSION_CODE / VERSION_NAME   must grow with every release (the self-update compares version codes)
 set -euo pipefail
 M="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 : "${BUILD_TOOLS:?}" "${FRAMEWORK_RES:?}" "${SIGN_KEY:?}" "${OTA_PUBKEY:?}"
-CLANG="${CLANG:-$HOME/rom/toolchains/clang-r547379/bin/clang}"
-VERSION_CODE="${VERSION_CODE:-1}"; VERSION_NAME="${VERSION_NAME:-1}"
+CLANG="${CLANG:-clang}"
+OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
+OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
+VERSION_CODE="${VERSION_CODE:-9}"; VERSION_NAME="${VERSION_NAME:-2.0.0}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/stubs" "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
-printf 'package io.github.yatogamiraito.s20feupdates;\nfinal class Config { static final String OTA_PUBKEY = "%s"; }\n' "$PUB" \
+printf 'package io.github.yatogamiraito.s20feupdates;\nfinal class Config { static final String OTA_PUBKEY = "%s"; static final String DEFAULT_URL = "%s"; }\n' "$PUB" "$OTA_DEFAULT_URL" \
     > "$W/gen/io/github/yatogamiraito/s20feupdates/Config.java"
 javac --release 11 -nowarn -d "$W/stubs" $(find "$M/stubs" -name '*.java')
 javac --release 11 -Xlint:-options -cp "$W/stubs" -d "$W/classes" \
@@ -39,6 +44,6 @@ if "$(dirname "$CLANG")/llvm-readelf" -d "$SO" | grep -q NEEDED; then echo "libk
 "$BUILD_TOOLS/zipalign" -f -P 16 4 "$W/base.apk" "$W/aligned.apk"
 "$BUILD_TOOLS/zipalign" -c -P 16 4 "$W/aligned.apk"
 "$BUILD_TOOLS/apksigner" sign --key "$SIGN_KEY.pk8" --cert "$SIGN_KEY.x509.pem" \
-    --out "$M/S20FEUpdates.apk" "$W/aligned.apk"
-"$BUILD_TOOLS/apksigner" verify "$M/S20FEUpdates.apk"
-sha256sum "$M/S20FEUpdates.apk"
+    --out "$OUT" "$W/aligned.apk"
+"$BUILD_TOOLS/apksigner" verify --print-certs "$OUT" | head -3
+sha256sum "$OUT"; ls -l "$OUT" | awk '{print $5, "bytes"}'

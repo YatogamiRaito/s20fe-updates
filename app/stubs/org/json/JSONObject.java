@@ -8,4 +8,6 @@ public class JSONObject {
     public boolean optBoolean(String k, boolean d) { throw new RuntimeException("stub"); }
     public JSONArray getJSONArray(String k) throws JSONException { throw new RuntimeException("stub"); }
     public JSONArray optJSONArray(String k) { throw new RuntimeException("stub"); }
+    public JSONObject optJSONObject(String k) { throw new RuntimeException("stub"); }
+    public long optLong(String k, long d) { throw new RuntimeException("stub"); }
 }
