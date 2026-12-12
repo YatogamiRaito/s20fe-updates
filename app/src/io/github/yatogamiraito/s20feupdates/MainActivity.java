@@ -26,10 +26,17 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.os.BatteryManager;
 import android.os.Bundle;
+import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.ViewGroup;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -76,106 +83,341 @@ public class MainActivity extends Activity {
     /** Writes the AOSP block map of zipFd (on the unencrypted /cache) to mapFd; ranges or a negative error. */
     static native int makeBlockMap(int zipFd, long size, int mapFd);
 
-    TextView status;
-    Button checkBtn, installBtn, appBtn, channelBtn;
+    static final String URL_PROJECT = "https://github.com/YatogamiRaito/s20fe-oneui9";
+    static final String URL_KERNEL = "https://github.com/YatogamiRaito/s20fe-kernel";
+    static final String URL_ISSUES = "https://github.com/YatogamiRaito/s20fe-oneui9/issues";
+
     SharedPreferences prefs;
     volatile JSONObject chosen;
     volatile JSONObject appUpdate;
     volatile boolean busy;
+    volatile boolean errorShown;
     boolean armed;
     BroadcastReceiver appReceiver;
+    float density = 1f;
+
+    // views
+    TextView channelValue, statusLine, infoText, progressText, log;
+    ProgressBar progress;
+    Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn;
+    LinearLayout aboutCard;
+
+    int dp(int v) { return Math.round(v * density); }
+
+    TextView text(String s, float size, int colorRes, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(getColor(colorRes));
+        if (bold) t.setTypeface(null, Typeface.BOLD);
+        return t;
+    }
+
+    LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(getColor(R.color.card));
+        g.setCornerRadius(dp(20));
+        c.setBackground(g);
+        return c;
+    }
+
+    void addCard(LinearLayout parent, LinearLayout card) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dp(12));
+        parent.addView(card, lp);
+    }
+
+    void addRow(LinearLayout card, int labelRes, String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        TextView l = text(getString(labelRes), 14f, R.color.text_secondary, false);
+        TextView v = text(value, 14f, R.color.text_primary, false);
+        v.setTextIsSelectable(true);
+        row.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.34f));
+        row.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.66f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(3), 0, dp(3));
+        card.addView(row, lp);
+    }
+
+    void addTitle(LinearLayout card, int res) {
+        TextView t = text(getString(res), 16f, R.color.text_primary, true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dp(8));
+        card.addView(t, lp);
+    }
+
+    Button button(int res, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(res);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    void addButton(LinearLayout card, Button b) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(6), 0, 0);
+        card.addView(b, lp);
+    }
+
+    void link(LinearLayout card, int res, final String url) {
+        TextView t = text(getString(res), 15f, R.color.accent, false);
+        t.setPadding(0, dp(8), 0, dp(8));
+        t.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Throwable e) { Log.i(TAG, "no browser: " + e); }
+            }
+        });
+        card.addView(t);
+    }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setTitle("Kernel updates");
+        setTitle(getString(R.string.app_name));
+        density = getResources().getDisplayMetrics().density;
         prefs = getSharedPreferences("s20fe", 0);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(32, 32, 32, 32);
-        checkBtn = new Button(this);
-        checkBtn.setText("Check for updates");
-        installBtn = new Button(this);
-        installBtn.setText("Install");
-        installBtn.setEnabled(false);
-        appBtn = new Button(this);
-        appBtn.setText("Update app");
-        appBtn.setEnabled(false);
-        channelBtn = new Button(this);
-        status = new TextView(this);
-        status.setTextSize(14f);
-        status.setTextIsSelectable(true);
-        status.setPadding(0, 24, 0, 0);
-        root.addView(checkBtn);
-        root.addView(installBtn);
-        root.addView(appBtn);
-        root.addView(channelBtn);
-        root.addView(status);
-        ScrollView sv = new ScrollView(this);
-        sv.setFitsSystemWindows(true);
-        sv.addView(root);
-        setContentView(sv);
-        showChannel();
+        root.setPadding(dp(16), dp(12), dp(16), dp(24));
 
-        checkBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startCheck(); }
+        // header: logo + title + About
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.raito_logo);
+        logo.setContentDescription(getString(R.string.logo_desc));
+        head.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        TextView title = text(getString(R.string.app_name), 22f, R.color.text_primary, true);
+        title.setPadding(dp(12), 0, 0, 0);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        aboutBtn = button(R.string.btn_about, new View.OnClickListener() {
+            public void onClick(View v) {
+                aboutCard.setVisibility(aboutCard.isShown() ? View.GONE : View.VISIBLE);
+            }
         });
-        channelBtn.setOnClickListener(new View.OnClickListener() {
+        head.addView(aboutBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.setMargins(0, 0, 0, dp(12));
+        root.addView(head, hlp);
+
+        // About (hidden until the header button is tapped)
+        aboutCard = card();
+        addTitle(aboutCard, R.string.card_about);
+        aboutCard.addView(text(getString(R.string.about_dev), 14f, R.color.text_primary, false));
+        aboutCard.addView(text(getString(R.string.about_rom), 14f, R.color.text_primary, false));
+        aboutCard.addView(text(getString(R.string.about_version, ownVersionName(), (int) ownVersionCode()), 14f, R.color.text_primary, false));
+        aboutCard.addView(text(getString(R.string.about_license), 14f, R.color.text_secondary, false));
+        aboutCard.addView(text(getString(R.string.about_thanks), 14f, R.color.text_secondary, false));
+        link(aboutCard, R.string.link_project, URL_PROJECT);
+        link(aboutCard, R.string.link_kernel, URL_KERNEL);
+        link(aboutCard, R.string.link_issues, URL_ISSUES);
+        aboutCard.setVisibility(View.GONE);
+        addCard(root, aboutCard);
+
+        // This device
+        LinearLayout dev = card();
+        addTitle(dev, R.string.card_device);
+        addRow(dev, R.string.lbl_model, prop("ro.boot.bootloader", "?"));
+        addRow(dev, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
+        addRow(dev, R.string.lbl_kernel, kernelRelease());
+        addRow(dev, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
+        chChannelRow(dev);
+        addCard(root, dev);
+
+        // Updates
+        LinearLayout upd = card();
+        addTitle(upd, R.string.card_updates);
+        statusLine = text(getString(R.string.status_idle), 15f, R.color.text_primary, false);
+        upd.addView(statusLine);
+        infoText = text("", 13f, R.color.text_secondary, false);
+        infoText.setTextIsSelectable(true);
+        infoText.setVisibility(View.GONE);
+        upd.addView(infoText);
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(1000);
+        progress.setVisibility(View.GONE);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.setMargins(0, dp(10), 0, 0);
+        upd.addView(progress, plp);
+        progressText = text("", 13f, R.color.text_secondary, false);
+        progressText.setVisibility(View.GONE);
+        upd.addView(progressText);
+        checkBtn = button(R.string.btn_check, new View.OnClickListener() { public void onClick(View v) { startCheck(); } });
+        addButton(upd, checkBtn);
+        installBtn = button(R.string.btn_install, new View.OnClickListener() {
+            public void onClick(View v) {
+                if (busy || chosen == null) return;
+                if (!armed) {
+                    armed = true;
+                    installBtn.setText(R.string.btn_install_confirm);
+                    return;
+                }
+                startInstall();
+            }
+        });
+        installBtn.setVisibility(View.GONE);
+        addButton(upd, installBtn);
+        appBtn = button(R.string.btn_update_app, new View.OnClickListener() {
+            public void onClick(View v) {
+                if (busy || appUpdate == null) return;
+                startAppInstall();
+            }
+        });
+        appBtn.setVisibility(View.GONE);
+        addButton(upd, appBtn);
+        channelBtn = button(R.string.btn_to_test, new View.OnClickListener() {
             public void onClick(View v) {
                 if (busy) return;
                 prefs.edit().putBoolean("test", !testChannel()).apply();
                 showChannel();
                 chosen = null;
                 appUpdate = null;
-                installBtn.setEnabled(false);
-                appBtn.setEnabled(false);
+                installBtn.setVisibility(View.GONE);
+                appBtn.setVisibility(View.GONE);
+                infoText.setVisibility(View.GONE);
+                setStatus(getString(R.string.status_idle), R.color.text_primary);
             }
         });
-        installBtn.setOnClickListener(new View.OnClickListener() {
+        addButton(upd, channelBtn);
+        showChannel();
+        detailsBtn = button(R.string.details_show, new View.OnClickListener() {
             public void onClick(View v) {
-                if (busy || chosen == null) return;
-                if (!armed) {
-                    armed = true;
-                    installBtn.setText("Tap again: download, reboot to recovery and install");
-                    return;
-                }
-                startInstall();
+                boolean show = !log.isShown();
+                log.setVisibility(show ? View.VISIBLE : View.GONE);
+                detailsBtn.setText(show ? R.string.details_hide : R.string.details_show);
             }
         });
-        appBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (busy || appUpdate == null) return;
-                startAppInstall();
-            }
-        });
+        addButton(upd, detailsBtn);
+        log = text("", 12f, R.color.text_secondary, false);
+        log.setTextIsSelectable(true);
+        log.setVisibility(View.GONE);
+        upd.addView(log);
+        addCard(root, upd);
 
+        // Last install result
         if (!busy) { PART.delete(); }
+        addCard(root, resultCard());
+
+        ScrollView sv = new ScrollView(this);
+        sv.setFitsSystemWindows(true);
+        sv.setBackgroundColor(getColor(R.color.bg));
+        sv.addView(root);
+        setContentView(sv);
         say("App: " + ownVersionName() + " (" + ownVersionCode() + ")");
-        say("ROM: " + prop("ro.unica.version", "?") + "  (kernel ABI " + prop("ro.s20fe.rom_abi", "none") + ")");
-        say("Model: " + prop("ro.boot.bootloader", "?"));
-        say("Kernel: " + kernelRelease());
+    }
+
+    void chChannelRow(LinearLayout dev) {
+        channelValue = text("", 14f, R.color.text_primary, false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(text(getString(R.string.lbl_channel), 14f, R.color.text_secondary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.34f));
+        row.addView(channelValue, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.66f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(3), 0, dp(3));
+        dev.addView(row, lp);
+    }
+
+    /** The recovery's results, one coloured line per message, with a colour strip for the overall outcome. */
+    LinearLayout resultCard() {
+        LinearLayout card = card();
+        addTitle(card, R.string.card_result);
         String mine = prefs.getString("install_id", "");
+        boolean any = false, anyErr = false, anyOk = false;
         for (String f : RESULT_FILES) {
             String s = readSmall(new File(f));
-            if (s == null) continue;
-            // a result written by an install this app did not start (or before the last one) must not be
-            // taken for the last install's result
+            if (s == null || s.trim().isEmpty()) continue;
+            any = true;
             String id = lineValue(s, "install_id");
-            String note = id.isEmpty() ? "" : (id.equals(mine) ? ", from the last install started here" : ", from an OLDER install");
-            say("\nLast recovery result (" + f + note + "):\n" + s.trim());
+            String who = id.isEmpty() ? "" : (id.equals(mine) ? " · " + getString(R.string.result_mine) : " · " + getString(R.string.result_older));
+            card.addView(text(new File(f).getName() + who, 12f, R.color.text_secondary, false));
+            for (String line : s.trim().split("\n")) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("****") || line.startsWith("install_id=")) continue;
+                int color = R.color.text_primary;
+                String low = line.toLowerCase();
+                String mark = "  ";
+                if (low.startsWith("error") || line.startsWith("!!!") || low.contains("restore failed")) { color = R.color.err; mark = "✗ "; anyErr = true; }
+                else if (low.contains("kernel installed") || low.contains("installed by recovery") || low.contains("matches the app")) { color = R.color.ok; mark = "✓ "; anyOk = true; }
+                else if (low.startsWith("nothing was written") || low.startsWith("no expectation") || low.contains("already installed") || low.startsWith("note")) { color = R.color.warn; mark = "! "; }
+                TextView t = text(mark + line, 13f, color, false);
+                t.setTextIsSelectable(true);
+                card.addView(t);
+            }
         }
-        say("");
+        if (!any) card.addView(text(getString(R.string.result_none), 14f, R.color.text_secondary, false));
+        int strip = anyErr ? R.color.err : (anyOk ? R.color.ok : R.color.neutral);
+        View bar = new View(this);
+        bar.setBackgroundColor(getColor(strip));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
+        blp.setMargins(0, dp(10), 0, 0);
+        card.addView(bar, blp);
+        return card;
     }
 
     boolean testChannel() { return prefs.getBoolean("test", false); }
 
     void showChannel() {
-        channelBtn.setText(testChannel() ? "Channel: test (tap for stable)" : "Channel: stable (tap for test)");
+        channelValue.setText(testChannel() ? R.string.channel_test : R.string.channel_stable);
+        channelBtn.setText(testChannel() ? R.string.btn_to_stable : R.string.btn_to_test);
     }
 
+    /** Technical log (the "details" text) and, for errors, a clear one-sentence message in the Updates card. */
     void say(final String s) {
         Log.i(TAG, s);
-        runOnUiThread(new Runnable() { public void run() { status.append(s + "\n"); } });
+        runOnUiThread(new Runnable() { public void run() { log.append(s + "\n"); } });
+        if (s.startsWith("ERROR:")) { errorShown = true; showError(s); }
+    }
+
+    void showError(String technical) {
+        String low = technical.toLowerCase();
+        int r = R.string.err_generic;
+        if (low.contains("battery")) r = R.string.err_battery;
+        else if (low.contains("free space")) r = R.string.err_space;
+        else if (low.contains("signature")) r = R.string.err_signature;
+        else if (low.contains("damaged")) r = R.string.err_download;
+        else if (low.contains("unknownhost") || low.contains("http ") || low.contains("timeout") || low.contains("connect")) r = R.string.err_network;
+        setStatus(getString(r), R.color.err);
+    }
+
+    void setStatus(final String msg, final int colorRes) {
+        runOnUiThread(new Runnable() {
+            public void run() { statusLine.setText(msg); statusLine.setTextColor(getColor(colorRes)); }
+        });
+    }
+
+    void setInfo(final String msg) {
+        runOnUiThread(new Runnable() {
+            public void run() { infoText.setText(msg); infoText.setVisibility(msg.isEmpty() ? View.GONE : View.VISIBLE); }
+        });
+    }
+
+    /** A stage with an indeterminate bar. */
+    void stage(final int res) {
+        setStatus(getString(res), R.color.text_primary);
+        runOnUiThread(new Runnable() {
+            public void run() { progress.setIndeterminate(true); progress.setVisibility(View.VISIBLE); progressText.setVisibility(View.GONE); }
+        });
+    }
+
+    /** Real download progress. */
+    void progress(final long got, final long size) {
+        final int per = size > 0 ? (int) (got * 1000 / size) : 0;
+        runOnUiThread(new Runnable() {
+            public void run() {
+                progress.setIndeterminate(false);
+                progress.setMax(1000);
+                progress.setProgress(per);
+                progress.setVisibility(View.VISIBLE);
+                progressText.setText(getString(R.string.progress_fmt, per / 10, (int) (got >> 20), (int) (size >> 20)));
+                progressText.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     void ui(final boolean busyNow, final boolean canInstall) {
@@ -185,8 +427,11 @@ public class MainActivity extends Activity {
                 checkBtn.setEnabled(!busyNow);
                 channelBtn.setEnabled(!busyNow);
                 installBtn.setEnabled(!busyNow && canInstall);
+                installBtn.setVisibility(canInstall ? View.VISIBLE : View.GONE);
                 appBtn.setEnabled(!busyNow && appUpdate != null);
-                if (!canInstall) { armed = false; installBtn.setText("Install"); }
+                appBtn.setVisibility(appUpdate != null ? View.VISIBLE : View.GONE);
+                if (!busyNow) { progress.setVisibility(View.GONE); progressText.setVisibility(View.GONE); }
+                if (!canInstall) { armed = false; installBtn.setText(R.string.btn_install); }
             }
         });
     }
@@ -194,14 +439,39 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- check
 
     void startCheck() {
+        errorShown = false;
         ui(true, false);
+        stage(R.string.stage_checking);
         new Thread(new Runnable() {
             public void run() {
                 boolean ok = false;
                 try { ok = check(); } catch (Throwable t) { say("ERROR: " + t); }
+                if (!errorShown) summarize();
                 ui(false, ok);
             }
         }).start();
+    }
+
+    /** One-line outcome and the installed/available versions after a check. */
+    void summarize() {
+        JSONObject k = chosen, a = appUpdate;
+        StringBuilder sb = new StringBuilder();
+        if (k != null) {
+            sb.append(getString(R.string.info_installed, kernelRelease())).append('\n');
+            sb.append(getString(R.string.info_available, k.optString("kernel_release", "?")));
+            String n = k.optString("notes", "");
+            if (!n.isEmpty()) sb.append("\n\n").append(n);
+            setStatus(getString(R.string.status_kernel_available), R.color.accent);
+        } else if (a != null) {
+            sb.append(getString(R.string.info_installed, ownVersionName())).append('\n');
+            sb.append(getString(R.string.info_available, a.optString("version_name", "?")));
+            String n = a.optString("notes", "");
+            if (!n.isEmpty()) sb.append("\n\n").append(n);
+            setStatus(getString(R.string.status_app_available), R.color.accent);
+        } else {
+            setStatus(getString(R.string.status_uptodate), R.color.ok);
+        }
+        setInfo(sb.toString());
     }
 
     boolean check() throws Exception {
@@ -296,6 +566,7 @@ public class MainActivity extends Activity {
 
     void startInstall() {
         final JSONObject k = chosen;
+        errorShown = false;
         ui(true, false);
         new Thread(new Runnable() {
             public void run() {
@@ -346,6 +617,7 @@ public class MainActivity extends Activity {
         }
 
         say("Downloading " + k.getString("url"));
+        stage(R.string.stage_downloading);
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         HttpURLConnection c = open(k.getString("url"));
         long got = 0, step = 0;
@@ -357,10 +629,12 @@ public class MainActivity extends Activity {
                 md.update(buf, 0, n);
                 got += n;
                 if (got > size) throw new IOException("download is larger than announced");
+                progress(got, size);
                 if (got - step >= (8L << 20)) { step = got; say("  " + (got >> 20) + " / " + (size >> 20) + " MB"); }
             }
             ((FileOutputStream) out).getFD().sync();
         } finally { c.disconnect(); }
+        stage(R.string.stage_verifying);
         String sha = Util.hex(md.digest());
         if (got != size || !sha.equals(wantSha)) {
             say("ERROR: download is damaged (size " + got + ", sha256 " + sha + "). Try again.");
@@ -372,6 +646,7 @@ public class MainActivity extends Activity {
         say("Download verified (sha256 " + sha.substring(0, 16) + "...).");
 
         // uncrypt maps only files under /data, so the block map of the /cache copy is made here (FIEMAP).
+        stage(R.string.stage_preparing);
         say("Preparing the recovery block map...");
         int ranges;
         try {
@@ -413,6 +688,7 @@ public class MainActivity extends Activity {
         Object set = method(svc, "setupBcb", 1).invoke(svc, "--update_package=@/cache/recovery/block.map\n--locale=en-US\n");
         if (!Boolean.TRUE.equals(set)) { say("ERROR: cannot store the recovery command; nothing was changed."); return false; }
         say("Recovery command stored (install " + id + "). Rebooting into recovery to install...");
+        stage(R.string.stage_rebooting);
         try {
             Object pm = getSystemService("power");
             pm.getClass().getMethod("reboot", String.class).invoke(pm, "recovery");
@@ -422,6 +698,7 @@ public class MainActivity extends Activity {
         // reboot() returns only if it was refused (REBOOT is granted by the ROM's privapp list).
         say("The phone could not restart by itself. Restart it now (power menu > Restart):"
                 + " it boots into recovery and installs the update.");
+        setStatus(getString(R.string.status_manual_restart), R.color.warn);
         return true;
     }
 
@@ -451,6 +728,7 @@ public class MainActivity extends Activity {
 
     void startAppInstall() {
         final JSONObject a = appUpdate;
+        errorShown = false;
         ui(true, false);
         new Thread(new Runnable() {
             public void run() {
@@ -476,6 +754,7 @@ public class MainActivity extends Activity {
         boolean committed = false;
         try {
             say("Downloading " + a.getString("url"));
+            stage(R.string.stage_downloading);
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             HttpURLConnection c = open(a.getString("url"));
             long got = 0;
@@ -487,15 +766,18 @@ public class MainActivity extends Activity {
                     md.update(buf, 0, n);
                     got += n;
                     if (got > size) throw new IOException("download is larger than announced");
+                    progress(got, size);
                 }
                 s.fsync(out);
             } finally { c.disconnect(); }
+            stage(R.string.stage_verifying);
             String sha = Util.hex(md.digest());
             if (got != size || !sha.equals(wantSha)) {
                 say("ERROR: the app download is damaged (size " + got + ", sha256 " + sha + "). Nothing was installed.");
                 return false;
             }
             say("Download verified (sha256 " + sha.substring(0, 16) + "...). Installing the app...");
+            stage(R.string.stage_installing_app);
             registerAppReceiver();
             PendingIntent pend = PendingIntent.getBroadcast(this, id,
                     new Intent(APP_RESULT_ACTION).setPackage(getPackageName()),
@@ -525,7 +807,7 @@ public class MainActivity extends Activity {
                     }
                     return;
                 }
-                if (st == PackageInstaller.STATUS_SUCCESS) say("The app was updated. Open it again to use the new version.");
+                if (st == PackageInstaller.STATUS_SUCCESS) { say("The app was updated. Open it again to use the new version."); setStatus(getString(R.string.status_uptodate), R.color.ok); }
                 else say("The app was not updated (status " + st + (msg != null ? ": " + msg : "") + ").");
                 unregisterReceiver(this);
                 appReceiver = null;

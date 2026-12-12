@@ -16,12 +16,16 @@ mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 CLANG="${CLANG:-clang}"
 OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
 OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
-VERSION_CODE="${VERSION_CODE:-9}"; VERSION_NAME="${VERSION_NAME:-2.0.0}"
+VERSION_CODE="${VERSION_CODE:-10}"; VERSION_NAME="${VERSION_NAME:-2.1.0}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/stubs" "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
 printf 'package io.github.yatogamiraito.s20feupdates;\nfinal class Config { static final String OTA_PUBKEY = "%s"; static final String DEFAULT_URL = "%s"; }\n' "$PUB" "$OTA_DEFAULT_URL" \
     > "$W/gen/io/github/yatogamiraito/s20feupdates/Config.java"
+# resources first: aapt2 also writes R.java, which the sources need
+"$BUILD_TOOLS/aapt2" compile --dir "$M/res" -o "$W/res.zip"
+"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" --manifest "$M/AndroidManifest.xml" \
+    --java "$W/gen" --min-sdk-version 33 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "$W/res.zip"
 javac --release 11 -nowarn -d "$W/stubs" $(find "$M/stubs" -name '*.java')
 javac --release 11 -Xlint:-options -cp "$W/stubs" -d "$W/classes" \
     $(find "$M/src" "$W/gen" -name '*.java')
@@ -37,8 +41,6 @@ SO="$W/lib/lib/arm64-v8a/libkupdate_map.so"
 if "$(dirname "$CLANG")/llvm-readelf" -d "$SO" | grep -q NEEDED; then echo "libkupdate_map.so has DT_NEEDED" >&2; exit 1; fi
 "$(dirname "$CLANG")/llvm-readelf" --dyn-syms "$SO" | grep -q ' Java_io_github_yatogamiraito_s20feupdates_MainActivity_makeBlockMap$' \
     || { echo "libkupdate_map.so does not export makeBlockMap" >&2; exit 1; }
-"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" --manifest "$M/AndroidManifest.xml" \
-    --min-sdk-version 33 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME"
 (cd "$W/dex" && zip -q -X "$W/base.apk" classes.dex)
 (cd "$W/lib" && zip -q -X -0 "$W/base.apk" lib/arm64-v8a/libkupdate_map.so)
 "$BUILD_TOOLS/zipalign" -f -P 16 4 "$W/base.apk" "$W/aligned.apk"
