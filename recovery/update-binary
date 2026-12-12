@@ -1,6 +1,6 @@
 #!/sbin/sh
 # Kernel update installer for the Galaxy S20 FE (SM-G780G) One UI 9 ROM.
-# Runs in recovery (OrangeFox/TWRP) as META-INF/com/google/android/update-binary.
+# Runs in recovery (OrangeFox, TWRP, Skyward) as META-INF/com/google/android/update-binary.
 #
 # Safety rules:
 #  - only the boot partition is written; recovery, data and every other partition are left alone
@@ -10,6 +10,9 @@
 #  - the kernel must belong to the installed ROM: either the ROM's boot ramdisk is exactly the one this
 #    kernel was built with, or the ROM declares a kernel ABI (ro.s20fe.rom_abi) inside the supported range
 #  - every file in the zip is checked against SHA256SUMS before anything is written
+#  - when the "Kernel updates" app started the install it leaves last_kupdate-expect (zip sha256, size and
+#    kernel release from the signed list); the zip the recovery actually reads must match it, otherwise
+#    nothing is written. This catches a stale or wrong block map. A manual install has no such file.
 #  - the current boot image is saved to /cache/kupdate/boot.bak first
 #  - after writing, the partition is read back and compared; on mismatch the backup is written back
 #
@@ -43,6 +46,10 @@ ui_print() {
     fi
 }
 
+# what the app expects to be installed. The name starts with "last_" so that Android keeps it until the
+# recovery runs. It is read once and removed, so that it can never describe a later install.
+EXPECT="${KUPD_EXPECT:-$CACHE/recovery/last_kupdate-expect}"
+
 SYS_MOUNTED=""
 cleanup() {
     [ -n "$SYS_MOUNTED" ] && umount "$TMP/sys" 2>/dev/null
@@ -64,6 +71,24 @@ ui_print "****************************************"
 ui_print " S20 FE kernel update"
 ui_print "****************************************"
 
+# 0. cross-check the package against what the app announced
+if [ -f "$EXPECT" ]; then
+    expget() { grep -m 1 "^$1=" "$EXPECT" | cut -d '=' -f 2- | tr -d ' \r'; }
+    EXP_ID="$(expget id)"; EXP_SHA="$(expget sha256 | tr 'A-F' 'a-f')"
+    EXP_SIZE="$(expget size)"; EXP_REL="$(expget kernel_release)"
+    rm -f "$EXPECT"
+    ui_print "install_id=$EXP_ID"
+    [ -n "$EXP_SHA" ] && [ -n "$EXP_SIZE" ] && [ -n "$EXP_REL" ] || abort "the update app's expectation file is incomplete"
+    [ -r "$ZIP" ] || abort "cannot read the update package"
+    GOT_SIZE="$(wc -c < "$ZIP" | tr -d ' ')"
+    [ "$GOT_SIZE" = "$EXP_SIZE" ] || abort "the package the recovery reads is not the one the app downloaded (size $GOT_SIZE, expected $EXP_SIZE); open the app and try again"
+    [ "$(sha "$ZIP")" = "$EXP_SHA" ] || abort "the package the recovery reads is not the one the app downloaded (sha256 differs); open the app and try again"
+    ui_print "Package matches the app's download (sha256 ${EXP_SHA%${EXP_SHA#????????????}}...)"
+else
+    EXP_REL=""
+    ui_print "No expectation from the app (manual install): the package is checked only against its own SHA256SUMS"
+fi
+
 # 1. unpack and check the zip itself
 rm -rf "$TMP"
 mkdir -p "$TMP" || abort "cannot create $TMP"
@@ -78,6 +103,7 @@ done
 [ "$(zprop kupdate_format)" = "1" ] || abort "unsupported update format"
 KREL="$(zprop kernel_release)"
 ui_print "New kernel: $KREL"
+[ -z "$EXP_REL" ] || [ "$KREL" = "$EXP_REL" ] || abort "the package holds kernel $KREL but the app announced $EXP_REL"
 
 # 2. model
 BL="$($GETPROP ro.boot.bootloader)"
@@ -191,8 +217,8 @@ if [ "$(read_back)" != "$NEW_SHA" ]; then
     if [ "$(read_back)" = "$CUR_SHA" ]; then
         ui_print "The previous kernel was restored. Nothing changed."
     else
-        ui_print "!!! RESTORE FAILED. Do not reboot. In OrangeFox use Install > Install Image,"
-        ui_print "!!! choose $CACHE/kupdate/boot.bak and flash it to the Boot partition."
+        ui_print "!!! RESTORE FAILED. Do not reboot. In the recovery install the image"
+        ui_print "!!! $CACHE/kupdate/boot.bak to the Boot partition."
     fi
     cleanup
     exit 1
@@ -207,6 +233,6 @@ fi
 } > "$CACHE/kupdate/pending"
 sync
 ui_print "Kernel installed ($MODE)."
-ui_print "If the phone does not start, boot into OrangeFox and flash $CACHE/kupdate/boot.bak to Boot."
+ui_print "If the phone does not start, boot into the recovery and flash $CACHE/kupdate/boot.bak to the Boot partition."
 cleanup
 exit 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Stand-in for magiskboot used by test-update-binary.sh, so the tests need no real boot image.
+# A "boot image" here is a tar archive holding: spl (the security patch level), kernel, dtb, ramdisk.cpio.
+#   fake-magiskboot unpack [-n] IMG   extracts into the current directory and prints the patch level
+#   fake-magiskboot repack [-n] IMG OUT   builds OUT from the files in the current directory
+cmd="$1"; shift
+[ "$1" = "-n" ] && shift
+case "$cmd" in
+    unpack)
+        tar xf "$1" || exit 1
+        echo "OS_PATCH_LEVEL     [$(cat spl)]"
+        ;;
+    repack)
+        tar cf "$2" spl kernel dtb ramdisk.cpio || exit 1
+        ;;
+    *) exit 2 ;;
+esac
