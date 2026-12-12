@@ -1,0 +1,212 @@
+#!/sbin/sh
+# Kernel update installer for the Galaxy S20 FE (SM-G780G) One UI 9 ROM.
+# Runs in recovery (OrangeFox/TWRP) as META-INF/com/google/android/update-binary.
+#
+# Safety rules:
+#  - only the boot partition is written; recovery, data and every other partition are left alone
+#  - the phone must be an SM-G780G
+#  - the security patch level of the new boot image must EQUAL the installed one
+#    (a different level can make keymaster refuse the data encryption keys)
+#  - the kernel must belong to the installed ROM: either the ROM's boot ramdisk is exactly the one this
+#    kernel was built with, or the ROM declares a kernel ABI (ro.s20fe.rom_abi) inside the supported range
+#  - every file in the zip is checked against SHA256SUMS before anything is written
+#  - the current boot image is saved to /cache/kupdate/boot.bak first
+#  - after writing, the partition is read back and compared; on mismatch the backup is written back
+#
+# Everything below can be redirected with KUPD_* variables so the same script can be tested on a PC.
+
+OUTFD="$2"
+ZIP="$3"
+
+BOOT="${KUPD_BOOT:-/dev/block/bootdevice/by-name/boot}"
+SYSDEV="${KUPD_SYSTEM_DEV:-/dev/block/mapper/system}"
+SYSDIR="${KUPD_SYSTEM_DIR:-}"
+CACHE="${KUPD_CACHE:-/cache}"
+TMP="${KUPD_TMP:-/tmp/kupdate}"
+GETPROP="${KUPD_GETPROP:-getprop}"
+BATTERY="${KUPD_BATTERY:-/sys/class/power_supply/battery}"
+MIN_BATTERY="${KUPD_MIN_BATTERY:-30}"
+
+# every message also goes to a result file the "Kernel updates" app shows after the reboot. The name
+# starts with "last_": Android's RecoverySystem.handleAftermath deletes every other file in
+# /cache/recovery when it boots, which would take the result with it.
+RESULT="${KUPD_RESULT:-$CACHE/recovery/last_kupdate-result.txt}"
+mkdir -p "$(dirname "$RESULT")" 2>/dev/null && : > "$RESULT" 2>/dev/null || RESULT=""
+
+ui_print() {
+    [ -n "$RESULT" ] && echo "$1" >> "$RESULT" 2>/dev/null
+    if [ -n "$OUTFD" ] && [ "$OUTFD" != "0" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+        echo "ui_print $1" > "/proc/self/fd/$OUTFD"
+        echo "ui_print" > "/proc/self/fd/$OUTFD"
+    else
+        echo "$1"
+    fi
+}
+
+SYS_MOUNTED=""
+cleanup() {
+    [ -n "$SYS_MOUNTED" ] && umount "$TMP/sys" 2>/dev/null
+    rm -rf "$TMP"
+}
+
+abort() {
+    ui_print "ERROR: $1"
+    ui_print "Nothing was written. Your current kernel is unchanged."
+    cleanup
+    exit 1
+}
+
+sha() { sha256sum "$1" | cut -d ' ' -f 1; }
+zprop() { grep -m 1 "^$1=" "$TMP/kupdate.prop" | cut -d '=' -f 2-; }
+psize() { if [ -b "$1" ]; then blockdev --getsize64 "$1"; else wc -c < "$1" | tr -d ' '; fi; }
+
+ui_print "****************************************"
+ui_print " S20 FE kernel update"
+ui_print "****************************************"
+
+# 1. unpack and check the zip itself
+rm -rf "$TMP"
+mkdir -p "$TMP" || abort "cannot create $TMP"
+unzip -o -q -d "$TMP" "$ZIP" kupdate.prop SHA256SUMS boot.img kernel dtb tools/magiskboot || abort "cannot unpack the zip"
+MB="${KUPD_MB:-$TMP/tools/magiskboot}"
+chmod 755 "$TMP/tools/magiskboot" 2>/dev/null
+for f in kupdate.prop boot.img kernel dtb tools/magiskboot; do
+    want="$(grep -m 1 " $f\$" "$TMP/SHA256SUMS" | cut -d ' ' -f 1)"
+    [ -n "$want" ] || abort "$f is not listed in SHA256SUMS"
+    [ "$(sha "$TMP/$f")" = "$want" ] || abort "$f is damaged (checksum mismatch); download the zip again"
+done
+[ "$(zprop kupdate_format)" = "1" ] || abort "unsupported update format"
+KREL="$(zprop kernel_release)"
+ui_print "New kernel: $KREL"
+
+# 2. model
+BL="$($GETPROP ro.boot.bootloader)"
+case "$BL" in
+    G780G*) ui_print "Model: SM-G780G ($BL)" ;;
+    *) abort "this kernel is only for the SM-G780G; this phone reports bootloader '$BL'" ;;
+esac
+
+# 3. battery
+if [ -r "$BATTERY/capacity" ]; then
+    CAP="$(cat "$BATTERY/capacity")"
+    STATUS="$(cat "$BATTERY/status" 2>/dev/null)"
+    if [ "$CAP" -lt "$MIN_BATTERY" ] && [ "$STATUS" != "Charging" ] && [ "$STATUS" != "Full" ]; then
+        abort "battery is at $CAP%; charge it to at least $MIN_BATTERY% or connect the charger"
+    fi
+fi
+
+# 4. the installed boot image
+dd if="$BOOT" of="$TMP/cur.img" bs=4194304 2>/dev/null || abort "cannot read the boot partition"
+PSIZE="$(psize "$BOOT")"
+[ "$(wc -c < "$TMP/cur.img" | tr -d ' ')" = "$PSIZE" ] || abort "short read of the boot partition"
+CUR_SHA="$(sha "$TMP/cur.img")"
+mkdir -p "$TMP/cur.d"
+CUR_INFO="$(cd "$TMP/cur.d" && "$MB" unpack -n "$TMP/cur.img" 2>&1)" || abort "the installed boot image cannot be parsed"
+CUR_SPL="$(echo "$CUR_INFO" | sed -n 's/^OS_PATCH_LEVEL *\[\(.*\)\]/\1/p')"
+NEW_SPL="$(zprop os_patch_level)"
+[ -n "$CUR_SPL" ] || abort "cannot read the security patch level of the installed boot image"
+[ "$CUR_SPL" = "$NEW_SPL" ] || abort "security patch level differs (installed $CUR_SPL, update $NEW_SPL); this needs a full ROM update"
+CUR_RD="$(sha "$TMP/cur.d/ramdisk.cpio")"
+
+# 5. the installed ROM
+ROM_ABI=0
+ROM_VER="unknown"
+if [ -z "$SYSDIR" ]; then
+    mkdir -p "$TMP/sys"
+    if mount -o ro "$SYSDEV" "$TMP/sys" 2>/dev/null; then SYS_MOUNTED=1; SYSDIR="$TMP/sys"; fi
+fi
+if [ -n "$SYSDIR" ] && [ -f "$SYSDIR/system/build.prop" ]; then
+    v="$(grep -m 1 '^ro.s20fe.rom_abi=' "$SYSDIR/system/build.prop" | cut -d '=' -f 2)"
+    case "$v" in ''|*[!0-9]*) ;; *) ROM_ABI="$v" ;; esac
+    ROM_VER="$(grep -m 1 '^ro.unica.version=' "$SYSDIR/system/build.prop" | cut -d '=' -f 2)"
+fi
+[ -n "$SYS_MOUNTED" ] && { umount "$TMP/sys"; SYS_MOUNTED=""; }
+ui_print "Installed ROM: $ROM_VER (kernel ABI $ROM_ABI)"
+
+# 6. decide how to install, or refuse
+ABI_MIN="$(zprop rom_abi_min)"
+ABI_MAX="$(zprop rom_abi_max)"
+if [ "$CUR_RD" = "$(zprop ramdisk_sha256)" ]; then
+    MODE=full
+    cp "$TMP/boot.img" "$TMP/new.img"
+    ui_print "This ROM's boot ramdisk matches the update: installing the complete boot image"
+elif [ "$ROM_ABI" -gt 0 ] && [ "$ROM_ABI" -ge "$ABI_MIN" ] && [ "$ROM_ABI" -le "$ABI_MAX" ]; then
+    MODE=swap
+    cp "$TMP/kernel" "$TMP/cur.d/kernel"
+    cp "$TMP/dtb" "$TMP/cur.d/dtb"
+    (cd "$TMP/cur.d" && "$MB" repack -n "$TMP/cur.img" "$TMP/new.img" >/dev/null 2>&1) || abort "cannot build the new boot image"
+    ui_print "Replacing only the kernel; the ROM's own boot ramdisk is kept"
+else
+    abort "this kernel is not made for the installed ROM (ROM $ROM_VER, kernel ABI $ROM_ABI; supported $ABI_MIN-$ABI_MAX). Install the matching ROM first."
+fi
+NEW_SIZE="$(wc -c < "$TMP/new.img" | tr -d ' ')"
+[ "$NEW_SIZE" -le "$PSIZE" ] || abort "the new boot image is larger than the boot partition"
+# pad to the partition size so that the read-back check covers the whole partition
+if [ "$NEW_SIZE" -lt "$PSIZE" ]; then
+    PAD=$((PSIZE - NEW_SIZE))
+    [ $((PAD / 4096)) -gt 0 ] && dd if=/dev/zero bs=4096 count=$((PAD / 4096)) 2>/dev/null >> "$TMP/new.img"
+    [ $((PAD % 4096)) -gt 0 ] && dd if=/dev/zero bs=1 count=$((PAD % 4096)) 2>/dev/null >> "$TMP/new.img"
+    [ "$(wc -c < "$TMP/new.img" | tr -d ' ')" = "$PSIZE" ] || abort "cannot pad the new boot image"
+fi
+NEW_SHA="$(sha "$TMP/new.img")"
+if [ "$NEW_SHA" = "$CUR_SHA" ]; then
+    ui_print "This kernel is already installed. Nothing to do."
+    cleanup
+    exit 0
+fi
+
+# 7. back up the current boot image
+mkdir -p "$CACHE/kupdate" || abort "cannot create $CACHE/kupdate for the backup"
+cp "$TMP/cur.img" "$CACHE/kupdate/boot.bak.new" || abort "cannot save the backup to $CACHE"
+sync
+[ "$(sha "$CACHE/kupdate/boot.bak.new")" = "$CUR_SHA" ] || abort "the backup in $CACHE could not be verified"
+mv -f "$CACHE/kupdate/boot.bak.new" "$CACHE/kupdate/boot.bak"
+echo "$CUR_SHA" > "$CACHE/kupdate/boot.bak.sha256"
+ui_print "Backup of the current kernel: $CACHE/kupdate/boot.bak"
+
+# 8. write, read back, restore on mismatch
+write_boot() {
+    if [ -n "$KUPD_TEST_CORRUPT_WRITE" ] && [ "$1" = "$TMP/new.img" ] && [ ! -b "$BOOT" ]; then
+        # test hook (regular files only): simulate a write that does not stick
+        dd if=/dev/urandom of="$BOOT" bs=4096 count=1 conv=notrunc 2>/dev/null
+        return 0
+    fi
+    if [ -b "$BOOT" ]; then
+        dd if="$1" of="$BOOT" bs=4194304 2>/dev/null || return 1
+    else
+        dd if="$1" of="$BOOT" bs=4194304 conv=notrunc 2>/dev/null || return 1
+    fi
+    sync
+    [ -b "$BOOT" ] && blockdev --flushbufs "$BOOT" 2>/dev/null
+    [ -w /proc/sys/vm/drop_caches ] && echo 3 > /proc/sys/vm/drop_caches
+    return 0
+}
+read_back() { dd if="$BOOT" bs=4194304 2>/dev/null | sha256sum | cut -d ' ' -f 1; }
+
+ui_print "Writing the boot partition..."
+write_boot "$TMP/new.img"
+if [ "$(read_back)" != "$NEW_SHA" ]; then
+    ui_print "ERROR: the boot partition does not match after writing. Restoring the previous kernel..."
+    write_boot "$CACHE/kupdate/boot.bak"
+    if [ "$(read_back)" = "$CUR_SHA" ]; then
+        ui_print "The previous kernel was restored. Nothing changed."
+    else
+        ui_print "!!! RESTORE FAILED. Do not reboot. In OrangeFox use Install > Install Image,"
+        ui_print "!!! choose $CACHE/kupdate/boot.bak and flash it to the Boot partition."
+    fi
+    cleanup
+    exit 1
+fi
+
+# 9. remember the pending update (the system confirms it after a healthy boot)
+{
+    echo "kernel_release=$KREL"
+    echo "mode=$MODE"
+    echo "new_sha256=$NEW_SHA"
+    echo "old_sha256=$CUR_SHA"
+} > "$CACHE/kupdate/pending"
+sync
+ui_print "Kernel installed ($MODE)."
+ui_print "If the phone does not start, boot into OrangeFox and flash $CACHE/kupdate/boot.bak to Boot."
+cleanup
+exit 0

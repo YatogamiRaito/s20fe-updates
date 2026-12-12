@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.apk binary
+*.zip binary
+*.so binary
+*.sh text eol=lf
+update-binary text eol=lf

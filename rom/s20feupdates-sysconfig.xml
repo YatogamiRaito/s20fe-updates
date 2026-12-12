@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <!-- Samsung's package manager only scans system apps listed here (PM_ALLOWED_SYSTEM_PRELOAD_APPS). -->
+    <allowed-system-preload package="io.github.yatogamiraito.s20feupdates" />
+    <!-- The app calls the recovery system service (uncrypt, reboot with a recovery command), which has no public API. -->
+    <hidden-api-whitelisted-app package="io.github.yatogamiraito.s20feupdates" />
+</config>

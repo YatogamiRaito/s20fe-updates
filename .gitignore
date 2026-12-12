@@ -1,0 +1,6 @@
+dist/
+*.apk
+*.zip
+*.pem
+*.pk8
+__pycache__/

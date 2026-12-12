@@ -1,0 +1,4 @@
+; S20FEUpdates makes the recovery block map of /cache/recovery/kupdate.zip with FS_IOC_FIEMAP
+; (uncrypt maps only files under /data). Only FIEMAP, only on cache_recovery_file.
+(allowx priv_app cache_recovery_file (ioctl file (0x660b)))
+(allowx priv_app_36 cache_recovery_file (ioctl file (0x660b)))
