@@ -10,8 +10,10 @@
     <!-- lets a later self-update go through without a prompt once this app is the installer of record -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <application
-        android:label="Kernel updates"
-        android:icon="@android:drawable/stat_sys_download"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight"
         android:allowBackup="false"
         android:extractNativeLibs="false"
         android:usesCleartextTraffic="false">

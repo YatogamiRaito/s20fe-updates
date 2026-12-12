@@ -8,4 +8,8 @@ public abstract class Context {
     public Intent registerReceiver(BroadcastReceiver r, IntentFilter f, int flags) { throw new RuntimeException("stub"); }
     public void unregisterReceiver(BroadcastReceiver r) { throw new RuntimeException("stub"); }
     public void startActivity(Intent i) { throw new RuntimeException("stub"); }
+    public String getString(int id) { throw new RuntimeException("stub"); }
+    public String getString(int id, Object... a) { throw new RuntimeException("stub"); }
+    public int getColor(int id) { throw new RuntimeException("stub"); }
+    public android.content.res.Resources getResources() { throw new RuntimeException("stub"); }
 }
