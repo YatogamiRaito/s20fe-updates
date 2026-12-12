@@ -1,0 +1,106 @@
+# s20fe-updates
+
+Over-the-air updates for a custom Android ROM on the Galaxy S20 FE (SM-G780G, `r8q`): the **Kernel updates**
+system app, the recovery-side installer script it relies on, and the tool that maintains the signed update list.
+
+An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
+newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
+also update itself.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `app/` | The Android app (`io.github.yatogamiraito.s20feupdates`): sources, compile-only SDK stubs, native block-map helper, `build.sh` |
+| `recovery/update-binary` | The script inside every kernel zip. Runs in the recovery and writes the boot partition safely |
+| `recovery/tests/` | PC tests for the script (fake partition, fake `magiskboot`) |
+| `tools/ota_list.py` | Adds entries to, withdraws from and signs the update list |
+| `tests/` | PC tests for the list tool and the app's Java helpers; `tests/run-all.sh` runs everything |
+| `rom/` | Files the ROM must carry for the app: privileged-permission list, system config, SELinux rule |
+
+## The update list
+
+`updates.json` plus a detached signature `updates.json.sig` (ECDSA P-256 / SHA-256, DER, as `openssl dgst -sign`
+writes it). The app has the public key compiled in and refuses a list whose signature does not verify, whose
+`serial` is lower than one it has already seen, or whose entries are malformed.
+
+```json
+{ "format": 1, "serial": 7,
+  "kernels": [ { "seq": 4, "name": "...", "channel": "stable|test", "kernel_release": "...",
+                 "url": "https://...", "sha256": "...", "size": 45171836,
+                 "model_prefix": "G780G", "rom_abi_min": 1, "rom_abi_max": 1,
+                 "roms": ["optional ROM versions"], "withdrawn": false } ],
+  "app":     { "version_code": 9, "version_name": "2.0.0", "url": "https://...", "sha256": "...",
+               "size": 49630, "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false } }
+```
+
+Where the app reads the list from is the system property `ro.s20fe.ota_url` (set by the ROM); the URL compiled in
+with `OTA_DEFAULT_URL` is only a fallback.
+
+```sh
+export S20FE_OTA_KEY=/path/to/private.pem S20FE_OTA_PUB=/path/to/public.pem
+python3 tools/ota_list.py add     --dir list --zip S20FE-kernel-x.zip --url https://.../S20FE-kernel-x.zip --name "Kernel x" --channel test
+python3 tools/ota_list.py add-app --dir list --apk dist/S20FEUpdates.apk --url https://.../S20FEUpdates.apk --version-code 9 --version-name 2.0.0
+python3 tools/ota_list.py verify  --dir list
+```
+
+The tool computes `sha256` and `size` from the files, validates and signs in temporary files and only then replaces
+the published pair, so a refused change leaves the list untouched.
+
+## How a kernel update is installed
+
+1. The app downloads the zip to `/cache/recovery` (unencrypted), checks size and SHA-256 against the signed list.
+2. It removes everything an earlier install left (old zip, block map, results); if any of it cannot be removed the
+   install stops before downloading.
+3. It writes a block map of the zip with `FS_IOC_FIEMAP`, checks the map against the file (size, block count) and
+   against a second reading of the extents.
+4. It writes `last_kupdate-expect` (id, sha256, size, kernel release) and stores the recovery command
+   `--update_package=@/cache/recovery/block.map`, then reboots into the recovery.
+5. `update-binary` hashes the package the recovery really reads and compares it with the expectation. If it differs
+   (for example a stale block map pointing at an older package) it **aborts without writing anything**. Then it checks
+   `SHA256SUMS` inside the zip, the model, the battery, the security patch level (must equal the installed one) and
+   the ROM's kernel ABI, backs up the current boot image to `/cache/kupdate/boot.bak`, writes the new one, reads it
+   back and restores the backup if it does not match.
+6. After the next boot the app shows the recovery's result, marked with the install id so that a result of an older
+   install cannot be mistaken for the new one.
+
+A manual install of the same zip from the recovery works too; it has no expectation file and is checked only against
+the zip's own `SHA256SUMS`.
+
+## Self-update
+
+When the list has an `app` entry with a higher `version_code` than the installed app (and the ROM's kernel ABI is at
+least `min_rom_abi`), the app offers **Update app**. It streams the APK into a `PackageInstaller` session, checks the
+SHA-256 from the signed list and only then commits. Android itself requires the new APK to carry the same signing
+certificate as the installed app, so the list signature, the hash and the package signature all have to agree.
+The app declares `REQUEST_INSTALL_PACKAGES`, so the first time Android may ask the user to allow installs from this
+app and to confirm.
+
+## Build
+
+Needs the Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`), a JDK, OpenSSL and clang with an aarch64 target.
+No SDK platform is needed: the app compiles against the small stubs in `app/stubs`.
+
+```sh
+BUILD_TOOLS=/path/to/build-tools/35.0.0 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
+SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
+VERSION_CODE=9 VERSION_NAME=2.0.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+```
+
+The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
+domain that cannot reach the recovery service). Raise `VERSION_CODE` with every release.
+
+## Tests
+
+`bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
+wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick) and the list tool
+and signature/map checks of the app.
+
+## Security model
+
+* Trust anchor: the EC public key compiled into the app. Whoever holds the private key can publish kernels and app
+  updates, so keep it offline and out of this repository.
+* Kernel zips are verified three times: SHA-256 from the signed list (app), SHA-256 again against the expectation
+  (recovery), and `SHA256SUMS` inside the zip.
+* The recovery script writes only the boot partition, never touches `/data`, keeps a backup and verifies the write.
+* The list's `serial` only grows, so a replayed older list is refused.
