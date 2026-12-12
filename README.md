@@ -1,11 +1,17 @@
+<p align="center"><img src="docs/raito-logo-512.png" width="128" alt="Raito logo"></p>
+
 # s20fe-updates
 
-Over-the-air updates for a custom Android ROM on the Galaxy S20 FE (SM-G780G, `r8q`): the **Kernel updates**
-system app, the recovery-side installer script it relies on, and the tool that maintains the signed update list.
+Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G, `r8q`): the **Raito Kernel**
+system app (package `io.github.yatogamiraito.s20feupdates`; the package name and signing key stay the same so updates install over older versions), the recovery-side installer script it relies on, and the tool that maintains the signed update list.
 
 An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
 newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
 also update itself.
+
+The app has a card layout (This device, Updates, Last install result), a real progress bar with stages
+(Downloading, Verifying, Preparing, Restarting), one-sentence errors with collapsible technical details, an About
+screen, light and dark themes, and English and Turkish texts (`app/res/values`, `app/res/values-tr`).
 
 ## Layout
 
@@ -84,7 +90,7 @@ No SDK platform is needed: the app compiles against the small stubs in `app/stub
 ```sh
 BUILD_TOOLS=/path/to/build-tools/35.0.0 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=9 VERSION_NAME=2.0.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=10 VERSION_NAME=2.1.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
