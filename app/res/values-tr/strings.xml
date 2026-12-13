@@ -6,6 +6,7 @@
     <string name="card_device">Bu cihaz</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
+    <string name="lbl_firmware">Yazılım</string>
     <string name="lbl_kernel">Çekirdek</string>
     <string name="lbl_channel">Kanal</string>
     <string name="lbl_app">Uygulama</string>

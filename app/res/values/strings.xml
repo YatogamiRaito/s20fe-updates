@@ -6,6 +6,7 @@
     <string name="card_device">This device</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
+    <string name="lbl_firmware">Firmware</string>
     <string name="lbl_kernel">Kernel</string>
     <string name="lbl_channel">Channel</string>
     <string name="lbl_app">App</string>

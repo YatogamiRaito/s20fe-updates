@@ -90,7 +90,7 @@ No SDK platform is needed: the app compiles against the small stubs in `app/stub
 ```sh
 BUILD_TOOLS=/path/to/build-tools/35.0.0 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=10 VERSION_NAME=2.1.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=11 VERSION_NAME=2.1.1 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux

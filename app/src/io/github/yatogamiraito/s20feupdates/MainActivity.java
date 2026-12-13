@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("s20fe", 0);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(12), dp(16), dp(24));
+        root.setPadding(dp(16), dp(20), dp(16), dp(24));
 
         // header: logo + title + About
         LinearLayout head = new LinearLayout(this);
@@ -222,7 +222,9 @@ public class MainActivity extends Activity {
         // This device
         LinearLayout dev = card();
         addTitle(dev, R.string.card_device);
-        addRow(dev, R.string.lbl_model, prop("ro.boot.bootloader", "?"));
+        String model = prop("ro.product.vendor.model", prop("ro.boot.em.model", "?"));
+        addRow(dev, R.string.lbl_model, model);
+        addRow(dev, R.string.lbl_firmware, prop("ro.boot.bootloader", "?"));
         addRow(dev, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
         addRow(dev, R.string.lbl_kernel, kernelRelease());
         addRow(dev, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
