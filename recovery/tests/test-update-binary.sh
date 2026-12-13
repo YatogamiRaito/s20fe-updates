@@ -13,7 +13,7 @@ sha() { sha256sum "$1" | cut -d ' ' -f 1; }
 mkimg() {
     local d; d=$(mktemp -d -p "$T")
     printf '%s' "$2" > "$d/spl"; printf '%s' "$3" > "$d/kernel"; printf 'dtb' > "$d/dtb"; printf '%s' "$4" > "$d/ramdisk.cpio"
-    (cd "$d" && tar cf "$1" spl kernel dtb ramdisk.cpio) && truncate -s 1048576 "$1"
+    (cd "$d" && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf "$1" spl kernel dtb ramdisk.cpio) && truncate -s 1048576 "$1"
 }
 # mkzip OUT NAME KERNEL_RELEASE KERNELTEXT : an update zip for the ramdisk RD-A and patch level 2026-09
 mkzip() {

@@ -11,7 +11,7 @@ case "$cmd" in
         echo "OS_PATCH_LEVEL     [$(cat spl)]"
         ;;
     repack)
-        tar cf "$2" spl kernel dtb ramdisk.cpio || exit 1
+        tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf "$2" spl kernel dtb ramdisk.cpio || exit 1
         ;;
     *) exit 2 ;;
 esac
