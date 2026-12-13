@@ -110,3 +110,8 @@ and signature/map checks of the app.
   (recovery), and `SHA256SUMS` inside the zip.
 * The recovery script writes only the boot partition, never touches `/data`, keeps a backup and verifies the write.
 * The list's `serial` only grows, so a replayed older list is refused.
+
+## License
+
+GPL-2.0-or-later: you may redistribute and modify this project under the terms of the GNU General
+Public License, version 2 or (at your option) any later version. See [LICENSE](LICENSE).
