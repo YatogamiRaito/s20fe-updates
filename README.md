@@ -35,7 +35,7 @@ writes it). The app has the public key compiled in and refuses a list whose sign
   "kernels": [ { "seq": 4, "name": "...", "channel": "stable|test", "kernel_release": "...",
                  "url": "https://...", "sha256": "...", "size": 45171836,
                  "model_prefix": "G780G", "rom_abi_min": 1, "rom_abi_max": 1,
-                 "roms": ["optional ROM versions"], "withdrawn": false } ],
+                 "roms": ["ROM versions, required"], "withdrawn": false } ],
   "app":     { "version_code": 9, "version_name": "2.0.0", "url": "https://...", "sha256": "...",
                "size": 49630, "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false } }
 ```
@@ -45,7 +45,7 @@ with `OTA_DEFAULT_URL` is only a fallback.
 
 ```sh
 export S20FE_OTA_KEY=/path/to/private.pem S20FE_OTA_PUB=/path/to/public.pem
-python3 tools/ota_list.py add     --dir list --zip S20FE-kernel-x.zip --url https://.../S20FE-kernel-x.zip --name "Kernel x" --channel test
+python3 tools/ota_list.py add     --dir list --zip S20FE-kernel-x.zip --url https://.../S20FE-kernel-x.zip --name "Kernel x" --channel test --roms 3.2.1-2026.12.13
 python3 tools/ota_list.py add-app --dir list --apk dist/S20FEUpdates.apk --url https://.../S20FEUpdates.apk --version-code 9 --version-name 2.0.0
 python3 tools/ota_list.py verify  --dir list
 ```

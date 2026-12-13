@@ -22,9 +22,10 @@ mkdir "$T/z"; printf 'kupdate_format=1\nkernel_release=4.19.325-test\nos_patch_l
 head -c 33000 /dev/urandom > "$T/app.apk"; head -c 34000 /dev/urandom > "$T/app2.apk"
 L="$T/list"; mkdir "$L"
 
-python3 "$TOOL" add --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k.zip --name "Kernel A" --channel test >/dev/null && ok "add kernel"
+python3 "$TOOL" add --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k.zip --name "Kernel A" --channel test --roms 3.2.1-2026.12.13 >/dev/null && ok "add kernel"
 [ "$(python3 -c "import json;print(json.load(open('$L/updates.json'))['serial'])")" = 1 ] && ok "serial 1" || bad "serial 1"
-python3 "$TOOL" add --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k2.zip --name "Kernel B" >/dev/null && ok "add second kernel (seq 2)"
+python3 "$TOOL" add --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k2.zip --name "Kernel B" --roms 3.2.1-2026.12.13 >/dev/null && ok "add second kernel (seq 2)"
+expect_fail "add refuses a kernel without --roms" python3 "$TOOL" add --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k3.zip --name "Kernel C"
 python3 "$TOOL" add-app --dir "$L" --apk "$T/app.apk" --url https://example.org/a.apk --version-code 9 --version-name 2.0.0 --notes "first" >/dev/null && ok "add-app"
 python3 "$TOOL" verify --dir "$L" >/dev/null && ok "verify after add-app"
 python3 - "$L" "$T/app.apk" <<'PY' && ok "app record has the real sha256 and size" || bad "app record"

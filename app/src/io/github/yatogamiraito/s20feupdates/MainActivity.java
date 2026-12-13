@@ -506,12 +506,13 @@ public class MainActivity extends Activity {
             if (!channelAllowed(k.optString("channel", "stable"), test)) continue;
             if (!model.startsWith(k.optString("model_prefix", "G780G"))) continue;
             if (abi < k.optInt("rom_abi_min", 1) || abi > k.optInt("rom_abi_max", 1)) continue;
+            // Only entries that name this ROM version: an entry without "roms" would match every ROM,
+            // future ones too, and stay "available" until its kernel is installed (a probe never is).
             JSONArray roms = k.optJSONArray("roms");
-            if (roms != null && roms.length() > 0) {
-                boolean hit = false;
-                for (int j = 0; j < roms.length(); j++) if (roms.getString(j).equals(rom)) hit = true;
-                if (!hit) continue;
-            }
+            if (roms == null || roms.length() == 0) continue;
+            boolean hit = false;
+            for (int j = 0; j < roms.length(); j++) if (roms.getString(j).equals(rom)) hit = true;
+            if (!hit) continue;
             if (best == null || k.getLong("seq") > best.getLong("seq")) best = k;
         }
         if (best == null) { say("No kernel update is published for this ROM (" + rom + ", ABI " + abi + ")."); return false; }

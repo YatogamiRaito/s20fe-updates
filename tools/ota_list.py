@@ -2,7 +2,7 @@
 """Maintains the signed update list (updates.json + updates.json.sig) read by the "Kernel updates" app.
 
   ota_list.py add       --dir DIR --zip FILE --url URL --name NAME [--channel stable|test] [--notes TEXT]
-                        [--roms v1,v2] [--backup-advised] [--kernel-release X] [--rom-abi MIN-MAX]
+                        --roms v1,v2 [--backup-advised] [--kernel-release X] [--rom-abi MIN-MAX]
   ota_list.py add-app   --dir DIR --apk FILE --url URL --version-code N --version-name X [--notes TEXT]
                         [--channel stable|test] [--min-rom-abi N]
   ota_list.py withdraw  --dir DIR --seq N          (withdraws a kernel entry)
@@ -162,8 +162,12 @@ def cmd_add(a):
         'os_patch_level': pr.get('os_patch_level', ''),
         'notes': a.notes or '', 'backup_advised': bool(a.backup_advised), 'withdrawn': False,
     }
-    if a.roms:
-        k['roms'] = [r for r in a.roms.split(',') if r]
+    roms = [r for r in (a.roms or '').split(',') if r.strip()]
+    if not roms:
+        # An entry without ROM versions matches every ROM, also future ones, and is offered until its
+        # kernel_release is installed (a probe never is). Kernels are built for one ROM family.
+        sys.exit('give --roms with the ROM versions this kernel is for (e.g. 3.2.1-2026.12.13)')
+    k['roms'] = roms
     m['kernels'].append(k)
     save(a.dir, m, key, pub)
     print(json.dumps(k, indent=2, ensure_ascii=False))
