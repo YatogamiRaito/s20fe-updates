@@ -2,22 +2,22 @@
 
 # s20fe-updates
 
-Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G, `r8q`): the **Raito Kernel**
+Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G and SM-G781B, `r8q`): the **Raito Kernel**
 system app (package `io.github.yatogamiraito.s20feupdates`; the package name and signing key stay the same so updates install over older versions), the recovery-side installer script it relies on, and the tool that maintains the signed update list.
 
 An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
 newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
 also update itself.
 
-The app has a card layout (This device, Updates, Last install result), a real progress bar with stages
-(Downloading, Verifying, Preparing, Restarting), one-sentence errors with collapsible technical details, an About
-screen, light and dark themes, and English and Turkish texts (`app/res/values`, `app/res/values-tr`).
+The app has a card layout (This device, Updates, Last install result, System check, Health check, Performance
+profile), a real progress bar with stages (Downloading, Verifying, Preparing, Restarting), one-sentence errors with
+collapsible technical details, an About screen, light and dark themes, and texts in 18 languages (`app/res/values*`).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `app/` | The Android app (`io.github.yatogamiraito.s20feupdates`): sources, compile-only SDK stubs, native block-map helper, `build.sh` |
+| `app/` | The Android app (`io.github.yatogamiraito.s20feupdates`): sources, resources, native block-map helper, `build.sh` |
 | `recovery/update-binary` | The script inside every kernel zip. Runs in the recovery and writes the boot partition safely |
 | `recovery/tests/` | PC tests for the script (fake partition, fake `magiskboot`) |
 | `tools/ota_list.py` | Adds entries to, withdraws from and signs the update list |
@@ -90,13 +90,15 @@ app and to confirm.
 
 ## Build
 
-Needs the Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`), a JDK, OpenSSL and clang with an aarch64 target.
-No SDK platform is needed: the app compiles against the small stubs in `app/stubs`.
+Needs the Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`), the Android SDK platform `android-37` (`ANDROID_JAR`),
+a JDK, OpenSSL and clang with an aarch64 target. Every framework class, method and field the app uses is also checked
+against the ROM's own jars (`FRAMEWORK_DIR`, `tools/stub_check.py`), so the app cannot call something the ROM lacks.
 
 ```sh
-BUILD_TOOLS=/path/to/build-tools/35.0.0 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
+BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
+FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=11 VERSION_NAME=2.1.1 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=19 VERSION_NAME=2.1.9 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux

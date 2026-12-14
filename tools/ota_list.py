@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maintains the signed update list (updates.json + updates.json.sig) read by the "Kernel updates" app.
+"""Maintains the signed update list (updates.json + updates.json.sig) read by the Raito Kernel app.
 
   ota_list.py add       --dir DIR --zip FILE --url URL --name NAME [--channel stable|test] [--notes TEXT]
                         --roms v1,v2 [--backup-advised] [--kernel-release X] [--rom-abi MIN-MAX]
@@ -14,7 +14,7 @@ DIR holds updates.json and updates.json.sig. The private key is only read to sig
 --key or S20FE_OTA_KEY, and the public key used to check the result with --pub or S20FE_OTA_PUB.
 Every change bumps `serial` (the app refuses a list older than one it has seen) and re-signs.
 
-The "app" record offers a new version of the Kernel updates app itself:
+The "app" record offers a new version of the Raito Kernel app itself:
   "app": {"version_code": 9, "version_name": "2.0.0", "url": "https://...", "sha256": "...", "size": 33246,
           "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false}
 Older apps ignore it. The sha256 and size are computed from the APK file, never typed by hand.

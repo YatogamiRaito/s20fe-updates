@@ -1,5 +1,5 @@
 #!/sbin/sh
-# Kernel update installer for the Galaxy S20 FE (SM-G780G, SM-G781B) One UI 9 ROM.
+# Raito Kernel update installer for Raito ROM (One UI 9) on the Galaxy S20 FE (SM-G780G, SM-G781B).
 # Runs in recovery (OrangeFox, TWRP, Skyward) as META-INF/com/google/android/update-binary.
 #
 # Safety rules:
@@ -11,7 +11,7 @@
 #  - the kernel must belong to the installed ROM: either the ROM's boot ramdisk is exactly the one this
 #    kernel was built with, or the ROM declares a kernel ABI (ro.s20fe.rom_abi) inside the supported range
 #  - every file in the zip is checked against SHA256SUMS before anything is written
-#  - when the "Kernel updates" app started the install it leaves last_kupdate-expect (zip sha256, size and
+#  - when the Raito Kernel app started the install it leaves last_kupdate-expect (zip sha256, size and
 #    kernel release from the signed list); the zip the recovery actually reads must match it, otherwise
 #    nothing is written. This catches a stale or wrong block map. A manual install has no such file.
 #  - the current boot image is saved to /cache/kupdate/boot.bak first
@@ -31,7 +31,7 @@ GETPROP="${KUPD_GETPROP:-getprop}"
 BATTERY="${KUPD_BATTERY:-/sys/class/power_supply/battery}"
 MIN_BATTERY="${KUPD_MIN_BATTERY:-30}"
 
-# every message also goes to a result file the "Kernel updates" app shows after the reboot. The name
+# every message also goes to a result file the Raito Kernel app shows after the reboot. The name
 # starts with "last_": Android's RecoverySystem.handleAftermath deletes every other file in
 # /cache/recovery when it boots, which would take the result with it.
 RESULT="${KUPD_RESULT:-$CACHE/recovery/last_kupdate-result.txt}"
@@ -69,7 +69,7 @@ zprop() { grep -m 1 "^$1=" "$TMP/kupdate.prop" | cut -d '=' -f 2-; }
 psize() { if [ -b "$1" ]; then blockdev --getsize64 "$1"; else wc -c < "$1" | tr -d ' '; fi; }
 
 ui_print "****************************************"
-ui_print " S20 FE kernel update"
+ui_print " Raito Kernel update"
 ui_print "****************************************"
 
 # 0. cross-check the package against what the app announced
