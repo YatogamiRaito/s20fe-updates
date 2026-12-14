@@ -116,6 +116,7 @@ public class MainActivity extends Activity {
     ProgressBar progress;
     Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn, profileBtn;
     LinearLayout aboutCard, checkCard;
+    Health health;
     static volatile boolean nativeLoaded;
 
     int dp(int v) { return Math.round(v * density); }
@@ -255,6 +256,10 @@ public class MainActivity extends Activity {
         addRow(dev, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
         chChannelRow(dev);
         addCard(root, dev);
+
+        // Health check (known problems; repair through the ROM's boot-time script)
+        health = new Health(this);
+        addCard(root, health.build());
 
         // Thermal profile, only on ROMs that read the setting
         if ("1".equals(prop("ro.raito.thermal_profiles", ""))) addCard(root, profileCard());
