@@ -12,4 +12,6 @@ public abstract class Context {
     public String getString(int id, Object... a) { throw new RuntimeException("stub"); }
     public int getColor(int id) { throw new RuntimeException("stub"); }
     public android.content.res.Resources getResources() { throw new RuntimeException("stub"); }
+    public ContentResolver getContentResolver() { throw new RuntimeException("stub"); }
+    public int checkSelfPermission(String permission) { throw new RuntimeException("stub"); }
 }

@@ -13,6 +13,10 @@
  *
  *  - an update of this app: the APK named in the list is downloaded, its SHA-256 is checked and it is
  *    installed with a PackageInstaller session (the system requires the same signing key).
+ *
+ * It also switches the ROM's thermal profile when the ROM supports it (ro.raito.thermal_profiles=1): the choice is
+ * Settings.Global raito_thermal_profile ("cool" or "aggressive"), which the ROM's SDHMS reads when it starts, so the
+ * phone restarts after a change. Writing it needs WRITE_SECURE_SETTINGS, granted by the ROM's privapp list.
  */
 package io.github.yatogamiraito.s20feupdates;
 
@@ -28,6 +32,7 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.provider.Settings;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -96,10 +101,17 @@ public class MainActivity extends Activity {
     BroadcastReceiver appReceiver;
     float density = 1f;
 
+    // thermal profile (see the header)
+    static final String PROFILE_KEY = "raito_thermal_profile";
+    static final String PROFILE_COOL = "cool", PROFILE_AGGRESSIVE = "aggressive";
+    boolean profileArmed;
+    // the test channel button is hidden unless the test channel is on or the logo is long-pressed
+    boolean channelRevealed, channelArmed;
+
     // views
-    TextView channelValue, statusLine, infoText, progressText, log;
+    TextView channelValue, statusLine, infoText, progressText, log, profileValue;
     ProgressBar progress;
-    Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn;
+    Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn, profileBtn;
     LinearLayout aboutCard;
 
     int dp(int v) { return Math.round(v * density); }
@@ -191,6 +203,9 @@ public class MainActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.raito_logo);
         logo.setContentDescription(getString(R.string.logo_desc));
+        logo.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) { channelRevealed = true; showChannel(); return true; }
+        });
         head.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
         TextView title = text(getString(R.string.app_name), 22f, R.color.text_primary, true);
         title.setPadding(dp(12), 0, 0, 0);
@@ -230,6 +245,9 @@ public class MainActivity extends Activity {
         addRow(dev, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
         chChannelRow(dev);
         addCard(root, dev);
+
+        // Thermal profile, only on ROMs that read the setting
+        if ("1".equals(prop("ro.raito.thermal_profiles", ""))) addCard(root, profileCard());
 
         // Updates
         LinearLayout upd = card();
@@ -275,6 +293,9 @@ public class MainActivity extends Activity {
         channelBtn = button(R.string.btn_to_test, new View.OnClickListener() {
             public void onClick(View v) {
                 if (busy) return;
+                // going to the test channel takes a second tap: its updates are not tested yet
+                if (!testChannel() && !channelArmed) { channelArmed = true; channelBtn.setText(R.string.btn_to_test_confirm); return; }
+                channelArmed = false;
                 prefs.edit().putBoolean("test", !testChannel()).apply();
                 showChannel();
                 chosen = null;
@@ -366,7 +387,86 @@ public class MainActivity extends Activity {
 
     void showChannel() {
         channelValue.setText(testChannel() ? R.string.channel_test : R.string.channel_stable);
+        channelValue.setTextColor(getColor(testChannel() ? R.color.warn : R.color.text_primary));
         channelBtn.setText(testChannel() ? R.string.btn_to_stable : R.string.btn_to_test);
+        // someone on the test channel must always be able to go back
+        channelBtn.setVisibility(testChannel() || channelRevealed ? View.VISIBLE : View.GONE);
+    }
+
+    // ---------------------------------------------------------------- thermal profile
+
+    /** The stored profile: "aggressive" or "cool" (anything else, or no value, is cool). */
+    String profileSelected() {
+        try { return PROFILE_AGGRESSIVE.equals(Settings.Global.getString(getContentResolver(), PROFILE_KEY)) ? PROFILE_AGGRESSIVE : PROFILE_COOL; }
+        catch (Throwable t) { return PROFILE_COOL; }
+    }
+
+    int bootCount() {
+        try { return Settings.Global.getInt(getContentResolver(), "boot_count", -1); } catch (Throwable t) { return -1; }
+    }
+
+    /** What SDHMS loaded at this boot: the stored value, unless it was changed during this boot. */
+    String profileActive() {
+        String sel = profileSelected();
+        int boot = bootCount();
+        if (boot >= 0 && prefs.getInt("profile_boot", -2) == boot) return prefs.getString("profile_prev", sel);
+        return sel;
+    }
+
+    LinearLayout profileCard() {
+        LinearLayout c = card();
+        addTitle(c, R.string.card_profile);
+        c.addView(text(getString(R.string.profile_explain), 13f, R.color.text_secondary, false));
+        profileValue = text("", 15f, R.color.text_primary, true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(8), 0, 0);
+        c.addView(profileValue, lp);
+        profileBtn = button(R.string.btn_profile_aggressive, new View.OnClickListener() {
+            public void onClick(View v) {
+                if (busy) return;
+                if (!profileArmed) { profileArmed = true; profileBtn.setText(R.string.btn_profile_confirm); return; }
+                profileArmed = false;
+                switchProfile();
+            }
+        });
+        addButton(c, profileBtn);
+        if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != 0) {
+            profileBtn.setVisibility(View.GONE);
+            c.addView(text(getString(R.string.profile_no_permission), 13f, R.color.warn, false));
+        }
+        showProfile();
+        return c;
+    }
+
+    void showProfile() {
+        String sel = profileSelected(), act = profileActive();
+        int selName = PROFILE_AGGRESSIVE.equals(sel) ? R.string.profile_aggressive : R.string.profile_cool;
+        profileValue.setText(sel.equals(act) ? getString(R.string.profile_active, getString(selName))
+                : getString(R.string.profile_pending, getString(selName)));
+        profileBtn.setText(PROFILE_AGGRESSIVE.equals(sel) ? R.string.btn_profile_cool : R.string.btn_profile_aggressive);
+    }
+
+    /** Stores the other profile and restarts; SDHMS reads the value when it starts. */
+    void switchProfile() {
+        String before = profileSelected();
+        String next = PROFILE_AGGRESSIVE.equals(before) ? PROFILE_COOL : PROFILE_AGGRESSIVE;
+        int boot = bootCount();
+        // remember what this boot is running, the first time it is changed during this boot
+        if (prefs.getInt("profile_boot", -2) != boot) prefs.edit().putInt("profile_boot", boot).putString("profile_prev", before).commit();
+        boolean ok;
+        try { ok = Settings.Global.putString(getContentResolver(), PROFILE_KEY, next) && next.equals(profileSelected()); }
+        catch (Throwable t) { say("Thermal profile: cannot save it: " + t); ok = false; }
+        if (!ok) { setStatus(getString(R.string.err_profile), R.color.err); showProfile(); return; }
+        showProfile();
+        if (next.equals(profileActive())) { say("Thermal profile set back to " + next + ", the one running now: no restart needed."); return; }
+        say("Thermal profile set to " + next + "; restarting.");
+        try {
+            Object pm = getSystemService("power");
+            pm.getClass().getMethod("reboot", String.class).invoke(pm, (Object) null);
+        } catch (Throwable t) {
+            Log.i(TAG, "reboot failed: " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
+        }
+        setStatus(getString(R.string.status_profile_restart), R.color.warn);
     }
 
     /** Technical log (the "details" text) and, for errors, a clear one-sentence message in the Updates card. */

@@ -11,7 +11,7 @@
     <string name="lbl_channel">Channel</string>
     <string name="lbl_app">App</string>
     <string name="channel_stable">Stable</string>
-    <string name="channel_test">Test</string>
+    <string name="channel_test">Test (updates not tested yet)</string>
     <string name="card_updates">Updates</string>
     <string name="btn_check">Check for updates</string>
     <string name="btn_install">Install kernel update</string>
@@ -54,4 +54,17 @@
     <string name="link_project">Project page</string>
     <string name="link_kernel">Kernel source</string>
     <string name="link_issues">Report a problem</string>
+    <string name="card_profile">Performance profile</string>
+    <string name="profile_explain">Cool keeps Samsung\'s heat limits: the processor slows down from 38 °C. Aggressive keeps it at full speed up to 42 °C and then steps down, so the phone gets warmer in heavy use. The protection steps at 45 °C and above are the same in both. Changing the profile restarts the phone.</string>
+    <string name="profile_cool">Cool</string>
+    <string name="profile_aggressive">Aggressive</string>
+    <string name="profile_active">Active: %1$s</string>
+    <string name="profile_pending">%1$s is selected. It applies after the restart.</string>
+    <string name="btn_profile_aggressive">Switch to Aggressive</string>
+    <string name="btn_profile_cool">Switch to Cool</string>
+    <string name="btn_profile_confirm">Tap again: save and restart</string>
+    <string name="profile_no_permission">This ROM build does not let the app change the profile.</string>
+    <string name="err_profile">The profile could not be saved. Nothing was changed.</string>
+    <string name="status_profile_restart">Restart the phone to apply the profile.</string>
+    <string name="btn_to_test_confirm">Tap again: switch to the test channel (updates that are not tested yet)</string>
 </resources>

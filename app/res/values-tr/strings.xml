@@ -11,7 +11,7 @@
     <string name="lbl_channel">Kanal</string>
     <string name="lbl_app">Uygulama</string>
     <string name="channel_stable">Kararlı</string>
-    <string name="channel_test">Test</string>
+    <string name="channel_test">Test (henüz denenmemiş güncellemeler)</string>
     <string name="card_updates">Güncellemeler</string>
     <string name="btn_check">Güncellemeleri denetle</string>
     <string name="btn_install">Çekirdek güncellemesini kur</string>
@@ -54,4 +54,17 @@
     <string name="link_project">Proje sayfası</string>
     <string name="link_kernel">Çekirdek kaynağı</string>
     <string name="link_issues">Sorun bildir</string>
+    <string name="card_profile">Performans profili</string>
+    <string name="profile_explain">Serin, Samsung\'un ısı sınırlarını korur: işlemci 38 °C\'den itibaren yavaşlar. Agresif, işlemciyi 42 °C\'ye kadar tam hızda tutar, sonra kademeli olarak düşürür; ağır kullanımda telefon daha sıcak olur. 45 °C ve üstündeki koruma basamakları ikisinde de aynıdır. Profili değiştirmek telefonu yeniden başlatır.</string>
+    <string name="profile_cool">Serin</string>
+    <string name="profile_aggressive">Agresif</string>
+    <string name="profile_active">Etkin: %1$s</string>
+    <string name="profile_pending">%1$s seçildi; yeniden başlatınca etkin olur.</string>
+    <string name="btn_profile_aggressive">Agresif\'e geç</string>
+    <string name="btn_profile_cool">Serin\'e geç</string>
+    <string name="btn_profile_confirm">Tekrar dokunun: kaydet ve yeniden başlat</string>
+    <string name="profile_no_permission">Bu ROM sürümü uygulamanın profili değiştirmesine izin vermiyor.</string>
+    <string name="err_profile">Profil kaydedilemedi. Hiçbir şey değişmedi.</string>
+    <string name="status_profile_restart">Profilin etkin olması için telefonu yeniden başlatın.</string>
+    <string name="btn_to_test_confirm">Tekrar dokunun: test kanalına geç (henüz denenmemiş güncellemeler)</string>
 </resources>
