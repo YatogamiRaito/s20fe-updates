@@ -2,6 +2,8 @@
 # Builds S20FEUpdates.apk without the Android SDK platform: compile-only stubs (stubs/) + javac + d8 + aapt2.
 #   BUILD_TOOLS   Android build-tools directory (aapt2, d8, zipalign, apksigner)
 #   FRAMEWORK_RES framework-res.apk of the target ROM (resource ids for aapt2)
+#   FRAMEWORK_DIR the ROM's system/framework (default: next to FRAMEWORK_RES); every android.* class, method and
+#                 field the app uses is checked against its jars (tools/stub_check.py), since the stubs are hand-written
 #   SIGN_KEY      signing key without extension (.pk8 + .x509.pem). Not the platform key: a platform-signed
 #                 app runs as platform_app, which SELinux does not let find the recovery service.
 #   OTA_PUBKEY    PEM public key that signs updates.json
@@ -16,7 +18,7 @@ mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 CLANG="${CLANG:-clang}"
 OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
 OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
-VERSION_CODE="${VERSION_CODE:-15}"; VERSION_NAME="${VERSION_NAME:-2.1.5}"
+VERSION_CODE="${VERSION_CODE:-16}"; VERSION_NAME="${VERSION_NAME:-2.1.6}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/stubs" "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
@@ -45,6 +47,11 @@ if "$(dirname "$CLANG")/llvm-readelf" -d "$SO" | grep -q NEEDED; then echo "libk
 (cd "$W/lib" && zip -q -X -0 "$W/base.apk" lib/arm64-v8a/libkupdate_map.so)
 "$BUILD_TOOLS/zipalign" -f -P 16 4 "$W/base.apk" "$W/aligned.apk"
 "$BUILD_TOOLS/zipalign" -c -P 16 4 "$W/aligned.apk"
+# A stub in the wrong package or with a wrong signature compiles but fails on the phone (2.1.2-2.1.5 could not
+# update themselves: PendingIntent was stubbed in android.content). Refuse to sign such an APK.
+FRAMEWORK_DIR="${FRAMEWORK_DIR:-$(dirname "$FRAMEWORK_RES")}"
+[ -f "$FRAMEWORK_DIR/framework.jar" ] || { echo "FRAMEWORK_DIR has no framework.jar: $FRAMEWORK_DIR" >&2; exit 1; }
+python3 -I "$M/../tools/stub_check.py" "$W/aligned.apk" "$FRAMEWORK_DIR"
 "$BUILD_TOOLS/apksigner" sign --key "$SIGN_KEY.pk8" --cert "$SIGN_KEY.x509.pem" \
     --out "$OUT" "$W/aligned.apk"
 "$BUILD_TOOLS/apksigner" verify --print-certs "$OUT" | head -3

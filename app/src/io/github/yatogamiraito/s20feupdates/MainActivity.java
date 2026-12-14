@@ -25,7 +25,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.PendingIntent;
+import android.app.PendingIntent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.os.BatteryManager;
@@ -547,7 +547,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 boolean ok = false;
-                try { ok = check(); } catch (Throwable t) { say("ERROR: " + t); }
+                try { ok = check(); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
                 if (!errorShown) summarize();
                 ui(false, ok);
             }
@@ -674,7 +674,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 boolean armed = false;
-                try { armed = install(k); } catch (Throwable t) { say("ERROR: " + t); }
+                try { armed = install(k); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
                 // Once the recovery command is stored the next restart installs the update, which
                 // reads the zip through the block map: keep all of it until then.
                 if (!armed) { ZIP.delete(); PART.delete(); MAP.delete(); MAP_CHECK.delete(); EXPECT.delete(); }
@@ -836,7 +836,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 boolean committed = false;
-                try { committed = installApp(a); } catch (Throwable t) { say("ERROR: " + t); }
+                try { committed = installApp(a); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
                 // after a commit the session reports back to appReceiver, which ends the busy state
                 if (!committed) ui(false, chosen != null);
             }
