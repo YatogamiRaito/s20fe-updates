@@ -6,7 +6,7 @@
                         (one entry per model the zip's kupdate.prop names in models=, SM-G780G when absent)
   ota_list.py add-app   --dir DIR --apk FILE --url URL --version-code N --version-name X [--notes TEXT]
                         [--channel stable|test] [--min-rom-abi N]
-  ota_list.py withdraw  --dir DIR --seq N          (withdraws a kernel entry)
+  ota_list.py withdraw  --dir DIR --seq N          (withdraws a kernel: every entry for the same zip)
   ota_list.py withdraw-app --dir DIR               (withdraws the app entry)
   ota_list.py verify    --dir DIR
 
@@ -207,8 +207,12 @@ def cmd_withdraw(a):
     hit = [k for k in m['kernels'] if k['seq'] == a.seq]
     if not hit:
         sys.exit(f'seq {a.seq} not found')
-    hit[0]['withdrawn'] = True
+    # One zip has one entry per model it supports; withdrawing it withdraws every entry for that zip.
+    same = [k for k in m['kernels'] if k['sha256'] == hit[0]['sha256']]
+    for k in same:
+        k['withdrawn'] = True
     save(a.dir, m, key, pub)
+    print('withdrawn: ' + ', '.join(f"seq {k['seq']} ({k.get('model_prefix', 'G780G')})" for k in same))
 
 
 def cmd_withdraw_app(a):
