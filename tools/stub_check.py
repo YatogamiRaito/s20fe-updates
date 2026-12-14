@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Checks that every Android framework class, method and field an APK uses really exists on the target system.
 
-The app is compiled against small hand-written stubs (app/stubs), not the SDK. A stub in the wrong package or with a
-wrong signature still compiles, and fails only on the phone (2.1.2-2.1.5: PendingIntent was stubbed in
-android.content instead of android.app, so the app could never update itself). This tool reads the APK's dex and the
-framework jars of the system image and reports every android.* / dalvik.* reference that does not resolve.
+The app is compiled against the SDK's android.jar, which describes stock Android; a ROM can differ. (Until 2.1.6 it
+was compiled against hand-written stubs, and one in the wrong package made 2.1.2-2.1.5 unable to update themselves.)
+This tool reads the APK's dex and the framework jars of the system image and reports every android.* / dalvik.*
+reference that does not resolve. Reflection (hidden APIs) is not visible here: the app's System check page covers it.
 
   stub_check.py <app.apk> <dir with the system's framework *.jar files>
 Exit status 1 if anything is missing. java.* and javax.* come from the ART module and are not checked.

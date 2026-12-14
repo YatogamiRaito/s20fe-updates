@@ -67,4 +67,8 @@
     <string name="err_profile">Profil tidak dapat disimpan. Tidak ada yang diubah.</string>
     <string name="status_profile_restart">Mulai ulang ponsel untuk menerapkan profil.</string>
     <string name="btn_to_test_confirm">Ketuk lagi: beralih ke saluran uji (pembaruan yang belum diuji)</string>
+    <string name="btn_syscheck">Pemeriksaan sistem</string>
+    <string name="card_syscheck">Pemeriksaan sistem</string>
+    <string name="chk_missing">tidak ada</string>
+    <string name="chk_summary">%1$d dari %2$d pemeriksaan lulus</string>
 </resources>

@@ -67,4 +67,8 @@
     <string name="err_profile">Profilul nu a putut fi salvat. Nu s-a modificat nimic.</string>
     <string name="status_profile_restart">Repornește telefonul pentru a aplica profilul.</string>
     <string name="btn_to_test_confirm">Atinge din nou: treci la canalul de test (actualizări încă netestate)</string>
+    <string name="btn_syscheck">Verificare sistem</string>
+    <string name="card_syscheck">Verificare sistem</string>
+    <string name="chk_missing">lipsește</string>
+    <string name="chk_summary">%1$d din %2$d verificări reușite</string>
 </resources>

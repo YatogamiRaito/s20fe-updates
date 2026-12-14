@@ -67,4 +67,8 @@
     <string name="err_profile">Nie udało się zapisać profilu. Nic nie zostało zmienione.</string>
     <string name="status_profile_restart">Uruchom telefon ponownie, aby zastosować profil.</string>
     <string name="btn_to_test_confirm">Dotknij ponownie: przełącz na kanał testowy (aktualizacje jeszcze nieprzetestowane)</string>
+    <string name="btn_syscheck">Kontrola systemu</string>
+    <string name="card_syscheck">Kontrola systemu</string>
+    <string name="chk_missing">brak</string>
+    <string name="chk_summary">Zaliczone kontrole: %1$d z %2$d</string>
 </resources>

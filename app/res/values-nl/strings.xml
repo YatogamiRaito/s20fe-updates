@@ -67,4 +67,8 @@
     <string name="err_profile">Het profiel kon niet worden opgeslagen. Er is niets gewijzigd.</string>
     <string name="status_profile_restart">Start de telefoon opnieuw op om het profiel toe te passen.</string>
     <string name="btn_to_test_confirm">Tik nogmaals: overschakelen naar het testkanaal (updates die nog niet getest zijn)</string>
+    <string name="btn_syscheck">Systeemcontrole</string>
+    <string name="card_syscheck">Systeemcontrole</string>
+    <string name="chk_missing">ontbreekt</string>
+    <string name="chk_summary">%1$d van %2$d controles geslaagd</string>
 </resources>

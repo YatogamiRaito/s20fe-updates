@@ -67,4 +67,8 @@
     <string name="err_profile">Não foi possível salvar o perfil. Nada foi alterado.</string>
     <string name="status_profile_restart">Reinicie o celular para aplicar o perfil.</string>
     <string name="btn_to_test_confirm">Toque de novo: mudar para o canal de teste (atualizações ainda não testadas)</string>
+    <string name="btn_syscheck">Verificação do sistema</string>
+    <string name="card_syscheck">Verificação do sistema</string>
+    <string name="chk_missing">ausente</string>
+    <string name="chk_summary">%1$d de %2$d verificações aprovadas</string>
 </resources>

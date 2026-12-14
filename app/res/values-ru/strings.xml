@@ -67,4 +67,8 @@
     <string name="err_profile">Не удалось сохранить профиль. Ничего не изменено.</string>
     <string name="status_profile_restart">Перезагрузите телефон, чтобы применить профиль.</string>
     <string name="btn_to_test_confirm">Нажмите ещё раз: перейти на тестовый канал (обновления, которые ещё не проверены)</string>
+    <string name="btn_syscheck">Проверка системы</string>
+    <string name="card_syscheck">Проверка системы</string>
+    <string name="chk_missing">отсутствует</string>
+    <string name="chk_summary">Пройдено проверок: %1$d из %2$d</string>
 </resources>

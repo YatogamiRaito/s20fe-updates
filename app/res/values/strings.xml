@@ -67,4 +67,8 @@
     <string name="err_profile">The profile could not be saved. Nothing was changed.</string>
     <string name="status_profile_restart">Restart the phone to apply the profile.</string>
     <string name="btn_to_test_confirm">Tap again: switch to the test channel (updates that are not tested yet)</string>
+    <string name="btn_syscheck">System check</string>
+    <string name="card_syscheck">System check</string>
+    <string name="chk_missing">missing</string>
+    <string name="chk_summary">%1$d of %2$d checks passed</string>
 </resources>

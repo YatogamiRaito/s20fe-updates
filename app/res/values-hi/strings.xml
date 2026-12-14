@@ -67,4 +67,8 @@
     <string name="err_profile">प्रोफ़ाइल सहेजी नहीं जा सकी। कुछ भी नहीं बदला गया।</string>
     <string name="status_profile_restart">प्रोफ़ाइल लागू करने के लिए फ़ोन रीस्टार्ट करें।</string>
     <string name="btn_to_test_confirm">दोबारा टैप करें: परीक्षण चैनल पर जाएँ (ऐसे अपडेट जो अभी जाँचे नहीं गए हैं)</string>
+    <string name="btn_syscheck">सिस्टम जाँच</string>
+    <string name="card_syscheck">सिस्टम जाँच</string>
+    <string name="chk_missing">अनुपलब्ध</string>
+    <string name="chk_summary">%2$d में से %1$d जाँचें सफल</string>
 </resources>

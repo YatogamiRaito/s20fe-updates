@@ -67,4 +67,8 @@
     <string name="err_profile">Không thể lưu hồ sơ. Không có gì bị thay đổi.</string>
     <string name="status_profile_restart">Khởi động lại điện thoại để áp dụng hồ sơ.</string>
     <string name="btn_to_test_confirm">Chạm lần nữa: chuyển sang kênh thử nghiệm (bản cập nhật chưa được kiểm tra)</string>
+    <string name="btn_syscheck">Kiểm tra hệ thống</string>
+    <string name="card_syscheck">Kiểm tra hệ thống</string>
+    <string name="chk_missing">thiếu</string>
+    <string name="chk_summary">Đạt %1$d trên %2$d mục kiểm tra</string>
 </resources>

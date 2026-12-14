@@ -67,4 +67,8 @@
     <string name="err_profile">تعذّر حفظ الملف. لم يُغيَّر أي شيء.</string>
     <string name="status_profile_restart">أعد تشغيل الهاتف لتطبيق الملف.</string>
     <string name="btn_to_test_confirm">اضغط مرة أخرى: التبديل إلى قناة الاختبار (تحديثات لم تُختبر بعد)</string>
+    <string name="btn_syscheck">فحص النظام</string>
+    <string name="card_syscheck">فحص النظام</string>
+    <string name="chk_missing">مفقود</string>
+    <string name="chk_summary">نجح %1$d من أصل %2$d فحوصات</string>
 </resources>

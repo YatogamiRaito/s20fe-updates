@@ -67,4 +67,8 @@
     <string name="err_profile">Profil nebylo možné uložit. Nic nebylo změněno.</string>
     <string name="status_profile_restart">Restartujte telefon, aby se profil použil.</string>
     <string name="btn_to_test_confirm">Klepněte znovu: přepnout na testovací kanál (aktualizace zatím netestované)</string>
+    <string name="btn_syscheck">Kontrola systému</string>
+    <string name="card_syscheck">Kontrola systému</string>
+    <string name="chk_missing">chybí</string>
+    <string name="chk_summary">Úspěšné kontroly: %1$d z %2$d</string>
 </resources>

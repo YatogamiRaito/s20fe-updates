@@ -32,6 +32,9 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.os.PowerManager;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.provider.Settings;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -112,7 +115,8 @@ public class MainActivity extends Activity {
     TextView channelValue, statusLine, infoText, progressText, log, profileValue;
     ProgressBar progress;
     Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn, profileBtn;
-    LinearLayout aboutCard;
+    LinearLayout aboutCard, checkCard;
+    static volatile boolean nativeLoaded;
 
     int dp(int v) { return Math.round(v * density); }
 
@@ -231,8 +235,14 @@ public class MainActivity extends Activity {
         link(aboutCard, R.string.link_project, URL_PROJECT);
         link(aboutCard, R.string.link_kernel, URL_KERNEL);
         link(aboutCard, R.string.link_issues, URL_ISSUES);
+        addButton(aboutCard, button(R.string.btn_syscheck, new View.OnClickListener() {
+            public void onClick(View v) { showSystemCheck(); }
+        }));
         aboutCard.setVisibility(View.GONE);
         addCard(root, aboutCard);
+        checkCard = card();
+        checkCard.setVisibility(View.GONE);
+        addCard(root, checkCard);
 
         // This device
         LinearLayout dev = card();
@@ -461,8 +471,7 @@ public class MainActivity extends Activity {
         if (next.equals(profileActive())) { say("Thermal profile set back to " + next + ", the one running now: no restart needed."); return; }
         say("Thermal profile set to " + next + "; restarting.");
         try {
-            Object pm = getSystemService("power");
-            pm.getClass().getMethod("reboot", String.class).invoke(pm, (Object) null);
+            getSystemService(PowerManager.class).reboot(null);
         } catch (Throwable t) {
             Log.i(TAG, "reboot failed: " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
         }
@@ -754,6 +763,7 @@ public class MainActivity extends Activity {
         int ranges;
         try {
             System.loadLibrary("kupdate_map");
+            nativeLoaded = true;
             ranges = writeMap(MAP);
         } catch (Throwable t) {
             say("ERROR: cannot make the block map (" + t + "); nothing was changed.");
@@ -793,8 +803,7 @@ public class MainActivity extends Activity {
         say("Recovery command stored (install " + id + "). Rebooting into recovery to install...");
         stage(R.string.stage_rebooting);
         try {
-            Object pm = getSystemService("power");
-            pm.getClass().getMethod("reboot", String.class).invoke(pm, "recovery");
+            getSystemService(PowerManager.class).reboot("recovery");
         } catch (Throwable t) {
             Log.i(TAG, "reboot failed: " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
         }
@@ -825,6 +834,73 @@ public class MainActivity extends Activity {
         for (Method m : o.getClass().getMethods())
             if (m.getName().equals(name) && m.getParameterTypes().length == args) return m;
         throw new NoSuchMethodException(name);
+    }
+
+    // ---------------------------------------------------------------- system check
+
+    /**
+     * Checks, without changing anything, every non-public Android interface and privilege the app relies on, so a
+     * new Android version or ROM that breaks one shows here instead of as a silent failure during an update.
+     * It never calls setupBcb or reboot: it only looks the methods up.
+     */
+    void showSystemCheck() {
+        checkCard.removeAllViews();
+        addTitle(checkCard, R.string.card_syscheck);
+        int ok = 0, all = 0;
+        String[][] perms = {
+            {"android.permission.REBOOT", "restart"},
+            {"android.permission.RECOVERY", "recovery command"},
+            {"android.permission.ACCESS_CACHE_FILESYSTEM", "/cache"},
+            {"android.permission.WRITE_SECURE_SETTINGS", "thermal profile"},
+            {"android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION", "app update"},
+        };
+        for (String[] p : perms) {
+            boolean g = checkSelfPermission(p[0]) == PackageManager.PERMISSION_GRANTED;
+            all++; if (g) ok++;
+            checkRow(p[0].substring(p[0].lastIndexOf('.') + 1) + " (" + p[1] + ")", g, null);
+        }
+        String err = null;
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            String v = (String) sp.getMethod("get", String.class, String.class).invoke(null, "ro.build.version.sdk", "");
+            if (v == null || v.isEmpty()) err = "empty";
+        } catch (Throwable t) { err = t.toString(); }
+        all++; if (err == null) ok++;
+        checkRow("android.os.SystemProperties.get (hidden)", err == null, err);
+        err = null;
+        try {
+            Object svc = recoveryService();
+            if (svc == null) err = "no recovery service";
+            else method(svc, "setupBcb", 1);
+        } catch (Throwable t) { err = t.toString(); }
+        all++; if (err == null) ok++;
+        checkRow("RecoverySystem.mService.setupBcb (hidden)", err == null, err);
+        err = null;
+        try {
+            if (!nativeLoaded) System.loadLibrary("kupdate_map");
+            nativeLoaded = true;
+        } catch (Throwable t) { err = t.toString(); }
+        all++; if (err == null) ok++;
+        checkRow("libkupdate_map.so (block map)", err == null, err);
+        File rec = new File("/cache/recovery");
+        boolean w = rec.isDirectory() && rec.canWrite();
+        all++; if (w) ok++;
+        checkRow("/cache/recovery writable", w, w ? null : (rec.exists() ? "not writable" : "missing"));
+        boolean abi = !"-".equals(prop("ro.s20fe.rom_abi", "-"));
+        all++; if (abi) ok++;
+        checkRow("ro.s20fe.rom_abi", abi, abi ? null : "not set by this ROM");
+        checkCard.addView(text(getString(R.string.chk_summary, ok, all) + "  (Android SDK " + Build.VERSION.SDK_INT
+                + ", target " + getApplicationInfo().targetSdkVersion + ")", 13f, R.color.text_secondary, false));
+        say("System check: " + ok + "/" + all);
+        checkCard.setVisibility(View.VISIBLE);
+    }
+
+    void checkRow(String what, boolean good, String why) {
+        TextView t = text((good ? "\u2713 " : "\u2717 ") + what + (good ? "" : ": " + getString(R.string.chk_missing)
+                + (why != null ? " (" + why + ")" : "")), 13f, good ? R.color.ok : R.color.err, false);
+        t.setTextIsSelectable(true);
+        t.setPadding(0, dp(2), 0, dp(2));
+        checkCard.addView(t);
     }
 
     // ---------------------------------------------------------------- app install

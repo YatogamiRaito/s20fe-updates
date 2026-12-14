@@ -67,4 +67,8 @@
     <string name="err_profile">บันทึกโปรไฟล์ไม่ได้ ไม่มีการเปลี่ยนแปลงใด ๆ</string>
     <string name="status_profile_restart">รีสตาร์ทโทรศัพท์เพื่อใช้โปรไฟล์</string>
     <string name="btn_to_test_confirm">แตะอีกครั้ง: เปลี่ยนไปยังช่องทางทดสอบ (การอัปเดตที่ยังไม่ได้ทดสอบ)</string>
+    <string name="btn_syscheck">ตรวจสอบระบบ</string>
+    <string name="card_syscheck">ตรวจสอบระบบ</string>
+    <string name="chk_missing">ไม่พบ</string>
+    <string name="chk_summary">ผ่าน %1$d จาก %2$d รายการ</string>
 </resources>

@@ -67,4 +67,8 @@
     <string name="err_profile">Le profil n\'a pas pu être enregistré. Rien n\'a été modifié.</string>
     <string name="status_profile_restart">Redémarrez le téléphone pour appliquer le profil.</string>
     <string name="btn_to_test_confirm">Appuyez à nouveau : passer au canal de test (mises à jour pas encore testées)</string>
+    <string name="btn_syscheck">Vérification du système</string>
+    <string name="card_syscheck">Vérification du système</string>
+    <string name="chk_missing">manquant</string>
+    <string name="chk_summary">%1$d vérifications réussies sur %2$d</string>
 </resources>

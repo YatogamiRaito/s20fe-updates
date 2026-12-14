@@ -67,4 +67,8 @@
     <string name="err_profile">Profil kaydedilemedi. Hiçbir şey değişmedi.</string>
     <string name="status_profile_restart">Profilin etkin olması için telefonu yeniden başlatın.</string>
     <string name="btn_to_test_confirm">Tekrar dokunun: test kanalına geç (henüz denenmemiş güncellemeler)</string>
+    <string name="btn_syscheck">Sistem kontrolü</string>
+    <string name="card_syscheck">Sistem kontrolü</string>
+    <string name="chk_missing">eksik</string>
+    <string name="chk_summary">%2$d kontrolden %1$d tanesi geçti</string>
 </resources>

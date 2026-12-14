@@ -67,4 +67,8 @@
     <string name="err_profile">No se pudo guardar el perfil. No se cambió nada.</string>
     <string name="status_profile_restart">Reinicia el teléfono para aplicar el perfil.</string>
     <string name="btn_to_test_confirm">Toca de nuevo: cambiar al canal de prueba (actualizaciones aún sin probar)</string>
+    <string name="btn_syscheck">Comprobación del sistema</string>
+    <string name="card_syscheck">Comprobación del sistema</string>
+    <string name="chk_missing">falta</string>
+    <string name="chk_summary">%1$d de %2$d comprobaciones superadas</string>
 </resources>

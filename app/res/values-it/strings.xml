@@ -67,4 +67,8 @@
     <string name="err_profile">Impossibile salvare il profilo. Non è stato modificato nulla.</string>
     <string name="status_profile_restart">Riavvia il telefono per applicare il profilo.</string>
     <string name="btn_to_test_confirm">Tocca di nuovo: passa al canale di test (aggiornamenti non ancora testati)</string>
+    <string name="btn_syscheck">Controllo di sistema</string>
+    <string name="card_syscheck">Controllo di sistema</string>
+    <string name="chk_missing">mancante</string>
+    <string name="chk_summary">%1$d controlli superati su %2$d</string>
 </resources>

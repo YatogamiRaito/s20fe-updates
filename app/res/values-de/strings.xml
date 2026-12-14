@@ -67,4 +67,8 @@
     <string name="err_profile">Das Profil konnte nicht gespeichert werden. Es wurde nichts geändert.</string>
     <string name="status_profile_restart">Starte das Telefon neu, damit das Profil angewendet wird.</string>
     <string name="btn_to_test_confirm">Erneut tippen: zum Testkanal wechseln (Updates, die noch nicht getestet sind)</string>
+    <string name="btn_syscheck">Systemprüfung</string>
+    <string name="card_syscheck">Systemprüfung</string>
+    <string name="chk_missing">fehlt</string>
+    <string name="chk_summary">%1$d von %2$d Prüfungen bestanden</string>
 </resources>
