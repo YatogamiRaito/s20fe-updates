@@ -89,7 +89,7 @@ final class Health {
         results.removeAllViews();
         problems = 0;
         notes = 0;
-        String model = MainActivity.prop("ro.boot.em.model", MainActivity.prop("ro.product.vendor.model", "?"));
+        String model = MainActivity.model();
         String report = null;
         try { if (REPORT.isFile()) report = MainActivity.readFile(REPORT, 64 << 10); }
         catch (Throwable t) { Log.i(MainActivity.TAG, "repair report: " + t); }

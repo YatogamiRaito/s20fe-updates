@@ -248,8 +248,7 @@ public class MainActivity extends Activity {
         // This device
         LinearLayout dev = card();
         addTitle(dev, R.string.card_device);
-        String model = prop("ro.product.vendor.model", prop("ro.boot.em.model", "?"));
-        addRow(dev, R.string.lbl_model, model);
+        addRow(dev, R.string.lbl_model, model());
         addRow(dev, R.string.lbl_firmware, prop("ro.boot.bootloader", "?"));
         addRow(dev, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
         addRow(dev, R.string.lbl_kernel, kernelRelease());
@@ -1037,6 +1036,18 @@ public class MainActivity extends Activity {
             }
             return b.toByteArray();
         } finally { c.disconnect(); }
+    }
+
+    /**
+     * The phone's model. The ROM ships one vendor (the SM-G780G's) for both supported models, so
+     * ro.product.vendor.model says SM-G780G on a SM-G781B too. The bootloader version names the real model
+     * (G780GXX..., G781BXX...); the bootloader's em.model comes next, the vendor's model last.
+     */
+    static String model() {
+        String bl = prop("ro.boot.bootloader", "");
+        if (bl.startsWith("G780G")) return "SM-G780G";
+        if (bl.startsWith("G781B")) return "SM-G781B";
+        return prop("ro.boot.em.model", prop("ro.product.vendor.model", "?"));
     }
 
     static String prop(String key, String def) {

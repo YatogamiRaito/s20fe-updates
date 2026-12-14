@@ -19,7 +19,7 @@ mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 CLANG="${CLANG:-clang}"
 OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
 OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
-VERSION_CODE="${VERSION_CODE:-18}"; VERSION_NAME="${VERSION_NAME:-2.1.8}"
+VERSION_CODE="${VERSION_CODE:-19}"; VERSION_NAME="${VERSION_NAME:-2.1.9}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
