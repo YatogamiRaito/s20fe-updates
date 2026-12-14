@@ -40,6 +40,12 @@ writes it). The app has the public key compiled in and refuses a list whose sign
                "size": 49630, "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false } }
 ```
 
+`model_prefix` is matched against the start of the bootloader version (`ro.boot.bootloader`, e.g. `G780GXX...`,
+`G781BXX...`), which names the real model: the ROM ships one vendor for the SM-G780G and the SM-G781B. A kernel
+zip lists the models it supports in its `kupdate.prop` (`models=G780G G781B`; a zip without the line is for the
+SM-G780G only), `ota_list.py add` writes one entry per listed model, and the zip's `update-binary` checks the
+model again before writing anything.
+
 Where the app reads the list from is the system property `ro.s20fe.ota_url` (set by the ROM); the URL compiled in
 with `OTA_DEFAULT_URL` is only a fallback.
 

@@ -3,6 +3,7 @@
 
   ota_list.py add       --dir DIR --zip FILE --url URL --name NAME [--channel stable|test] [--notes TEXT]
                         --roms v1,v2 [--backup-advised] [--kernel-release X] [--rom-abi MIN-MAX]
+                        (one entry per model the zip's kupdate.prop names in models=, SM-G780G when absent)
   ota_list.py add-app   --dir DIR --apk FILE --url URL --version-code N --version-name X [--notes TEXT]
                         [--channel stable|test] [--min-rom-abi N]
   ota_list.py withdraw  --dir DIR --seq N          (withdraws a kernel entry)
@@ -153,24 +154,35 @@ def cmd_add(a):
         lo, hi = (int(x) for x in a.rom_abi.split('-'))
     else:
         lo, hi = int(pr.get('rom_abi_min', 1)), int(pr.get('rom_abi_max', 1))
-    seq = max([k['seq'] for k in m['kernels']] + [0]) + 1
-    k = {
-        'seq': seq, 'name': a.name, 'channel': a.channel, 'kernel_release': rel,
-        'url': a.url, 'sha256': sha256_of(a.zip), 'size': os.path.getsize(a.zip),
-        'model_prefix': pr.get('model_prefix', 'G780G'),
-        'rom_abi_min': lo, 'rom_abi_max': hi,
-        'os_patch_level': pr.get('os_patch_level', ''),
-        'notes': a.notes or '', 'backup_advised': bool(a.backup_advised), 'withdrawn': False,
-    }
     roms = [r for r in (a.roms or '').split(',') if r.strip()]
     if not roms:
         # An entry without ROM versions matches every ROM, also future ones, and is offered until its
         # kernel_release is installed (a probe never is). Kernels are built for one ROM family.
         sys.exit('give --roms with the ROM versions this kernel is for (e.g. 3.2.1-2026.12.13)')
-    k['roms'] = roms
-    m['kernels'].append(k)
+    # The zip names the models its kernel supports (models=, from 2026.12.14 on); older zips are for the
+    # SM-G780G only. The app matches one bootloader prefix per entry (model_prefix), so each model gets its
+    # own entry: apps of every version read them the same way. The zip's update-binary checks the model again.
+    models = (pr.get('models') or pr.get('model_prefix') or 'G780G').split()
+    for mo in models:
+        if mo not in ('G780G', 'G781B'):
+            sys.exit(f'the zip names an unknown model: {mo}')
+    sha, size = sha256_of(a.zip), os.path.getsize(a.zip)
+    seq = max([k['seq'] for k in m['kernels']] + [0])
+    added = []
+    for mo in models:
+        seq += 1
+        added.append({
+            'seq': seq, 'name': a.name, 'channel': a.channel, 'kernel_release': rel,
+            'url': a.url, 'sha256': sha, 'size': size,
+            'model_prefix': mo,
+            'rom_abi_min': lo, 'rom_abi_max': hi,
+            'os_patch_level': pr.get('os_patch_level', ''),
+            'notes': a.notes or '', 'backup_advised': bool(a.backup_advised), 'withdrawn': False,
+            'roms': roms,
+        })
+    m['kernels'].extend(added)
     save(a.dir, m, key, pub)
-    print(json.dumps(k, indent=2, ensure_ascii=False))
+    print(json.dumps(added, indent=2, ensure_ascii=False))
 
 
 def cmd_add_app(a):

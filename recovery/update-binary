@@ -1,10 +1,11 @@
 #!/sbin/sh
-# Kernel update installer for the Galaxy S20 FE (SM-G780G) One UI 9 ROM.
+# Kernel update installer for the Galaxy S20 FE (SM-G780G, SM-G781B) One UI 9 ROM.
 # Runs in recovery (OrangeFox, TWRP, Skyward) as META-INF/com/google/android/update-binary.
 #
 # Safety rules:
 #  - only the boot partition is written; recovery, data and every other partition are left alone
-#  - the phone must be an SM-G780G
+#  - the phone must be one of the models the zip names (kupdate.prop models=, only G780G and G781B are
+#    accepted there); a zip without that line is for the SM-G780G only, as every zip before it was
 #  - the security patch level of the new boot image must EQUAL the installed one
 #    (a different level can make keymaster refuse the data encryption keys)
 #  - the kernel must belong to the installed ROM: either the ROM's boot ramdisk is exactly the one this
@@ -105,12 +106,23 @@ KREL="$(zprop kernel_release)"
 ui_print "New kernel: $KREL"
 [ -z "$EXP_REL" ] || [ "$KREL" = "$EXP_REL" ] || abort "the package holds kernel $KREL but the app announced $EXP_REL"
 
-# 2. model
+# 2. model: the bootloader version names the real model (all S20 FE Snapdragon models are r8q).
+# The zip lists the models its kernel supports; an older zip has no list and is for the SM-G780G only.
 BL="$($GETPROP ro.boot.bootloader)"
-case "$BL" in
-    G780G*) ui_print "Model: SM-G780G ($BL)" ;;
-    *) abort "this kernel is only for the SM-G780G; this phone reports bootloader '$BL'" ;;
-esac
+MODELS="$(zprop models)"
+[ -n "$MODELS" ] || MODELS="G780G"
+MODEL=""
+for m in $MODELS; do
+    case "$m" in
+        G780G|G781B) ;;
+        *) abort "the package names an unknown model '$m'" ;;
+    esac
+    case "$BL" in "$m"*) MODEL="SM-$m" ;; esac
+done
+LIST=""
+for m in $MODELS; do LIST="${LIST:+$LIST, }SM-$m"; done
+[ -n "$MODEL" ] || abort "this kernel is only for $LIST; this phone reports bootloader '$BL'"
+ui_print "Model: $MODEL ($BL)"
 
 # 3. battery
 if [ -r "$BATTERY/capacity" ]; then
