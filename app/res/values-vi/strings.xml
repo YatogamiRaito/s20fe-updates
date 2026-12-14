@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Đang khởi động lại để sửa…</string>
     <string name="hc_deltas_unreadable">Không kiểm tra được các thay đổi hiệu chỉnh âm thanh đã lưu</string>
     <string name="hc_boots_unfinished">Số lần khởi động không hoàn tất: %1$d (điện thoại khởi động lại hoặc treo khi khởi động)</string>
+    <string name="hc_boots_bad">Khởi động lại bất ngờ trong 7 ngày qua: %1$d (%2$s) (KP = lỗi kernel, DP = watchdog, SP = mất nguồn đột ngột, WP = khởi động lại nóng, TP = quá nhiệt)</string>
 </resources>

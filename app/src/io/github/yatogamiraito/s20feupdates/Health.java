@@ -38,6 +38,9 @@ final class Health {
     /** The SM-G781B files init.r8q.variant.rc bind-mounts over the SM-G780G ones: 8 audio, 10 camera, 12 IPA. */
     static final String AUDIO_DIR = "/vendor/etc/audconf/OPEN/";
     static final int AUDIO_FILES = 8;
+    /** Samsung reset reasons (/proc/reset_reason) that mean the phone did not restart on purpose: kernel panic,
+     *  watchdog, sudden power loss, warm reset, heat. */
+    static final Pattern UNEXPECTED = Pattern.compile("^(KP|DP|SP|WP|TP)ON$");
     static final Pattern OUR_KERNEL = Pattern.compile("^4\\.19\\.\\d+-cip\\d+-.*-g[0-9a-f]{12}.*");
 
     final MainActivity a;
@@ -156,6 +159,9 @@ final class Health {
                 } catch (Throwable e) { Log.i(MainActivity.TAG, "boot line: " + l); }
             }
             if (!reasons.isEmpty()) row(3, a.getString(R.string.hc_boots, reasons.size(), summarize(reasons)));
+            List<String> bad = new ArrayList<>();
+            for (String x : reasons) if (UNEXPECTED.matcher(x).matches()) bad.add(x);
+            if (!bad.isEmpty()) row(1, a.getString(R.string.hc_boots_bad, bad.size(), summarize(bad)));
             if (unfinished > 0) row(1, a.getString(R.string.hc_boots_unfinished, unfinished));
 
             boolean resetOn = report.contains("acdb_reset_enabled: 1");

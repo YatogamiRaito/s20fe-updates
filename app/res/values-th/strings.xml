@@ -102,4 +102,5 @@
     <string name="status_repair_restart">กำลังรีสตาร์ทเพื่อซ่อม…</string>
     <string name="hc_deltas_unreadable">ตรวจสอบการเปลี่ยนแปลงการปรับเทียบเสียงที่บันทึกไว้ไม่ได้</string>
     <string name="hc_boots_unfinished">การเปิดเครื่องที่ไม่เสร็จ: %1$d (โทรศัพท์รีสตาร์ทหรือค้างระหว่างเปิดเครื่อง)</string>
+    <string name="hc_boots_bad">รีสตาร์ทโดยไม่คาดคิดใน 7 วันที่ผ่านมา: %1$d (%2$s) (KP = เคอร์เนลล่ม, DP = วอชด็อก, SP = ไฟดับกะทันหัน, WP = รีเซ็ตแบบอุ่น, TP = ความร้อน)</string>
 </resources>

@@ -102,4 +102,5 @@
     <string name="status_repair_restart">إعادة التشغيل للإصلاح…</string>
     <string name="hc_deltas_unreadable">تعذّر فحص التغييرات المحفوظة على معايرة الصوت</string>
     <string name="hc_boots_unfinished">مرات تشغيل لم تكتمل: %1$d (أُعيد تشغيل الهاتف أو تجمّد أثناء التشغيل)</string>
+    <string name="hc_boots_bad">إعادات تشغيل غير متوقعة في آخر 7 أيام: %1$d (%2$s) (KP = انهيار النواة، DP = المراقب، SP = انقطاع مفاجئ للطاقة، WP = إعادة ضبط دافئة، TP = حرارة)</string>
 </resources>

@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Ponowne uruchamianie w celu naprawy…</string>
     <string name="hc_deltas_unreadable">Nie można sprawdzić zapisanych zmian kalibracji dźwięku</string>
     <string name="hc_boots_unfinished">Nieukończone uruchomienia: %1$d (telefon zrestartował się lub zawiesił podczas uruchamiania)</string>
+    <string name="hc_boots_bad">Nieoczekiwane restarty w ostatnich 7 dniach: %1$d (%2$s) (KP = awaria jądra, DP = watchdog, SP = nagła utrata zasilania, WP = gorący reset, TP = przegrzanie)</string>
 </resources>

@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Memulai ulang untuk memperbaiki…</string>
     <string name="hc_deltas_unreadable">Tidak dapat memeriksa perubahan kalibrasi audio yang tersimpan</string>
     <string name="hc_boots_unfinished">Mulai yang tidak selesai: %1$d (ponsel mulai ulang atau macet saat memulai)</string>
+    <string name="hc_boots_bad">Mulai ulang tak terduga dalam 7 hari terakhir: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = daya hilang mendadak, WP = reset hangat, TP = panas)</string>
 </resources>

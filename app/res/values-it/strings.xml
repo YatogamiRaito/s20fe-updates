@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Riavvio per riparare…</string>
     <string name="hc_deltas_unreadable">Impossibile controllare le modifiche salvate della calibrazione audio</string>
     <string name="hc_boots_unfinished">Avvii non completati: %1$d (il telefono si è riavviato o bloccato durante l\'avvio)</string>
+    <string name="hc_boots_bad">Riavvii imprevisti negli ultimi 7 giorni: %1$d (%2$s) (KP = crash del kernel, DP = watchdog, SP = perdita improvvisa di alimentazione, WP = riavvio a caldo, TP = calore)</string>
 </resources>

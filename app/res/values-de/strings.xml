@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Neustart zur Reparatur…</string>
     <string name="hc_deltas_unreadable">Die gespeicherten Änderungen der Audiokalibrierung lassen sich nicht prüfen</string>
     <string name="hc_boots_unfinished">Nicht abgeschlossene Starts: %1$d (das Telefon startete beim Hochfahren neu oder hing)</string>
+    <string name="hc_boots_bad">Unerwartete Neustarts in den letzten 7 Tagen: %1$d (%2$s) (KP = Kernel-Absturz, DP = Watchdog, SP = plötzlicher Stromverlust, WP = Warmstart, TP = Hitze)</string>
 </resources>

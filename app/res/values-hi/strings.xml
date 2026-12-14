@@ -102,4 +102,5 @@
     <string name="status_repair_restart">ठीक करने के लिए रीस्टार्ट हो रहा है…</string>
     <string name="hc_deltas_unreadable">ऑडियो कैलिब्रेशन के सहेजे गए बदलाव जाँचे नहीं जा सके</string>
     <string name="hc_boots_unfinished">अधूरे स्टार्ट: %1$d (फ़ोन शुरू होते समय रीस्टार्ट हुआ या अटक गया)</string>
+    <string name="hc_boots_bad">पिछले 7 दिनों में अनपेक्षित रीस्टार्ट: %1$d (%2$s) (KP = कर्नेल क्रैश, DP = वॉचडॉग, SP = अचानक बिजली जाना, WP = वार्म रीसेट, TP = गर्मी)</string>
 </resources>

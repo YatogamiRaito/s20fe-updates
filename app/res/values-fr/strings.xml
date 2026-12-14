@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Redémarrage pour réparer…</string>
     <string name="hc_deltas_unreadable">Impossible de vérifier les modifications enregistrées de l\'étalonnage audio</string>
     <string name="hc_boots_unfinished">Démarrages non terminés : %1$d (le téléphone a redémarré ou s\'est figé pendant le démarrage)</string>
+    <string name="hc_boots_bad">Redémarrages inattendus des 7 derniers jours : %1$d (%2$s) (KP = plantage du noyau, DP = watchdog, SP = coupure d\'alimentation, WP = redémarrage à chaud, TP = chaleur)</string>
 </resources>

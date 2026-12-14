@@ -102,4 +102,5 @@
     <string name="status_repair_restart">Reiniciando para reparar…</string>
     <string name="hc_deltas_unreadable">Não é possível verificar as alterações salvas da calibração de áudio</string>
     <string name="hc_boots_unfinished">Inícios que não terminaram: %1$d (o telefone reiniciou ou travou ao iniciar)</string>
+    <string name="hc_boots_bad">Reinícios inesperados nos últimos 7 dias: %1$d (%2$s) (KP = falha do kernel, DP = watchdog, SP = perda súbita de energia, WP = reinício a quente, TP = calor)</string>
 </resources>
