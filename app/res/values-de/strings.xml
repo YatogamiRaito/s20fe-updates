@@ -100,4 +100,6 @@
     <string name="hc_hot">Das Telefon ist heiß und wird zum Abkühlen langsamer</string>
     <string name="hc_summary">%1$d Probleme, %2$d Hinweise</string>
     <string name="status_repair_restart">Neustart zur Reparatur…</string>
+    <string name="hc_deltas_unreadable">Die gespeicherten Änderungen der Audiokalibrierung lassen sich nicht prüfen</string>
+    <string name="hc_boots_unfinished">Nicht abgeschlossene Starts: %1$d (das Telefon startete beim Hochfahren neu oder hing)</string>
 </resources>

@@ -100,4 +100,6 @@
     <string name="hc_hot">Telefonul este fierbinte și încetinește ca să se răcească</string>
     <string name="hc_summary">%1$d probleme, %2$d note</string>
     <string name="status_repair_restart">Repornire pentru reparare…</string>
+    <string name="hc_deltas_unreadable">Modificările salvate ale calibrării audio nu pot fi verificate</string>
+    <string name="hc_boots_unfinished">Porniri neterminate: %1$d (telefonul a repornit sau s-a blocat la pornire)</string>
 </resources>

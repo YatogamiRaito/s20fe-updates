@@ -100,4 +100,6 @@
     <string name="hc_hot">Le téléphone est chaud et ralentit pour refroidir</string>
     <string name="hc_summary">%1$d problèmes, %2$d remarques</string>
     <string name="status_repair_restart">Redémarrage pour réparer…</string>
+    <string name="hc_deltas_unreadable">Impossible de vérifier les modifications enregistrées de l\'étalonnage audio</string>
+    <string name="hc_boots_unfinished">Démarrages non terminés : %1$d (le téléphone a redémarré ou s\'est figé pendant le démarrage)</string>
 </resources>

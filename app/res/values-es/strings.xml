@@ -100,4 +100,6 @@
     <string name="hc_hot">El teléfono está caliente y va más lento para enfriarse</string>
     <string name="hc_summary">%1$d problemas, %2$d avisos</string>
     <string name="status_repair_restart">Reiniciando para reparar…</string>
+    <string name="hc_deltas_unreadable">No se pueden comprobar los cambios guardados de la calibración de audio</string>
+    <string name="hc_boots_unfinished">Arranques que no terminaron: %1$d (el teléfono se reinició o se colgó al arrancar)</string>
 </resources>

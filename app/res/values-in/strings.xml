@@ -100,4 +100,6 @@
     <string name="hc_hot">Ponsel panas dan melambat untuk mendingin</string>
     <string name="hc_summary">%1$d masalah, %2$d catatan</string>
     <string name="status_repair_restart">Memulai ulang untuk memperbaiki…</string>
+    <string name="hc_deltas_unreadable">Tidak dapat memeriksa perubahan kalibrasi audio yang tersimpan</string>
+    <string name="hc_boots_unfinished">Mulai yang tidak selesai: %1$d (ponsel mulai ulang atau macet saat memulai)</string>
 </resources>

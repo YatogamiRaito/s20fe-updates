@@ -100,4 +100,6 @@
     <string name="hc_hot">Il telefono è caldo e rallenta per raffreddarsi</string>
     <string name="hc_summary">%1$d problemi, %2$d note</string>
     <string name="status_repair_restart">Riavvio per riparare…</string>
+    <string name="hc_deltas_unreadable">Impossibile controllare le modifiche salvate della calibrazione audio</string>
+    <string name="hc_boots_unfinished">Avvii non completati: %1$d (il telefono si è riavviato o bloccato durante l\'avvio)</string>
 </resources>

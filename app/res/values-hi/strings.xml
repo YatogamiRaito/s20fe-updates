@@ -100,4 +100,6 @@
     <string name="hc_hot">फ़ोन गर्म है और ठंडा होने के लिए धीमा हो रहा है</string>
     <string name="hc_summary">%1$d समस्याएँ, %2$d नोट</string>
     <string name="status_repair_restart">ठीक करने के लिए रीस्टार्ट हो रहा है…</string>
+    <string name="hc_deltas_unreadable">ऑडियो कैलिब्रेशन के सहेजे गए बदलाव जाँचे नहीं जा सके</string>
+    <string name="hc_boots_unfinished">अधूरे स्टार्ट: %1$d (फ़ोन शुरू होते समय रीस्टार्ट हुआ या अटक गया)</string>
 </resources>

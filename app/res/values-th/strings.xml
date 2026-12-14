@@ -100,4 +100,6 @@
     <string name="hc_hot">โทรศัพท์ร้อนและทำงานช้าลงเพื่อลดความร้อน</string>
     <string name="hc_summary">ปัญหา %1$d รายการ หมายเหตุ %2$d รายการ</string>
     <string name="status_repair_restart">กำลังรีสตาร์ทเพื่อซ่อม…</string>
+    <string name="hc_deltas_unreadable">ตรวจสอบการเปลี่ยนแปลงการปรับเทียบเสียงที่บันทึกไว้ไม่ได้</string>
+    <string name="hc_boots_unfinished">การเปิดเครื่องที่ไม่เสร็จ: %1$d (โทรศัพท์รีสตาร์ทหรือค้างระหว่างเปิดเครื่อง)</string>
 </resources>

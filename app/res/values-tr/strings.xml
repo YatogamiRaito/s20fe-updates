@@ -100,4 +100,6 @@
     <string name="hc_hot">Telefon ısındı, soğumak için yavaşlıyor</string>
     <string name="hc_summary">%1$d sorun, %2$d not</string>
     <string name="status_repair_restart">Onarmak için yeniden başlatılıyor…</string>
+    <string name="hc_deltas_unreadable">Kayıtlı ses kalibrasyonu değişiklikleri denetlenemiyor</string>
+    <string name="hc_boots_unfinished">Tamamlanmayan açılışlar: %1$d (telefon açılırken yeniden başladı ya da dondu)</string>
 </resources>

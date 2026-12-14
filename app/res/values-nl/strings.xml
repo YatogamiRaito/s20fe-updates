@@ -100,4 +100,6 @@
     <string name="hc_hot">De telefoon is warm en vertraagt om af te koelen</string>
     <string name="hc_summary">%1$d problemen, %2$d opmerkingen</string>
     <string name="status_repair_restart">Herstarten om te repareren…</string>
+    <string name="hc_deltas_unreadable">De opgeslagen wijzigingen in de audiokalibratie kunnen niet worden gecontroleerd</string>
+    <string name="hc_boots_unfinished">Starts die niet zijn afgerond: %1$d (de telefoon herstartte of liep vast tijdens het opstarten)</string>
 </resources>

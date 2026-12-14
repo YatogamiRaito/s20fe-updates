@@ -100,4 +100,6 @@
     <string name="hc_hot">Телефон нагрелся и замедляется, чтобы остыть</string>
     <string name="hc_summary">Проблем: %1$d, замечаний: %2$d</string>
     <string name="status_repair_restart">Перезапуск для исправления…</string>
+    <string name="hc_deltas_unreadable">Не удаётся проверить сохранённые изменения калибровки звука</string>
+    <string name="hc_boots_unfinished">Незавершённые запуски: %1$d (телефон перезапустился или завис при запуске)</string>
 </resources>

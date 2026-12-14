@@ -100,4 +100,6 @@
     <string name="hc_hot">الهاتف ساخن ويبطئ ليبرد</string>
     <string name="hc_summary">المشكلات: %1$d، الملاحظات: %2$d</string>
     <string name="status_repair_restart">إعادة التشغيل للإصلاح…</string>
+    <string name="hc_deltas_unreadable">تعذّر فحص التغييرات المحفوظة على معايرة الصوت</string>
+    <string name="hc_boots_unfinished">مرات تشغيل لم تكتمل: %1$d (أُعيد تشغيل الهاتف أو تجمّد أثناء التشغيل)</string>
 </resources>

@@ -100,4 +100,6 @@
     <string name="hc_hot">Телефон нагрівся й сповільнюється, щоб охолонути</string>
     <string name="hc_summary">Проблем: %1$d, зауважень: %2$d</string>
     <string name="status_repair_restart">Перезапуск для виправлення…</string>
+    <string name="hc_deltas_unreadable">Не вдається перевірити збережені зміни калібрування звуку</string>
+    <string name="hc_boots_unfinished">Незавершені запуски: %1$d (телефон перезапустився або завис під час запуску)</string>
 </resources>

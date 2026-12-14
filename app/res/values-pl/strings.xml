@@ -100,4 +100,6 @@
     <string name="hc_hot">Telefon jest gorący i zwalnia, aby się schłodzić</string>
     <string name="hc_summary">Problemy: %1$d, uwagi: %2$d</string>
     <string name="status_repair_restart">Ponowne uruchamianie w celu naprawy…</string>
+    <string name="hc_deltas_unreadable">Nie można sprawdzić zapisanych zmian kalibracji dźwięku</string>
+    <string name="hc_boots_unfinished">Nieukończone uruchomienia: %1$d (telefon zrestartował się lub zawiesił podczas uruchamiania)</string>
 </resources>

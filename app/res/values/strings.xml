@@ -100,4 +100,6 @@
     <string name="hc_hot">The phone is hot and slows down to cool</string>
     <string name="hc_summary">%1$d problems, %2$d notes</string>
     <string name="status_repair_restart">Restarting to repair…</string>
+    <string name="hc_deltas_unreadable">Cannot check the saved audio calibration changes</string>
+    <string name="hc_boots_unfinished">Starts that never finished: %1$d (the phone restarted or froze while starting)</string>
 </resources>

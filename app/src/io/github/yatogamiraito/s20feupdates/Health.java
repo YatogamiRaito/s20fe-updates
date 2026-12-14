@@ -90,8 +90,15 @@ final class Health {
         String report = null;
         try { if (REPORT.isFile()) report = MainActivity.readFile(REPORT, 64 << 10); }
         catch (Throwable t) { Log.i(MainActivity.TAG, "repair report: " + t); }
-        long bootStart = System.currentTimeMillis() - SystemClock.elapsedRealtime();
-        boolean fresh = report != null && REPORT.lastModified() >= bootStart - 60_000L;
+        // The report names the boot it was written in (kernel boot_id). Its date cannot be used: the ROM writes the
+        // first report before the clock is set. Without a readable boot_id, fall back to the late report's mtime.
+        String myBoot = MainActivity.readSmall(new File("/proc/sys/kernel/random/boot_id"));
+        myBoot = myBoot == null ? "" : myBoot.trim();
+        String repBoot = report == null ? "" : MainActivity.lineValue(report.replace(": ", "="), "boot_id");
+        boolean fresh;
+        if (!myBoot.isEmpty() && !repBoot.isEmpty()) fresh = myBoot.equals(repBoot);
+        else fresh = report != null && report.contains("phase: late")
+                && REPORT.lastModified() >= System.currentTimeMillis() - SystemClock.elapsedRealtime() - 60_000L;
 
         // 1. model files
         int bound = countAudioBinds();
@@ -124,27 +131,32 @@ final class Health {
                 if (inDelta && l.trim().endsWith("delta")) deltas++;
             }
             boolean suspect = fresh && report.contains("would delete:");
-            if (suspect) row(1, a.getString(R.string.hc_deltas_suspect, deltas));
+            if (report.contains("acdb_delta_dir: unreadable")) row(1, a.getString(R.string.hc_deltas_unreadable));
+            else if (suspect) row(1, a.getString(R.string.hc_deltas_suspect, deltas));
             else if (deltas == 0) row(0, a.getString(R.string.hc_deltas_none));
             else row(3, a.getString(R.string.hc_deltas_some, deltas));
 
-            // 5. starts in the last 7 days, with the bootloader's reason
+            // 5. starts: "<boot id> <bootloader reason> <date>", or "-" for a start that never finished
             List<String> reasons = new ArrayList<>();
             SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
             long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
+            String myId = myBoot.contains("-") ? myBoot.substring(0, myBoot.indexOf('-')) : myBoot;
+            int unfinished = 0;
             boolean inBoots = false;
             for (String l : report.split("\n")) {
                 if (l.startsWith("boots")) { inBoots = true; continue; }
                 if (inBoots && !l.startsWith("  ")) inBoots = false;
                 if (!inBoots) continue;
-                String t = l.trim();
-                if (t.length() < 20) continue;
+                String[] p = l.trim().split(" ", 3);
+                if (p.length < 3) continue;
+                if (p[2].equals("-")) { if (!p[0].equals(myId)) unfinished++; continue; }
                 try {
-                    Date d = f.parse(t.substring(0, 19));
-                    if (d != null && d.getTime() >= weekAgo) reasons.add(t.substring(20).trim());
-                } catch (Throwable e) { Log.i(MainActivity.TAG, "boot line: " + t); }
+                    Date d = f.parse(p[2]);
+                    if (d != null && d.getTime() >= weekAgo) reasons.add(p[1]);
+                } catch (Throwable e) { Log.i(MainActivity.TAG, "boot line: " + l); }
             }
             if (!reasons.isEmpty()) row(3, a.getString(R.string.hc_boots, reasons.size(), summarize(reasons)));
+            if (unfinished > 0) row(1, a.getString(R.string.hc_boots_unfinished, unfinished));
 
             boolean resetOn = report.contains("acdb_reset_enabled: 1");
             repairBtn.setVisibility(resetOn && REQUEST.getParentFile() != null && REQUEST.getParentFile().canWrite() ? View.VISIBLE : View.GONE);

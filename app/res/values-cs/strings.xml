@@ -100,4 +100,6 @@
     <string name="hc_hot">Telefon je horký a zpomaluje, aby se ochladil</string>
     <string name="hc_summary">Problémy: %1$d, poznámky: %2$d</string>
     <string name="status_repair_restart">Restartování kvůli opravě…</string>
+    <string name="hc_deltas_unreadable">Uložené změny kalibrace zvuku nelze zkontrolovat</string>
+    <string name="hc_boots_unfinished">Nedokončená spuštění: %1$d (telefon se při startu restartoval nebo zamrzl)</string>
 </resources>
