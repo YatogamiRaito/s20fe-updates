@@ -23,33 +23,39 @@
 package io.github.yatogamiraito.s20feupdates;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.app.PendingIntent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
-import android.os.BatteryManager;
-import android.os.Bundle;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.provider.Settings;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.ViewGroup;
+import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
 import android.widget.TextView;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -102,265 +108,99 @@ public class MainActivity extends Activity {
     volatile JSONObject appUpdate;
     volatile boolean busy;
     volatile boolean errorShown;
-    boolean armed;
     BroadcastReceiver appReceiver;
-    float density = 1f;
 
     // thermal profile (see the header)
     static final String PROFILE_KEY = "raito_thermal_profile";
     static final String PROFILE_COOL = "cool", PROFILE_AGGRESSIVE = "aggressive";
-    boolean profileArmed;
     // the test channel button is hidden unless the test channel is on or the logo is long-pressed
-    boolean channelRevealed, channelArmed;
+    boolean channelRevealed;
 
-    // views
-    TextView channelValue, statusLine, infoText, progressText, log, profileValue;
+    // pages, in the order of the bar at the bottom; About is opened from the header
+    static final int UPDATES = 0, REPORT = 1, PHONE = 2, ABOUT = 3;
+    Ui ui;
+    final Ui.Page[] pages = new Ui.Page[4];
+    final LinearLayout[] tabs = new LinearLayout[3];
+    int page = -1, before = UPDATES;         // the page shown, and the one About returns to
+    OnBackInvokedCallback back;
+
+    TextView channelValue, infoText, progressText, log, profileNote;
     ProgressBar progress;
-    Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn, profileBtn;
-    LinearLayout aboutCard, checkCard;
+    Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn;
+    RadioButton coolBtn, aggressiveBtn;
+    LinearLayout infoCard, checkCard;
     Health health;
     Reports reports;
     static final String ACTION_SEND_REPORT = "io.github.yatogamiraito.s20feupdates.SEND_REPORT";
     static volatile boolean nativeLoaded;
 
-    int dp(int v) { return Math.round(v * density); }
-
-    TextView text(String s, float size, int colorRes, boolean bold) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(getColor(colorRes));
-        if (bold) t.setTypeface(null, Typeface.BOLD);
-        return t;
-    }
-
-    LinearLayout card() {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(16), dp(14), dp(16), dp(14));
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(getColor(R.color.card));
-        g.setCornerRadius(dp(20));
-        c.setBackground(g);
-        return c;
-    }
-
-    void addCard(LinearLayout parent, LinearLayout card) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 0, 0, dp(12));
-        parent.addView(card, lp);
-    }
-
-    void addRow(LinearLayout card, int labelRes, String value) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        TextView l = text(getString(labelRes), 14f, R.color.text_secondary, false);
-        TextView v = text(value, 14f, R.color.text_primary, false);
-        v.setTextIsSelectable(true);
-        row.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.34f));
-        row.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.66f));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(3), 0, dp(3));
-        card.addView(row, lp);
-    }
-
-    void addTitle(LinearLayout card, int res) {
-        TextView t = text(getString(res), 16f, R.color.text_primary, true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 0, 0, dp(8));
-        card.addView(t, lp);
-    }
-
-    Button button(int res, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(res);
-        b.setOnClickListener(l);
-        return b;
-    }
-
-    void addButton(LinearLayout card, Button b) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(6), 0, 0);
-        card.addView(b, lp);
-    }
-
-    void link(LinearLayout card, int res, final String url) {
-        TextView t = text(getString(res), 15f, R.color.accent, false);
-        t.setPadding(0, dp(8), 0, dp(8));
-        t.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Throwable e) { Log.i(TAG, "no browser: " + e); }
-            }
+    void link(LinearLayout group, int res, final String url) {
+        ui.line(group);
+        TextView t = ui.text(getString(res), 16f, R.color.accent, true);
+        t.setPadding(0, ui.dp(4), 0, ui.dp(4));
+        t.setOnClickListener(v -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Throwable e) { Log.i(TAG, "no browser: " + e); }
         });
-        card.addView(t);
+        group.addView(t, Ui.lp(0));
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setTitle(getString(R.string.app_name));
-        density = getResources().getDisplayMetrics().density;
         prefs = getSharedPreferences("s20fe", 0);
+        ui = new Ui(this);
+        pages[UPDATES] = updatesPage();
+        reports = new Reports(this);
+        pages[REPORT] = reports.build();
+        health = new Health(this);
+        pages[PHONE] = health.build();
+        // Thermal profile, only on ROMs that read the setting
+        if ("1".equals(prop("ro.raito.thermal_profiles", ""))) pages[PHONE].add(profileCard());
+        LinearLayout dev = ui.group();
+        ui.row(dev, R.string.lbl_model, model());
+        ui.row(dev, R.string.lbl_firmware, prop("ro.boot.bootloader", "?"));
+        pages[PHONE].add(dev);
+        pages[ABOUT] = aboutPage();
+
+        FrameLayout stack = new FrameLayout(this);
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisibility(View.GONE);
+            pages[i].about.setOnClickListener(v -> open(page == ABOUT ? before : ABOUT));
+            pages[i].logo.setOnLongClickListener(v -> { channelRevealed = true; showChannel(); open(UPDATES); return true; });
+            stack.addView(pages[i]);
+        }
+        LinearLayout bar = new LinearLayout(this);
+        int[][] t = {{R.drawable.ic_updates, R.string.card_updates}, {R.drawable.ic_report, R.string.tab_report}, {R.drawable.ic_phone, R.string.tab_phone}};
+        for (int i = 0; i < 3; i++) bar.addView(tabs[i] = tab(i, t[i][0], t[i][1]), new LinearLayout.LayoutParams(0, Ui.WRAP, 1f));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(20), dp(16), dp(24));
-
-        // header: logo + title + About
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.raito_logo);
-        logo.setContentDescription(getString(R.string.logo_desc));
-        logo.setOnLongClickListener(new View.OnLongClickListener() {
-            public boolean onLongClick(View v) { channelRevealed = true; showChannel(); return true; }
+        root.setBackgroundColor(getColor(R.color.bg));
+        root.addView(stack, new LinearLayout.LayoutParams(Ui.FILL, 0, 1f));
+        root.addView(bar, Ui.lp(0));
+        root.setOnApplyWindowInsetsListener((v, w) -> {
+            Insets in = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            for (Ui.Page p : pages) p.insets(in.left, in.top, in.right);
+            bar.setPadding(in.left + ui.dp(8), ui.dp(6), in.right + ui.dp(8), in.bottom + ui.dp(6));
+            return WindowInsets.CONSUMED;
         });
-        head.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        TextView title = text(getString(R.string.app_name), 22f, R.color.text_primary, true);
-        title.setPadding(dp(12), 0, 0, 0);
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        aboutBtn = button(R.string.btn_about, new View.OnClickListener() {
-            public void onClick(View v) {
-                aboutCard.setVisibility(aboutCard.isShown() ? View.GONE : View.VISIBLE);
-            }
-        });
-        head.addView(aboutBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hlp.setMargins(0, 0, 0, dp(12));
-        root.addView(head, hlp);
+        setContentView(root);
 
-        // About (hidden until the header button is tapped)
-        aboutCard = card();
-        addTitle(aboutCard, R.string.card_about);
-        aboutCard.addView(text(getString(R.string.about_dev), 14f, R.color.text_primary, false));
-        aboutCard.addView(text(getString(R.string.about_rom), 14f, R.color.text_primary, false));
-        aboutCard.addView(text(getString(R.string.about_version, ownVersionName(), (int) ownVersionCode()), 14f, R.color.text_primary, false));
-        aboutCard.addView(text(getString(R.string.about_license), 14f, R.color.text_secondary, false));
-        aboutCard.addView(text(getString(R.string.about_thanks), 14f, R.color.text_secondary, false));
-        link(aboutCard, R.string.link_project, URL_PROJECT);
-        link(aboutCard, R.string.link_kernel, URL_KERNEL);
-        link(aboutCard, R.string.link_issues, URL_ISSUES);
-        addButton(aboutCard, button(R.string.btn_syscheck, new View.OnClickListener() {
-            public void onClick(View v) { showSystemCheck(); }
-        }));
-        aboutCard.setVisibility(View.GONE);
-        addCard(root, aboutCard);
-        checkCard = card();
-        checkCard.setVisibility(View.GONE);
-        addCard(root, checkCard);
-
-        // This device
-        LinearLayout dev = card();
-        addTitle(dev, R.string.card_device);
-        addRow(dev, R.string.lbl_model, model());
-        addRow(dev, R.string.lbl_firmware, prop("ro.boot.bootloader", "?"));
-        addRow(dev, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
-        addRow(dev, R.string.lbl_kernel, kernelRelease());
-        addRow(dev, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
-        chChannelRow(dev);
-        addCard(root, dev);
-
-        // Health check (known problems; repair through the ROM's boot-time script)
-        health = new Health(this);
-        addCard(root, health.build());
-
-        // Problem report: save or record the logs and send them
-        reports = new Reports(this);
-        addCard(root, reports.build());
-
-        // Thermal profile, only on ROMs that read the setting
-        if ("1".equals(prop("ro.raito.thermal_profiles", ""))) addCard(root, profileCard());
-
-        // Updates
-        LinearLayout upd = card();
-        addTitle(upd, R.string.card_updates);
-        statusLine = text(getString(R.string.status_idle), 15f, R.color.text_primary, false);
-        upd.addView(statusLine);
-        infoText = text("", 13f, R.color.text_secondary, false);
-        infoText.setTextIsSelectable(true);
-        infoText.setVisibility(View.GONE);
-        upd.addView(infoText);
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(1000);
-        progress.setVisibility(View.GONE);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.setMargins(0, dp(10), 0, 0);
-        upd.addView(progress, plp);
-        progressText = text("", 13f, R.color.text_secondary, false);
-        progressText.setVisibility(View.GONE);
-        upd.addView(progressText);
-        checkBtn = button(R.string.btn_check, new View.OnClickListener() { public void onClick(View v) { startCheck(); } });
-        addButton(upd, checkBtn);
-        installBtn = button(R.string.btn_install, new View.OnClickListener() {
-            public void onClick(View v) {
-                if (busy || chosen == null) return;
-                if (!armed) {
-                    armed = true;
-                    installBtn.setText(R.string.btn_install_confirm);
-                    return;
-                }
-                startInstall();
-            }
-        });
-        installBtn.setVisibility(View.GONE);
-        addButton(upd, installBtn);
-        appBtn = button(R.string.btn_update_app, new View.OnClickListener() {
-            public void onClick(View v) {
-                if (busy || appUpdate == null) return;
-                startAppInstall();
-            }
-        });
-        appBtn.setVisibility(View.GONE);
-        addButton(upd, appBtn);
-        channelBtn = button(R.string.btn_to_test, new View.OnClickListener() {
-            public void onClick(View v) {
-                if (busy) return;
-                // going to the test channel takes a second tap: its updates are not tested yet
-                if (!testChannel() && !channelArmed) { channelArmed = true; channelBtn.setText(R.string.btn_to_test_confirm); return; }
-                channelArmed = false;
-                prefs.edit().putBoolean("test", !testChannel()).apply();
-                showChannel();
-                chosen = null;
-                appUpdate = null;
-                installBtn.setVisibility(View.GONE);
-                appBtn.setVisibility(View.GONE);
-                infoText.setVisibility(View.GONE);
-                setStatus(getString(R.string.status_idle), R.color.text_primary);
-            }
-        });
-        addButton(upd, channelBtn);
-        showChannel();
-        detailsBtn = button(R.string.details_show, new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean show = !log.isShown();
-                log.setVisibility(show ? View.VISIBLE : View.GONE);
-                detailsBtn.setText(show ? R.string.details_hide : R.string.details_show);
-            }
-        });
-        addButton(upd, detailsBtn);
-        log = text("", 12f, R.color.text_secondary, false);
-        log.setTextIsSelectable(true);
-        log.setVisibility(View.GONE);
-        upd.addView(log);
-        addCard(root, upd);
-
-        // Last install result
-        if (!busy) { PART.delete(); }
-        addCard(root, resultCard());
-
-        ScrollView sv = new ScrollView(this);
-        sv.setFitsSystemWindows(true);
-        sv.setBackgroundColor(getColor(R.color.bg));
-        sv.addView(root);
-        setContentView(sv);
+        boolean send = b == null && ACTION_SEND_REPORT.equals(getIntent().getAction());
+        open(b != null ? b.getInt("page", UPDATES) : send || ReportService.phase != ReportService.IDLE || ReportService.unfinished(this) ? REPORT : UPDATES);
         say("App: " + ownVersionName() + " (" + ownVersionCode() + ")");
-        if (b == null && ACTION_SEND_REPORT.equals(getIntent().getAction())) reports.send();
+        if (send) reports.send();
     }
+
+    @Override
+    protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("page", page); }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (ACTION_SEND_REPORT.equals(i.getAction())) reports.send();
+        if (ACTION_SEND_REPORT.equals(i.getAction())) { open(REPORT); reports.send(); }
+        else if (ReportService.phase != ReportService.IDLE) open(REPORT);
     }
 
     @Override
@@ -369,52 +209,173 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() { super.onPause(); reports.onPause(); }
 
-    void chChannelRow(LinearLayout dev) {
-        channelValue = text("", 14f, R.color.text_primary, false);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(text(getString(R.string.lbl_channel), 14f, R.color.text_secondary, false),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.34f));
-        row.addView(channelValue, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.66f));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(3), 0, dp(3));
-        dev.addView(row, lp);
+    // ---------------------------------------------------------------- pages
+
+    private LinearLayout tab(int i, int icon, int label) {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setMinimumHeight(ui.dp(56));
+        t.setPadding(0, ui.dp(5), 0, ui.dp(5));
+        ImageView v = new ImageView(this);
+        v.setImageResource(icon);
+        v.setScaleType(ImageView.ScaleType.CENTER);
+        t.addView(v, new LinearLayout.LayoutParams(ui.dp(60), ui.dp(30)));
+        TextView n = ui.text(getString(label), 12f, R.color.text_secondary, false);
+        n.setSingleLine(true);
+        n.setEllipsize(TextUtils.TruncateAt.END);
+        n.setPadding(0, ui.dp(2), 0, 0);
+        t.addView(n, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(ui.dp(20));
+        mask.setColor(0xFFFFFFFF);
+        t.setBackground(new RippleDrawable(ColorStateList.valueOf(getColor(R.color.line)), null, mask));
+        t.setOnClickListener(x -> open(i));
+        return t;
     }
 
-    /** The recovery's results, one coloured line per message, with a colour strip for the overall outcome. */
+    void open(int p) {
+        if (p == page) return;
+        if (p == ABOUT) {
+            before = page < 0 ? UPDATES : page;
+            back = () -> open(before);
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
+        } else if (back != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+            back = null;
+        }
+        page = p;
+        for (int i = 0; i < pages.length; i++) Ui.show(pages[i], i == p);
+        showTabs();
+    }
+
+    /** The page shown is marked; the report's icon turns red while a recording runs. */
+    void showTabs() {
+        if (tabs[0] == null) return;           // the pages are built before the bar
+        for (int i = 0; i < tabs.length; i++) {
+            boolean on = i == page, rec = i == REPORT && ReportService.phase == ReportService.RECORDING;
+            ImageView v = (ImageView) tabs[i].getChildAt(0);
+            TextView n = (TextView) tabs[i].getChildAt(1);
+            v.setImageTintList(ColorStateList.valueOf(getColor(rec ? R.color.err : on ? R.color.accent : R.color.text_secondary)));
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(ui.dp(15));
+            g.setColor(on ? getColor(R.color.line) : 0);
+            v.setBackground(g);
+            n.setTextColor(getColor(on ? R.color.text_primary : R.color.text_secondary));
+            n.setTypeface(on ? Ui.STRONG : Ui.REGULAR);
+            tabs[i].setSelected(on);
+        }
+    }
+
+    private Ui.Page aboutPage() {
+        Ui.Page p = ui.new Page(R.string.app_name, getString(R.string.about_version, ownVersionName(), (int) ownVersionCode()));
+        LinearLayout c = ui.group();
+        int[] lines = {R.string.about_dev, R.string.about_rom, R.string.about_thanks, R.string.about_license};
+        for (int i = 0; i < lines.length; i++) c.addView(ui.text(getString(lines[i]), 15f, i < 2 ? R.color.text_primary : R.color.text_secondary, false), Ui.lp(i == 0 ? 0 : ui.dp(6)));
+        link(c, R.string.link_project, URL_PROJECT);
+        link(c, R.string.link_kernel, URL_KERNEL);
+        link(c, R.string.link_issues, URL_ISSUES);
+        p.add(c);
+        checkCard = ui.group();
+        checkCard.setVisibility(View.GONE);
+        Button check = ui.button(R.string.btn_syscheck, Ui.PLAIN, v -> showSystemCheck());
+        p.add(check);
+        p.add(checkCard);
+        return p;
+    }
+
+    private Ui.Page updatesPage() {
+        Ui.Page p = ui.new Page(R.string.card_updates, getString(R.string.status_idle));
+        progress = p.progress;
+        progressText = ui.text("", 14f, R.color.on_hero, false);
+        progressText.setVisibility(View.GONE);
+        p.hero.addView(progressText, p.hero.indexOfChild(progress) + 1, Ui.lp(ui.dp(4)));
+        installBtn = ui.button(R.string.btn_install, Ui.HERO, v -> {
+            if (busy || chosen == null) return;
+            if (Ui.confirmed(installBtn, R.string.btn_install_confirm)) startInstall();
+        });
+        installBtn.setVisibility(View.GONE);
+        ui.add(p.hero, installBtn);
+        appBtn = ui.button(R.string.btn_update_app, Ui.HERO, v -> { if (!busy && appUpdate != null) startAppInstall(); });
+        appBtn.setVisibility(View.GONE);
+        ui.add(p.hero, appBtn);
+        checkBtn = ui.button(R.string.btn_check, Ui.HERO, v -> startCheck());
+        ui.add(p.hero, checkBtn);
+
+        // what the check found: versions and release notes
+        infoCard = ui.group();
+        infoText = ui.text("", 15f, R.color.text_primary, false);
+        infoText.setLineSpacing(0, 1.12f);
+        infoText.setTextIsSelectable(true);
+        infoCard.addView(infoText);
+        infoCard.setVisibility(View.GONE);
+        p.add(infoCard);
+
+        LinearLayout c = ui.group();
+        ui.row(c, R.string.lbl_kernel, kernelRelease());
+        ui.row(c, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
+        ui.row(c, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
+        channelValue = ui.row(c, R.string.lbl_channel, "");
+        channelBtn = ui.button(R.string.btn_to_test, Ui.PLAIN, v -> {
+            if (busy) return;
+            // going to the test channel takes a second tap: its updates are not tested yet
+            if (!testChannel() && !Ui.confirmed(channelBtn, R.string.btn_to_test_confirm)) return;
+            prefs.edit().putBoolean("test", !testChannel()).apply();
+            showChannel();
+            chosen = null;
+            appUpdate = null;
+            ui(false, false);
+            setInfo("");
+            pages[UPDATES].title.setText(R.string.card_updates);
+            pages[UPDATES].sub(getString(R.string.status_idle));
+        });
+        ui.add(c, channelBtn);
+        showChannel();
+        p.add(c);
+
+        // Last install result
+        if (!busy) { PART.delete(); }
+        p.add(resultCard());
+
+        detailsBtn = ui.button(R.string.details_show, Ui.PLAIN, v -> {
+            boolean show = !log.isShown();
+            Ui.show(log, show);
+            detailsBtn.setText(show ? R.string.details_hide : R.string.details_show);
+        });
+        p.add(detailsBtn);
+        log = p.note("");
+        log.setTextIsSelectable(true);
+        log.setVisibility(View.GONE);
+        return p;
+    }
+
+    /** The recovery's results, one coloured line per message. */
     LinearLayout resultCard() {
-        LinearLayout card = card();
-        addTitle(card, R.string.card_result);
+        LinearLayout card = ui.group();
+        ui.title(card, R.string.card_result);
         String mine = prefs.getString("install_id", "");
-        boolean any = false, anyErr = false, anyOk = false;
+        boolean any = false;
         for (String f : RESULT_FILES) {
             String s = readSmall(new File(f));
             if (s == null || s.trim().isEmpty()) continue;
             any = true;
             String id = lineValue(s, "install_id");
-            String who = id.isEmpty() ? "" : (id.equals(mine) ? " · " + getString(R.string.result_mine) : " · " + getString(R.string.result_older));
-            card.addView(text(new File(f).getName() + who, 12f, R.color.text_secondary, false));
+            if (!id.isEmpty()) card.addView(ui.text(getString(id.equals(mine) ? R.string.result_mine : R.string.result_older), 13f, R.color.text_secondary, false), Ui.lp(ui.dp(4)));
             for (String line : s.trim().split("\n")) {
                 line = line.trim();
                 if (line.isEmpty() || line.startsWith("****") || line.startsWith("install_id=")) continue;
                 int color = R.color.text_primary;
                 String low = line.toLowerCase();
-                String mark = "  ";
-                if (low.startsWith("error") || line.startsWith("!!!") || low.contains("restore failed")) { color = R.color.err; mark = "✗ "; anyErr = true; }
-                else if (low.contains("kernel installed") || low.contains("installed by recovery") || low.contains("matches the app")) { color = R.color.ok; mark = "✓ "; anyOk = true; }
+                String mark = "";
+                if (low.startsWith("error") || line.startsWith("!!!") || low.contains("restore failed")) { color = R.color.err; mark = "✗ "; }
+                else if (low.contains("kernel installed") || low.contains("installed by recovery") || low.contains("matches the app")) { color = R.color.ok; mark = "✓ "; }
                 else if (low.startsWith("nothing was written") || low.startsWith("no expectation") || low.contains("already installed") || low.startsWith("note")) { color = R.color.warn; mark = "! "; }
-                TextView t = text(mark + line, 13f, color, false);
+                TextView t = ui.text(mark + line, 14f, color, false);
                 t.setTextIsSelectable(true);
-                card.addView(t);
+                card.addView(t, Ui.lp(ui.dp(4)));
             }
         }
-        if (!any) card.addView(text(getString(R.string.result_none), 14f, R.color.text_secondary, false));
-        int strip = anyErr ? R.color.err : (anyOk ? R.color.ok : R.color.neutral);
-        View bar = new View(this);
-        bar.setBackgroundColor(getColor(strip));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
-        blp.setMargins(0, dp(10), 0, 0);
-        card.addView(bar, blp);
+        if (!any) card.addView(ui.text(getString(R.string.result_none), 15f, R.color.text_secondary, false), Ui.lp(ui.dp(4)));
         return card;
     }
 
@@ -423,9 +384,10 @@ public class MainActivity extends Activity {
     void showChannel() {
         channelValue.setText(testChannel() ? R.string.channel_test : R.string.channel_stable);
         channelValue.setTextColor(getColor(testChannel() ? R.color.warn : R.color.text_primary));
+        Ui.disarm(channelBtn);
         channelBtn.setText(testChannel() ? R.string.btn_to_stable : R.string.btn_to_test);
         // someone on the test channel must always be able to go back
-        channelBtn.setVisibility(testChannel() || channelRevealed ? View.VISIBLE : View.GONE);
+        Ui.show(channelBtn, testChannel() || channelRevealed);
     }
 
     // ---------------------------------------------------------------- thermal profile
@@ -449,36 +411,57 @@ public class MainActivity extends Activity {
     }
 
     LinearLayout profileCard() {
-        LinearLayout c = card();
-        addTitle(c, R.string.card_profile);
-        c.addView(text(getString(R.string.profile_explain), 13f, R.color.text_secondary, false));
-        profileValue = text("", 15f, R.color.text_primary, true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(8), 0, 0);
-        c.addView(profileValue, lp);
-        profileBtn = button(R.string.btn_profile_aggressive, new View.OnClickListener() {
-            public void onClick(View v) {
-                if (busy) return;
-                if (!profileArmed) { profileArmed = true; profileBtn.setText(R.string.btn_profile_confirm); return; }
-                profileArmed = false;
-                switchProfile();
-            }
-        });
-        addButton(c, profileBtn);
+        LinearLayout c = ui.group();
+        ui.title(c, R.string.card_profile);
+        TextView why = ui.text(getString(R.string.profile_explain), 13f, R.color.text_secondary, false);
+        why.setLineSpacing(0, 1.12f);
+        c.addView(why, Ui.lp(ui.dp(4)));
+        coolBtn = profileOption(c, R.string.profile_cool, PROFILE_COOL);
+        aggressiveBtn = profileOption(c, R.string.profile_aggressive, PROFILE_AGGRESSIVE);
+        profileNote = ui.text("", 14f, R.color.warn, false);
+        c.addView(profileNote, Ui.lp(ui.dp(4)));
         if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != 0) {
-            profileBtn.setVisibility(View.GONE);
-            c.addView(text(getString(R.string.profile_no_permission), 13f, R.color.warn, false));
+            coolBtn.setEnabled(false);
+            aggressiveBtn.setEnabled(false);
         }
         showProfile();
         return c;
     }
 
+    private RadioButton profileOption(LinearLayout c, int name, String value) {
+        RadioButton r = new RadioButton(this);
+        r.setText(name);
+        r.setTextSize(16f);
+        r.setTypeface(Ui.REGULAR);
+        r.setTextColor(getColor(R.color.text_primary));
+        r.setButtonTintList(ColorStateList.valueOf(getColor(R.color.accent)));
+        r.setMinHeight(ui.dp(48));
+        r.setOnClickListener(v -> {
+            boolean same = value.equals(profileSelected());
+            // the mark stays on the saved profile until the second tap has saved the other one
+            if (same || busy) { Ui.disarm(coolBtn); Ui.disarm(aggressiveBtn); showProfile(); return; }
+            boolean go = Ui.confirmed(r, R.string.btn_profile_confirm);
+            coolBtn.setChecked(PROFILE_COOL.equals(profileSelected()));
+            aggressiveBtn.setChecked(PROFILE_AGGRESSIVE.equals(profileSelected()));
+            if (go) switchProfile();
+        });
+        c.addView(r, Ui.lp(ui.dp(4)));
+        return r;
+    }
+
     void showProfile() {
-        String sel = profileSelected(), act = profileActive();
-        int selName = PROFILE_AGGRESSIVE.equals(sel) ? R.string.profile_aggressive : R.string.profile_cool;
-        profileValue.setText(sel.equals(act) ? getString(R.string.profile_active, getString(selName))
-                : getString(R.string.profile_pending, getString(selName)));
-        profileBtn.setText(PROFILE_AGGRESSIVE.equals(sel) ? R.string.btn_profile_cool : R.string.btn_profile_aggressive);
+        String sel = profileSelected();
+        boolean aggressive = PROFILE_AGGRESSIVE.equals(sel);
+        coolBtn.setChecked(!aggressive);
+        aggressiveBtn.setChecked(aggressive);
+        if (!coolBtn.isEnabled()) profileNote(getString(R.string.profile_no_permission), R.color.warn);
+        else profileNote(sel.equals(profileActive()) ? "" : getString(R.string.profile_pending, getString(aggressive ? R.string.profile_aggressive : R.string.profile_cool)), R.color.warn);
+    }
+
+    private void profileNote(String s, int color) {
+        profileNote.setText(s);
+        profileNote.setTextColor(getColor(color));
+        Ui.show(profileNote, !s.isEmpty());
     }
 
     /** Stores the other profile and restarts; SDHMS reads the value when it starts. */
@@ -491,7 +474,7 @@ public class MainActivity extends Activity {
         boolean ok;
         try { ok = Settings.Global.putString(getContentResolver(), PROFILE_KEY, next) && next.equals(profileSelected()); }
         catch (Throwable t) { say("Thermal profile: cannot save it: " + t); ok = false; }
-        if (!ok) { setStatus(getString(R.string.err_profile), R.color.err); showProfile(); return; }
+        if (!ok) { showProfile(); profileNote(getString(R.string.err_profile), R.color.err); return; }
         showProfile();
         if (next.equals(profileActive())) { say("Thermal profile set back to " + next + ", the one running now: no restart needed."); return; }
         say("Thermal profile set to " + next + "; restarting.");
@@ -500,10 +483,10 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             Log.i(TAG, "reboot failed: " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
         }
-        setStatus(getString(R.string.status_profile_restart), R.color.warn);
+        profileNote(getString(R.string.status_profile_restart), R.color.warn);
     }
 
-    /** Technical log (the "details" text) and, for errors, a clear one-sentence message in the Updates card. */
+    /** Technical log (the "details" text) and, for errors, a clear one-sentence message on the Updates page. */
     void say(final String s) {
         Log.i(TAG, s);
         runOnUiThread(new Runnable() { public void run() { log.append(s + "\n"); } });
@@ -518,24 +501,21 @@ public class MainActivity extends Activity {
         else if (low.contains("signature")) r = R.string.err_signature;
         else if (low.contains("damaged")) r = R.string.err_download;
         else if (low.contains("unknownhost") || low.contains("http ") || low.contains("timeout") || low.contains("connect")) r = R.string.err_network;
-        setStatus(getString(r), R.color.err);
+        setStatus(getString(r));
     }
 
-    void setStatus(final String msg, final int colorRes) {
-        runOnUiThread(new Runnable() {
-            public void run() { statusLine.setText(msg); statusLine.setTextColor(getColor(colorRes)); }
-        });
+    /** The Updates page's headline. */
+    void setStatus(final String msg) {
+        runOnUiThread(() -> { pages[UPDATES].title.setText(msg); pages[UPDATES].sub(""); });
     }
 
     void setInfo(final String msg) {
-        runOnUiThread(new Runnable() {
-            public void run() { infoText.setText(msg); infoText.setVisibility(msg.isEmpty() ? View.GONE : View.VISIBLE); }
-        });
+        runOnUiThread(() -> { infoText.setText(msg); Ui.show(infoCard, !msg.isEmpty()); });
     }
 
     /** A stage with an indeterminate bar. */
     void stage(final int res) {
-        setStatus(getString(res), R.color.text_primary);
+        setStatus(getString(res));
         runOnUiThread(new Runnable() {
             public void run() { progress.setIndeterminate(true); progress.setVisibility(View.VISIBLE); progressText.setVisibility(View.GONE); }
         });
@@ -563,11 +543,14 @@ public class MainActivity extends Activity {
                 checkBtn.setEnabled(!busyNow);
                 channelBtn.setEnabled(!busyNow);
                 installBtn.setEnabled(!busyNow && canInstall);
-                installBtn.setVisibility(canInstall ? View.VISIBLE : View.GONE);
+                Ui.show(installBtn, canInstall);
                 appBtn.setEnabled(!busyNow && appUpdate != null);
-                appBtn.setVisibility(appUpdate != null ? View.VISIBLE : View.GONE);
+                Ui.show(appBtn, appUpdate != null);
+                // one main button: installing what was found comes before checking again
+                ui.style(appBtn, canInstall ? Ui.GLASS : Ui.HERO);
+                ui.style(checkBtn, canInstall || appUpdate != null ? Ui.GLASS : Ui.HERO);
                 if (!busyNow) { progress.setVisibility(View.GONE); progressText.setVisibility(View.GONE); }
-                if (!canInstall) { armed = false; installBtn.setText(R.string.btn_install); }
+                if (!canInstall) Ui.disarm(installBtn);
             }
         });
     }
@@ -577,6 +560,7 @@ public class MainActivity extends Activity {
     void startCheck() {
         errorShown = false;
         ui(true, false);
+        setInfo("");
         stage(R.string.stage_checking);
         new Thread(new Runnable() {
             public void run() {
@@ -597,15 +581,15 @@ public class MainActivity extends Activity {
             sb.append(getString(R.string.info_available, k.optString("kernel_release", "?")));
             String n = k.optString("notes", "");
             if (!n.isEmpty()) sb.append("\n\n").append(n);
-            setStatus(getString(R.string.status_kernel_available), R.color.accent);
+            setStatus(getString(R.string.status_kernel_available));
         } else if (a != null) {
             sb.append(getString(R.string.info_installed, ownVersionName())).append('\n');
             sb.append(getString(R.string.info_available, a.optString("version_name", "?")));
             String n = a.optString("notes", "");
             if (!n.isEmpty()) sb.append("\n\n").append(n);
-            setStatus(getString(R.string.status_app_available), R.color.accent);
+            setStatus(getString(R.string.status_app_available));
         } else {
-            setStatus(getString(R.string.status_uptodate), R.color.ok);
+            setStatus(getString(R.string.status_uptodate));
         }
         setInfo(sb.toString());
     }
@@ -835,7 +819,7 @@ public class MainActivity extends Activity {
         // reboot() returns only if it was refused (REBOOT is granted by the ROM's privapp list).
         say("The phone could not restart by itself. Restart it now (power menu > Restart):"
                 + " it boots into recovery and installs the update.");
-        setStatus(getString(R.string.status_manual_restart), R.color.warn);
+        setStatus(getString(R.string.status_manual_restart));
         return true;
     }
 
@@ -870,7 +854,7 @@ public class MainActivity extends Activity {
      */
     void showSystemCheck() {
         checkCard.removeAllViews();
-        addTitle(checkCard, R.string.card_syscheck);
+        ui.title(checkCard, R.string.card_syscheck);
         int ok = 0, all = 0;
         String[][] perms = {
             {"android.permission.REBOOT", "restart"},
@@ -916,18 +900,17 @@ public class MainActivity extends Activity {
         boolean abi = !"-".equals(prop("ro.s20fe.rom_abi", "-"));
         all++; if (abi) ok++;
         checkRow("ro.s20fe.rom_abi", abi, abi ? null : "not set by this ROM");
-        checkCard.addView(text(getString(R.string.chk_summary, ok, all) + "  (Android SDK " + Build.VERSION.SDK_INT
-                + ", target " + getApplicationInfo().targetSdkVersion + ")", 13f, R.color.text_secondary, false));
-        say("System check: " + ok + "/" + all);
+        checkCard.addView(ui.text(getString(R.string.chk_summary, ok, all) + "  (Android SDK " + Build.VERSION.SDK_INT
+                + ", target " + getApplicationInfo().targetSdkVersion + ")", 13f, R.color.text_secondary, false), Ui.lp(ui.dp(8)));
         checkCard.setVisibility(View.VISIBLE);
+        say("System check: " + ok + "/" + all);
     }
 
     void checkRow(String what, boolean good, String why) {
-        TextView t = text((good ? "\u2713 " : "\u2717 ") + what + (good ? "" : ": " + getString(R.string.chk_missing)
-                + (why != null ? " (" + why + ")" : "")), 13f, good ? R.color.ok : R.color.err, false);
+        TextView t = ui.text((good ? "\u2713 " : "\u2717 ") + what + (good ? "" : ": " + getString(R.string.chk_missing)
+                + (why != null ? " (" + why + ")" : "")), 14f, good ? R.color.ok : R.color.err, false);
         t.setTextIsSelectable(true);
-        t.setPadding(0, dp(2), 0, dp(2));
-        checkCard.addView(t);
+        checkCard.addView(t, Ui.lp(ui.dp(4)));
     }
 
     // ---------------------------------------------------------------- app install
@@ -1013,7 +996,7 @@ public class MainActivity extends Activity {
                     }
                     return;
                 }
-                if (st == PackageInstaller.STATUS_SUCCESS) { say("The app was updated. Open it again to use the new version."); setStatus(getString(R.string.status_uptodate), R.color.ok); }
+                if (st == PackageInstaller.STATUS_SUCCESS) { say("The app was updated. Open it again to use the new version."); setStatus(getString(R.string.status_uptodate)); }
                 else say("The app was not updated (status " + st + (msg != null ? ": " + msg : "") + ").");
                 unregisterReceiver(this);
                 appReceiver = null;

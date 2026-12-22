@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">Informazioni</string>
-    <string name="card_device">Questo dispositivo</string>
     <string name="lbl_model">Modello</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Impossibile verificare l\'elenco degli aggiornamenti, quindi non è stato installato nulla.</string>
     <string name="err_download">Il download era danneggiato. Riprova.</string>
     <string name="err_network">Impossibile raggiungere il server degli aggiornamenti. Controlla la connessione.</string>
-    <string name="card_about">Informazioni</string>
     <string name="about_dev">Sviluppatore: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Versione app %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Codice sorgente del kernel</string>
     <string name="link_issues">Segnala un problema</string>
     <string name="card_profile">Profilo prestazioni</string>
-    <string name="profile_explain">Cool mantiene i limiti di temperatura di Samsung: il processore rallenta da 38 °C. Aggressivo lo mantiene a piena velocità fino a 42 °C, poi rallenta, quindi il telefono si scalda di più con un uso intensivo. Le protezioni da 45 °C in su sono uguali in entrambi. Cambiare profilo riavvia il telefono.</string>
+    <string name="profile_explain">Cool mantiene i limiti di temperatura di Samsung: il processore rallenta da 38 °C. Aggressivo lo mantiene a piena velocità fino a 42 °C, poi rallenta, quindi il telefono si scalda di più con un uso intensivo. Le protezioni da 45 °C in su sono uguali in entrambi. Cambiare profilo riavvia il telefono.</string>
     <string name="profile_cool">Cool</string>
     <string name="profile_aggressive">Aggressivo</string>
-    <string name="profile_active">Attivo: %1$s</string>
     <string name="profile_pending">%1$s è selezionato. Sarà applicato dopo il riavvio.</string>
-    <string name="btn_profile_aggressive">Passa ad Aggressivo</string>
-    <string name="btn_profile_cool">Passa a Cool</string>
     <string name="btn_profile_confirm">Tocca di nuovo: salva e riavvia</string>
     <string name="profile_no_permission">Questa build della ROM non consente all\'app di cambiare profilo.</string>
     <string name="err_profile">Impossibile salvare il profilo. Non è stato modificato nulla.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Elimina le segnalazioni salvate</string>
     <string name="btn_rp_delete_confirm">Tocca di nuovo: elimina tutte le segnalazioni</string>
     <string name="rp_preparing">Salvataggio dello stato attuale… (circa mezzo minuto)</string>
-    <string name="rp_recording">Registrazione %1$s. Ora fai ciò che causa il problema.</string>
     <string name="rp_finishing">Preparazione della segnalazione…</string>
     <string name="rp_recovering">L\'ultima registrazione è stata interrotta. Salvataggio di quanto registrato…</string>
-    <string name="rp_ready">Segnalazione pronta: %1$s (%2$s)</string>
     <string name="rp_err">Impossibile creare la segnalazione: %1$s</string>
     <string name="rp_err_space">Servono almeno 600 MB liberi.</string>
     <string name="rp_note_recording">Registrazione in corso. Provoca il problema, poi ferma.</string>
     <string name="rp_note_ready">La segnalazione è pronta</string>
     <string name="rp_channel_done">Segnalazioni completate</string>
+    <string name="tab_report">Segnala</string>
+    <string name="tab_phone">Telefono</string>
+    <string name="btn_rp_open_root">Apri BakaSU</string>
 </resources>

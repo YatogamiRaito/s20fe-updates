@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">Despre</string>
-    <string name="card_device">Acest dispozitiv</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Lista de actualizări nu a putut fi verificată, așa că nu s-a instalat nimic.</string>
     <string name="err_download">Descărcarea este coruptă. Încearcă din nou.</string>
     <string name="err_network">Nu s-a putut conecta la serverul de actualizări. Verifică conexiunea.</string>
-    <string name="card_about">Despre</string>
     <string name="about_dev">Dezvoltator: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Versiunea aplicației %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Codul sursă al kernelului</string>
     <string name="link_issues">Raportează o problemă</string>
     <string name="card_profile">Profil de performanță</string>
-    <string name="profile_explain">Răcoros păstrează limitele de căldură Samsung: procesorul încetinește de la 38 °C. Agresiv îl menține la viteză maximă până la 42 °C, apoi coboară, deci telefonul se încălzește mai mult la utilizare intensă. Pragurile de protecție de la 45 °C în sus sunt aceleași în ambele. Schimbarea profilului repornește telefonul.</string>
+    <string name="profile_explain">Răcoros păstrează limitele de căldură Samsung: procesorul încetinește de la 38 °C. Agresiv îl menține la viteză maximă până la 42 °C, apoi coboară, deci telefonul se încălzește mai mult la utilizare intensă. Pragurile de protecție de la 45 °C în sus sunt aceleași în ambele. Schimbarea profilului repornește telefonul.</string>
     <string name="profile_cool">Răcoros</string>
     <string name="profile_aggressive">Agresiv</string>
-    <string name="profile_active">Activ: %1$s</string>
     <string name="profile_pending">%1$s este selectat. Se aplică după repornire.</string>
-    <string name="btn_profile_aggressive">Treci la Agresiv</string>
-    <string name="btn_profile_cool">Treci la Răcoros</string>
     <string name="btn_profile_confirm">Atinge din nou: salvează și repornește</string>
     <string name="profile_no_permission">Această versiune de ROM nu permite aplicației să schimbe profilul.</string>
     <string name="err_profile">Profilul nu a putut fi salvat. Nu s-a modificat nimic.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Șterge rapoartele salvate</string>
     <string name="btn_rp_delete_confirm">Atinge din nou: șterge toate rapoartele</string>
     <string name="rp_preparing">Se salvează starea actuală… (aproximativ o jumătate de minut)</string>
-    <string name="rp_recording">Se înregistrează %1$s. Acum fă ceea ce provoacă problema.</string>
     <string name="rp_finishing">Se pregătește raportul…</string>
     <string name="rp_recovering">Ultima înregistrare a fost întreruptă. Se salvează ce s-a înregistrat…</string>
-    <string name="rp_ready">Raport gata: %1$s (%2$s)</string>
     <string name="rp_err">Raportul nu a putut fi creat: %1$s</string>
     <string name="rp_err_space">Sunt necesari cel puțin 600 MB liberi.</string>
     <string name="rp_note_recording">Se înregistrează. Provoacă problema, apoi oprește.</string>
     <string name="rp_note_ready">Raportul de problemă este gata</string>
     <string name="rp_channel_done">Rapoarte finalizate</string>
+    <string name="tab_report">Raport</string>
+    <string name="tab_phone">Telefon</string>
+    <string name="btn_rp_open_root">Deschide BakaSU</string>
 </resources>

@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">Giới thiệu</string>
-    <string name="card_device">Thiết bị này</string>
     <string name="lbl_model">Mẫu máy</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Không thể xác minh danh sách cập nhật nên chưa cài đặt gì.</string>
     <string name="err_download">Tệp tải xuống bị hỏng. Vui lòng thử lại.</string>
     <string name="err_network">Không thể kết nối tới máy chủ cập nhật. Hãy kiểm tra kết nối mạng.</string>
-    <string name="card_about">Giới thiệu</string>
     <string name="about_dev">Nhà phát triển: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Phiên bản ứng dụng %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Mã nguồn kernel</string>
     <string name="link_issues">Báo cáo sự cố</string>
     <string name="card_profile">Hồ sơ hiệu năng</string>
-    <string name="profile_explain">Mát giữ giới hạn nhiệt của Samsung: bộ xử lý giảm tốc từ 38 °C. Mạnh mẽ giữ tốc độ tối đa đến 42 °C rồi giảm xuống, nên máy sẽ nóng hơn khi dùng nặng. Các mức bảo vệ từ 45 °C trở lên giống nhau ở cả hai hồ sơ. Đổi hồ sơ sẽ khởi động lại điện thoại.</string>
+    <string name="profile_explain">Mát giữ giới hạn nhiệt của Samsung: bộ xử lý giảm tốc từ 38 °C. Mạnh mẽ giữ tốc độ tối đa đến 42 °C rồi giảm xuống, nên máy sẽ nóng hơn khi dùng nặng. Các mức bảo vệ từ 45 °C trở lên giống nhau ở cả hai hồ sơ. Đổi hồ sơ sẽ khởi động lại điện thoại.</string>
     <string name="profile_cool">Mát</string>
     <string name="profile_aggressive">Mạnh mẽ</string>
-    <string name="profile_active">Đang dùng: %1$s</string>
     <string name="profile_pending">Đã chọn %1$s. Sẽ áp dụng sau khi khởi động lại.</string>
-    <string name="btn_profile_aggressive">Chuyển sang Mạnh mẽ</string>
-    <string name="btn_profile_cool">Chuyển sang Mát</string>
     <string name="btn_profile_confirm">Chạm lần nữa: lưu và khởi động lại</string>
     <string name="profile_no_permission">Bản ROM này không cho ứng dụng đổi hồ sơ.</string>
     <string name="err_profile">Không thể lưu hồ sơ. Không có gì bị thay đổi.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Xóa báo cáo đã lưu</string>
     <string name="btn_rp_delete_confirm">Chạm lần nữa: xóa mọi báo cáo</string>
     <string name="rp_preparing">Đang lưu trạng thái hiện tại… (khoảng nửa phút)</string>
-    <string name="rp_recording">Đang ghi %1$s. Bây giờ hãy làm điều gây ra sự cố.</string>
     <string name="rp_finishing">Đang chuẩn bị báo cáo…</string>
     <string name="rp_recovering">Lần ghi trước bị gián đoạn. Đang lưu phần đã ghi…</string>
-    <string name="rp_ready">Báo cáo đã sẵn sàng: %1$s (%2$s)</string>
     <string name="rp_err">Không tạo được báo cáo: %1$s</string>
     <string name="rp_err_space">Cần ít nhất 600 MB dung lượng trống.</string>
     <string name="rp_note_recording">Đang ghi. Hãy gây ra sự cố rồi dừng.</string>
     <string name="rp_note_ready">Báo cáo sự cố đã sẵn sàng</string>
     <string name="rp_channel_done">Báo cáo đã xong</string>
+    <string name="tab_report">Báo cáo</string>
+    <string name="tab_phone">Điện thoại</string>
+    <string name="btn_rp_open_root">Mở BakaSU</string>
 </resources>

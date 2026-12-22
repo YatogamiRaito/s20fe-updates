@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">O aplikaci</string>
-    <string name="card_device">Toto zařízení</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Seznam aktualizací nebylo možné ověřit, proto nic nebylo nainstalováno.</string>
     <string name="err_download">Stahování bylo poškozeno. Zkuste to znovu.</string>
     <string name="err_network">Server aktualizací není dostupný. Zkontrolujte připojení.</string>
-    <string name="card_about">O aplikaci</string>
     <string name="about_dev">Vývojář: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Verze aplikace %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Zdrojový kód kernelu</string>
     <string name="link_issues">Nahlásit problém</string>
     <string name="card_profile">Výkonnostní profil</string>
-    <string name="profile_explain">Chladný zachovává tepelné limity Samsungu: procesor zpomaluje od 38 °C. Agresivní udržuje plnou rychlost až do 42 °C a pak ji snižuje, takže se telefon při náročném používání více zahřívá. Ochranná snížení od 45 °C výš jsou u obou profilů stejná. Změna profilu restartuje telefon.</string>
+    <string name="profile_explain">Chladný zachovává tepelné limity Samsungu: procesor zpomaluje od 38 °C. Agresivní udržuje plnou rychlost až do 42 °C a pak ji snižuje, takže se telefon při náročném používání více zahřívá. Ochranná snížení od 45 °C výš jsou u obou profilů stejná. Změna profilu restartuje telefon.</string>
     <string name="profile_cool">Chladný</string>
     <string name="profile_aggressive">Agresivní</string>
-    <string name="profile_active">Aktivní: %1$s</string>
     <string name="profile_pending">Vybraný profil: %1$s. Použije se po restartu.</string>
-    <string name="btn_profile_aggressive">Přepnout na Agresivní</string>
-    <string name="btn_profile_cool">Přepnout na Chladný</string>
     <string name="btn_profile_confirm">Klepněte znovu: uložit a restartovat</string>
     <string name="profile_no_permission">Tato verze ROM aplikaci neumožňuje změnit profil.</string>
     <string name="err_profile">Profil nebylo možné uložit. Nic nebylo změněno.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Smazat uložená hlášení</string>
     <string name="btn_rp_delete_confirm">Klepněte znovu: smazat všechna hlášení</string>
     <string name="rp_preparing">Ukládá se aktuální stav… (asi půl minuty)</string>
-    <string name="rp_recording">Nahrávání %1$s. Teď udělejte to, co problém způsobuje.</string>
     <string name="rp_finishing">Připravuje se hlášení…</string>
     <string name="rp_recovering">Poslední nahrávání bylo přerušeno. Ukládá se, co bylo nahráno…</string>
-    <string name="rp_ready">Hlášení je hotové: %1$s (%2$s)</string>
     <string name="rp_err">Hlášení se nepodařilo vytvořit: %1$s</string>
     <string name="rp_err_space">Je potřeba alespoň 600 MB volného místa.</string>
     <string name="rp_note_recording">Nahrává se. Vyvolejte problém a pak zastavte.</string>
     <string name="rp_note_ready">Hlášení problému je hotové</string>
     <string name="rp_channel_done">Hotová hlášení</string>
+    <string name="tab_report">Hlášení</string>
+    <string name="tab_phone">Telefon</string>
+    <string name="btn_rp_open_root">Otevřít BakaSU</string>
 </resources>

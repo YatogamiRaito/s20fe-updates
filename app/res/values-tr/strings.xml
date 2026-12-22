@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Raito logosu</string>
     <string name="btn_about">Hakkında</string>
-    <string name="card_device">Bu cihaz</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Yazılım</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Güncelleme listesi doğrulanamadı, bu yüzden hiçbir şey kurulmadı.</string>
     <string name="err_download">İndirilen dosya bozuk. Lütfen yeniden dene.</string>
     <string name="err_network">Güncelleme sunucusuna ulaşılamadı. Bağlantını kontrol et.</string>
-    <string name="card_about">Hakkında</string>
     <string name="about_dev">Geliştirici: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Uygulama sürümü %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Çekirdek kaynağı</string>
     <string name="link_issues">Sorun bildir</string>
     <string name="card_profile">Performans profili</string>
-    <string name="profile_explain">Serin, Samsung\'un ısı sınırlarını korur: işlemci 38 °C\'den itibaren yavaşlar. Agresif, işlemciyi 42 °C\'ye kadar tam hızda tutar, sonra kademeli olarak düşürür; ağır kullanımda telefon daha sıcak olur. 45 °C ve üstündeki koruma basamakları ikisinde de aynıdır. Profili değiştirmek telefonu yeniden başlatır.</string>
+    <string name="profile_explain">Serin, Samsung\'un ısı sınırlarını korur: işlemci 38 °C\'den itibaren yavaşlar. Agresif, işlemciyi 42 °C\'ye kadar tam hızda tutar, sonra kademeli olarak düşürür; ağır kullanımda telefon daha sıcak olur. 45 °C ve üstündeki koruma basamakları ikisinde de aynıdır. Profili değiştirmek telefonu yeniden başlatır.</string>
     <string name="profile_cool">Serin</string>
     <string name="profile_aggressive">Agresif</string>
-    <string name="profile_active">Etkin: %1$s</string>
     <string name="profile_pending">%1$s seçildi; yeniden başlatınca etkin olur.</string>
-    <string name="btn_profile_aggressive">Agresif\'e geç</string>
-    <string name="btn_profile_cool">Serin\'e geç</string>
     <string name="btn_profile_confirm">Tekrar dokunun: kaydet ve yeniden başlat</string>
     <string name="profile_no_permission">Bu ROM sürümü uygulamanın profili değiştirmesine izin vermiyor.</string>
     <string name="err_profile">Profil kaydedilemedi. Hiçbir şey değişmedi.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Kayıtlı raporları sil</string>
     <string name="btn_rp_delete_confirm">Tekrar dokun: kayıtlı bütün raporları sil</string>
     <string name="rp_preparing">Şu anki durum kaydediliyor… (yaklaşık yarım dakika)</string>
-    <string name="rp_recording">Kaydediliyor %1$s. Şimdi soruna yol açan şeyi yap.</string>
     <string name="rp_finishing">Rapor hazırlanıyor…</string>
     <string name="rp_recovering">Son kayıt yarıda kesildi. Kaydedilenler toplanıyor…</string>
-    <string name="rp_ready">Rapor hazır: %1$s (%2$s)</string>
     <string name="rp_err">Rapor oluşturulamadı: %1$s</string>
     <string name="rp_err_space">En az 600 MB boş alan gerekiyor.</string>
     <string name="rp_note_recording">Kaydediliyor. Soruna yol açan şeyi yap, sonra durdur.</string>
     <string name="rp_note_ready">Sorun kaydı hazır</string>
     <string name="rp_channel_done">Biten raporlar</string>
+    <string name="tab_report">Kayıt</string>
+    <string name="tab_phone">Telefon</string>
+    <string name="btn_rp_open_root">BakaSU\'yu aç</string>
 </resources>

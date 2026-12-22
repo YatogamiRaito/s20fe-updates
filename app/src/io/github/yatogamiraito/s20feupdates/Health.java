@@ -44,49 +44,46 @@ final class Health {
     static final Pattern OUR_KERNEL = Pattern.compile("^4\\.19\\.\\d+-cip\\d+-.*-g[0-9a-f]{12}.*");
 
     final MainActivity a;
-    LinearLayout card, results;
+    Ui.Page page;
+    LinearLayout results;
+    TextView note;
     Button scanBtn, reportBtn, repairBtn;
     TextView reportText;
-    boolean repairArmed;
+    final List<TextView> rows = new ArrayList<>();       // tag: level
     int problems, notes;
 
     Health(MainActivity a) { this.a = a; }
 
-    LinearLayout build() {
-        card = a.card();
-        a.addTitle(card, R.string.card_health);
-        card.addView(a.text(a.getString(R.string.health_intro), 13f, R.color.text_secondary, false));
-        results = new LinearLayout(a);
-        results.setOrientation(LinearLayout.VERTICAL);
-        card.addView(results);
-        scanBtn = a.button(R.string.btn_health_scan, new View.OnClickListener() { public void onClick(View v) { scan(); } });
-        a.addButton(card, scanBtn);
-        repairBtn = a.button(R.string.btn_health_repair, new View.OnClickListener() {
-            public void onClick(View v) {
-                if (!repairArmed) { repairArmed = true; repairBtn.setText(R.string.btn_health_repair_confirm); return; }
-                repair();
-            }
-        });
+    Ui.Page build() {
+        Ui ui = a.ui;
+        page = ui.new Page(R.string.card_health, a.getString(R.string.health_intro));
+        scanBtn = ui.button(R.string.btn_health_scan, Ui.HERO, v -> scan());
+        ui.add(page.hero, scanBtn);
+        note = page.note("");
+        note.setVisibility(View.GONE);
+        results = ui.group();
+        results.setVisibility(View.GONE);
+        page.add(results);
+        repairBtn = ui.button(R.string.btn_health_repair, Ui.FILLED, v -> { if (Ui.confirmed(repairBtn, R.string.btn_health_repair_confirm)) repair(); });
         repairBtn.setVisibility(View.GONE);
-        a.addButton(card, repairBtn);
-        reportBtn = a.button(R.string.btn_health_report_show, new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean show = !reportText.isShown();
-                reportText.setVisibility(show ? View.VISIBLE : View.GONE);
-                reportBtn.setText(show ? R.string.btn_health_report_hide : R.string.btn_health_report_show);
-            }
+        page.add(repairBtn);
+        reportBtn = ui.button(R.string.btn_health_report_show, Ui.PLAIN, v -> {
+            boolean show = !reportText.isShown();
+            Ui.show(reportText, show);
+            reportBtn.setText(show ? R.string.btn_health_report_hide : R.string.btn_health_report_show);
         });
         reportBtn.setVisibility(View.GONE);
-        a.addButton(card, reportBtn);
-        reportText = a.text("", 12f, R.color.text_secondary, false);
+        page.add(reportBtn);
+        reportText = page.note("");
         reportText.setTextIsSelectable(true);
         reportText.setVisibility(View.GONE);
-        card.addView(reportText);
-        return card;
+        return page;
     }
 
     void scan() {
         results.removeAllViews();
+        rows.clear();
+        note.setVisibility(View.GONE);
         problems = 0;
         notes = 0;
         String model = MainActivity.model();
@@ -189,23 +186,26 @@ final class Health {
             if (st >= PowerManager.THERMAL_STATUS_MODERATE) row(1, a.getString(R.string.hc_hot));
         } catch (Throwable t) { Log.i(MainActivity.TAG, "thermal: " + t); }
 
-        TextView sum = a.text(a.getString(R.string.hc_summary, problems, notes), 13f,
-                problems > 0 ? R.color.err : notes > 0 ? R.color.warn : R.color.ok, true);
-        sum.setPadding(0, a.dp(6), 0, 0);
-        results.addView(sum);
+        // problems first, then notes, then what is fine
+        for (int level : new int[] {2, 1, 0, 3}) for (TextView t : rows) if ((Integer) t.getTag() == level) {
+            if (results.getChildCount() > 0) a.ui.line(results);
+            results.addView(t, Ui.lp(0));
+        }
+        results.setVisibility(View.VISIBLE);
+        page.title.setText(a.getString(R.string.hc_summary, problems, notes));
         a.say("Health check: " + problems + " problems, " + notes + " notes");
     }
 
     /** level: 0 ok, 1 note, 2 problem, 3 information */
     void row(int level, String msg) {
         String mark = level == 0 ? "✓ " : level == 2 ? "✗ " : level == 1 ? "! " : "• ";
-        int color = level == 0 ? R.color.ok : level == 2 ? R.color.err : level == 1 ? R.color.warn : R.color.text_secondary;
+        int color = level == 0 ? R.color.text_primary : level == 2 ? R.color.err : level == 1 ? R.color.warn : R.color.text_secondary;
         if (level == 1) notes++;
         if (level == 2) problems++;
-        TextView t = a.text(mark + msg, 13f, color, false);
+        TextView t = a.ui.text(mark + msg, 15f, color, false);
         t.setTextIsSelectable(true);
-        t.setPadding(0, a.dp(3), 0, a.dp(3));
-        results.addView(t);
+        t.setTag(level);
+        rows.add(t);
     }
 
     static int countAudioBinds() {
@@ -239,18 +239,23 @@ final class Health {
         return b.toString();
     }
 
+    private void say(String s, int color) {
+        note.setText(s);
+        note.setTextColor(a.getColor(color));
+        note.setVisibility(View.VISIBLE);
+    }
+
     void repair() {
-        repairArmed = false;
-        repairBtn.setText(R.string.btn_health_repair);
         try (FileOutputStream o = new FileOutputStream(REQUEST)) {
             o.write("acdb\n".getBytes(StandardCharsets.UTF_8));
             o.getFD().sync();
         } catch (Throwable t) {
-            a.say("ERROR: cannot leave the repair request in /cache/recovery: " + t);
+            Log.i(MainActivity.TAG, "repair request: " + t);
+            say(a.getString(R.string.err_generic), R.color.err);
             return;
         }
         a.say("Repair requested; restarting.");
-        a.setStatus(a.getString(R.string.status_repair_restart), R.color.warn);
+        say(a.getString(R.string.status_repair_restart), R.color.warn);
         try { a.getSystemService(PowerManager.class).reboot(null); }
         catch (Throwable t) { Log.i(MainActivity.TAG, "reboot failed: " + t); }
     }

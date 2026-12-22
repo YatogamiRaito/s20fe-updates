@@ -1,6 +1,7 @@
 /*
- * The "Problem report" card: save the log so far, or record while the problem happens, then send the zip through
- * Android's share sheet (Telegram, mail, ...). The work is done by ReportService; this only shows it.
+ * The report page: save the log so far, or record while the problem happens, then send the zip through Android's
+ * share sheet (Telegram, mail, ...). While a recording runs, the header is the recorder: the time, what to do, and
+ * Stop. The work is done by ReportService; this only shows it.
  *
  * Copyright (C) 2026 YatogamiRaito. GPL-2.0-or-later.
  */
@@ -13,7 +14,9 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.SpannableString;
 import android.text.format.Formatter;
+import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -25,10 +28,15 @@ import java.util.Locale;
 
 final class Reports {
     final MainActivity a;
-    TextView access, status;
-    Button snapBtn, rec5Btn, recBtn, stopBtn, sendBtn, deleteBtn;
+    Ui.Page page;
+    LinearLayout ready, noRoot;
+    TextView access, noRootText, file, note;
+    /** BakaSU, the ROM's root manager. */
+    static final String ROOT_MANAGER = "com.resukisu.resukisu";
+    Button snapBtn, rec5Btn, recBtn, stopBtn, sendBtn, deleteBtn, rootBtn;
     final Handler h = new Handler(Looper.getMainLooper());
-    boolean deleteArmed, resumed;
+    boolean resumed, shareFailed;
+    int shown = -1;      // the phase the header was built for
     int seen;            // ReportService.finished the card has already reacted to
     final Runnable tick = new Runnable() {
         public void run() { refresh(); if (resumed) h.postDelayed(this, 1000); }
@@ -36,42 +44,60 @@ final class Reports {
 
     Reports(MainActivity a) { this.a = a; seen = ReportService.finished; }
 
-    LinearLayout build() {
-        LinearLayout c = a.card();
-        a.addTitle(c, R.string.card_report);
-        c.addView(a.text(a.getString(R.string.rp_intro), 13f, R.color.text_secondary, false));
-        access = a.text("", 13f, R.color.text_secondary, false);
-        access.setPadding(0, a.dp(6), 0, 0);
-        c.addView(access);
-        status = a.text("", 15f, R.color.text_primary, true);
-        status.setPadding(0, a.dp(8), 0, 0);
-        c.addView(status);
-        snapBtn = a.button(R.string.btn_rp_snap, v -> begin(ReportService.SNAP, 0));
-        rec5Btn = a.button(R.string.btn_rp_rec5, v -> begin(ReportService.RECORD, 5));
-        recBtn = a.button(R.string.btn_rp_rec, v -> begin(ReportService.RECORD, 0));
-        stopBtn = a.button(R.string.btn_rp_stop, v -> { stopBtn.setEnabled(false); ReportService.stop(a); });
-        sendBtn = a.button(R.string.btn_rp_send, v -> send());
-        deleteBtn = a.button(R.string.btn_rp_delete, v -> {
-            if (!deleteArmed) { deleteArmed = true; deleteBtn.setText(R.string.btn_rp_delete_confirm); return; }
+    Ui.Page build() {
+        Ui ui = a.ui;
+        page = ui.new Page(R.string.card_report, a.getString(R.string.rp_intro));
+        rec5Btn = ui.button(R.string.btn_rp_rec5, Ui.HERO, v -> begin(ReportService.RECORD, 5));
+        recBtn = ui.button(R.string.btn_rp_rec, Ui.GLASS, v -> begin(ReportService.RECORD, 0));
+        snapBtn = ui.button(R.string.btn_rp_snap, Ui.GLASS, v -> begin(ReportService.SNAP, 0));
+        stopBtn = ui.button(R.string.btn_rp_stop, Ui.HERO, v -> { stopBtn.setEnabled(false); ReportService.stop(a); });
+        for (Button b : new Button[] {rec5Btn, recBtn, snapBtn, stopBtn}) ui.add(page.hero, b);
+
+        note = page.note("");
+        note.setTextColor(a.getColor(R.color.err));
+        // without root the report lacks most of its detail: say so first, with the way to change it
+        noRoot = ui.group();
+        noRootText = ui.text("", 15f, R.color.text_primary, false);
+        noRootText.setLineSpacing(0, 1.12f);
+        noRoot.addView(noRootText);
+        rootBtn = ui.button(R.string.btn_rp_open_root, Ui.FILLED, v -> {
+            Intent i = a.getPackageManager().getLaunchIntentForPackage(ROOT_MANAGER);
+            if (i != null) a.startActivity(i);
+        });
+        ui.add(noRoot, rootBtn);
+        noRoot.setVisibility(View.GONE);
+        page.add(noRoot);
+        ready = ui.group();
+        ui.title(ready, R.string.rp_note_ready);
+        file = ui.text("", 13f, R.color.text_secondary, false);
+        ready.addView(file, Ui.lp(ui.dp(2)));
+        sendBtn = ui.button(R.string.btn_rp_send, Ui.FILLED, v -> send());
+        ui.add(ready, sendBtn);
+        deleteBtn = ui.button(R.string.btn_rp_delete, Ui.PLAIN, v -> {
+            if (!Ui.confirmed(deleteBtn, R.string.btn_rp_delete_confirm)) return;
             for (File f : ReportService.reports(a)) if (!f.delete()) Log.i(MainActivity.TAG, "cannot delete " + f);
             refresh();
         });
-        for (Button b : new Button[] {stopBtn, sendBtn, snapBtn, rec5Btn, recBtn, deleteBtn}) a.addButton(c, b);
-        TextView p = a.text(a.getString(R.string.rp_privacy), 12f, R.color.text_secondary, false);
-        p.setPadding(0, a.dp(8), 0, 0);
-        c.addView(p);
+        ready.addView(deleteBtn, Ui.lp(ui.dp(2)));
+        page.add(ready);
+        access = page.note("✓ " + a.getString(R.string.rp_access_root));
+        access.setTextColor(a.getColor(R.color.ok));
+        access.setVisibility(View.GONE);
+        page.note(a.getString(R.string.rp_privacy));
         refresh();
-        checkAccess();
-        return c;
+        return page;
     }
 
     void checkAccess() {
         new Thread(() -> {
             boolean root = ReportService.rootAllowed();
             boolean logs = a.checkSelfPermission("android.permission.READ_LOGS") == PackageManager.PERMISSION_GRANTED;
+            boolean manager = a.getPackageManager().getLaunchIntentForPackage(ROOT_MANAGER) != null;
             a.runOnUiThread(() -> {
-                access.setText(root ? R.string.rp_access_root : logs ? R.string.rp_access_rom : R.string.rp_access_none);
-                access.setTextColor(a.getColor(root ? R.color.ok : logs ? R.color.text_secondary : R.color.warn));
+                Ui.show(access, root);
+                Ui.show(noRoot, !root);
+                Ui.show(rootBtn, manager);
+                noRootText.setText(logs ? R.string.rp_access_rom : R.string.rp_access_none);
             });
         }).start();
     }
@@ -100,32 +126,41 @@ final class Reports {
 
     void refresh() {
         int ph = ReportService.phase;
-        boolean idle = ph == ReportService.IDLE;
-        File last = idle ? ReportService.lastReport(a) : null;
-        for (Button b : new Button[] {snapBtn, rec5Btn, recBtn}) b.setVisibility(idle ? View.VISIBLE : View.GONE);
-        stopBtn.setVisibility(ph == ReportService.RECORDING ? View.VISIBLE : View.GONE);
-        if (ph != ReportService.RECORDING) stopBtn.setEnabled(true);
-        sendBtn.setVisibility(last != null ? View.VISIBLE : View.GONE);
-        deleteBtn.setVisibility(last != null ? View.VISIBLE : View.GONE);
-        if (last == null) { deleteArmed = false; deleteBtn.setText(R.string.btn_rp_delete); }
-        int color = R.color.text_primary;
-        String s = "";
-        if (ph == ReportService.PREPARING) s = a.getString(ReportService.recovering ? R.string.rp_recovering : R.string.rp_preparing);
-        else if (ph == ReportService.RECORDING) {
-            long now = SystemClock.elapsedRealtime();
-            s = a.getString(R.string.rp_recording, time(now - ReportService.startedAt) + " / " + time(ReportService.endsAt - ReportService.startedAt));
-            color = R.color.err;
-        } else if (ph == ReportService.FINISHING) s = a.getString(ReportService.recovering ? R.string.rp_recovering : R.string.rp_finishing);
-        else if (ReportService.error != null) {
-            s = "space".equals(ReportService.error) ? a.getString(R.string.rp_err_space) : a.getString(R.string.rp_err, ReportService.error);
-            color = R.color.err;
-        } else if (last != null) {
-            s = a.getString(R.string.rp_ready, last.getName(), Formatter.formatShortFileSize(a, last.length()));
-            color = R.color.ok;
+        boolean idle = ph == ReportService.IDLE, rec = ph == ReportService.RECORDING;
+        if (ph != shown) {
+            shown = ph;
+            for (Button b : new Button[] {rec5Btn, recBtn, snapBtn}) Ui.show(b, idle);
+            Ui.show(stopBtn, rec);
+            if (rec) stopBtn.setEnabled(true);
+            page.waves.setMoving(rec);
+            page.progress.setIndeterminate(true);
+            Ui.show(page.progress, !idle && !rec);
+            page.title.setTypeface(rec ? Ui.DIGITS : Ui.STRONG);
+            page.title.setTextSize(rec ? 60f : 28f);
+            // a screen reader must not read the clock out every second
+            page.title.setAccessibilityLiveRegion(rec ? View.ACCESSIBILITY_LIVE_REGION_NONE : View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            if (idle) { page.title.setText(R.string.card_report); page.sub(a.getString(R.string.rp_intro)); }
+            else if (rec) page.sub(a.getString(R.string.rp_note_recording));
+            else {
+                page.title.setText(R.string.card_report);
+                page.sub(a.getString(ReportService.recovering ? R.string.rp_recovering : ph == ReportService.PREPARING ? R.string.rp_preparing : R.string.rp_finishing));
+            }
+            a.showTabs();
         }
-        status.setText(s);
-        status.setTextColor(a.getColor(color));
-        status.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
+        if (rec) {
+            String now = time(SystemClock.elapsedRealtime() - ReportService.startedAt);
+            SpannableString t = new SpannableString(now + "  / " + time(ReportService.endsAt - ReportService.startedAt));
+            t.setSpan(new RelativeSizeSpan(0.36f), now.length(), t.length(), 0);
+            page.title.setText(t);
+        }
+        File last = idle ? ReportService.lastReport(a) : null;
+        Ui.show(ready, last != null);
+        if (last != null) file.setText(last.getName() + "\n" + Formatter.formatShortFileSize(a, last.length()));
+        else Ui.disarm(deleteBtn);
+        String e = idle ? ReportService.error : null;
+        if (e != null) note.setText("space".equals(e) ? a.getString(R.string.rp_err_space) : a.getString(R.string.rp_err, e));
+        else if (!shareFailed) note.setText("");
+        Ui.show(note, note.length() > 0);
         if (idle && seen != ReportService.finished) {
             seen = ReportService.finished;
             // the user is looking at the app and asked for this report: go straight on to sending it
@@ -135,6 +170,7 @@ final class Reports {
 
     void send() {
         File f = ReportService.lastReport(a);
+        shareFailed = false;
         if (f == null) return;
         Uri u = LogProvider.uri(f);
         Intent i = new Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, u)
@@ -144,6 +180,6 @@ final class Reports {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(ClipData.newRawUri(f.getName(), u));
         try { a.startActivity(Intent.createChooser(i, a.getString(R.string.btn_rp_send)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
-        catch (Throwable t) { a.say("ERROR: cannot open the share sheet: " + t); }
+        catch (Throwable t) { shareFailed = true; note.setText(a.getString(R.string.rp_err, t)); Ui.show(note, true); }
     }
 }

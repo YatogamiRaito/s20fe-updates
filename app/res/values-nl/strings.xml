@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Raito-logo</string>
     <string name="btn_about">Info</string>
-    <string name="card_device">Dit apparaat</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">De updatelijst kon niet worden geverifieerd, dus er is niets geïnstalleerd.</string>
     <string name="err_download">De download was beschadigd. Probeer het opnieuw.</string>
     <string name="err_network">De updateserver is niet bereikbaar. Controleer je verbinding.</string>
-    <string name="card_about">Info</string>
     <string name="about_dev">Ontwikkelaar: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Appversie %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Kernelbroncode</string>
     <string name="link_issues">Een probleem melden</string>
     <string name="card_profile">Prestatieprofiel</string>
-    <string name="profile_explain">Cool houdt de warmtelimieten van Samsung aan: de processor vertraagt vanaf 38 °C. Agressief houdt hem tot 42 °C op volle snelheid en schakelt dan terug, dus de telefoon wordt bij zwaar gebruik warmer. De beveiligingsstappen vanaf 45 °C en hoger zijn in beide gelijk. Een profielwissel start de telefoon opnieuw.</string>
+    <string name="profile_explain">Cool houdt de warmtelimieten van Samsung aan: de processor vertraagt vanaf 38 °C. Agressief houdt hem tot 42 °C op volle snelheid en schakelt dan terug, dus de telefoon wordt bij zwaar gebruik warmer. De beveiligingsstappen vanaf 45 °C en hoger zijn in beide gelijk. Een profielwissel start de telefoon opnieuw.</string>
     <string name="profile_cool">Cool</string>
     <string name="profile_aggressive">Agressief</string>
-    <string name="profile_active">Actief: %1$s</string>
     <string name="profile_pending">%1$s is geselecteerd. Het wordt toegepast na het opnieuw opstarten.</string>
-    <string name="btn_profile_aggressive">Overschakelen naar Agressief</string>
-    <string name="btn_profile_cool">Overschakelen naar Cool</string>
     <string name="btn_profile_confirm">Tik nogmaals: opslaan en opnieuw opstarten</string>
     <string name="profile_no_permission">Deze ROM-build staat de app niet toe het profiel te wijzigen.</string>
     <string name="err_profile">Het profiel kon niet worden opgeslagen. Er is niets gewijzigd.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Opgeslagen rapporten verwijderen</string>
     <string name="btn_rp_delete_confirm">Tik nogmaals: alle rapporten verwijderen</string>
     <string name="rp_preparing">Huidige toestand opslaan… (ongeveer een halve minuut)</string>
-    <string name="rp_recording">Opname %1$s. Doe nu wat het probleem veroorzaakt.</string>
     <string name="rp_finishing">Rapport wordt gemaakt…</string>
     <string name="rp_recovering">De laatste opname werd afgebroken. Het opgenomen deel wordt opgeslagen…</string>
-    <string name="rp_ready">Rapport klaar: %1$s (%2$s)</string>
     <string name="rp_err">Het rapport kon niet worden gemaakt: %1$s</string>
     <string name="rp_err_space">Er is minstens 600 MB vrije opslag nodig.</string>
     <string name="rp_note_recording">Bezig met opnemen. Veroorzaak het probleem en stop daarna.</string>
     <string name="rp_note_ready">Het probleemrapport is klaar</string>
     <string name="rp_channel_done">Voltooide rapporten</string>
+    <string name="tab_report">Rapport</string>
+    <string name="tab_phone">Telefoon</string>
+    <string name="btn_rp_open_root">BakaSU openen</string>
 </resources>

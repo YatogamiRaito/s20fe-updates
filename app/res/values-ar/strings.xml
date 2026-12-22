@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">شعار Raito</string>
     <string name="btn_about">حول</string>
-    <string name="card_device">هذا الجهاز</string>
     <string name="lbl_model">الطراز</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">تعذّر التحقق من قائمة التحديثات، لذلك لم يُثبَّت أي شيء.</string>
     <string name="err_download">التنزيل تالف. يُرجى المحاولة مرة أخرى.</string>
     <string name="err_network">تعذّر الوصول إلى خادم التحديثات. تحقق من اتصالك.</string>
-    <string name="card_about">حول</string>
     <string name="about_dev">المطوّر: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">إصدار التطبيق %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">مصدر النواة</string>
     <string name="link_issues">الإبلاغ عن مشكلة</string>
     <string name="card_profile">ملف الأداء</string>
-    <string name="profile_explain">“بارد” يُبقي حدود الحرارة في Samsung: يتباطأ المعالج عند 38 °C. “عدواني” يُبقيه بأقصى سرعة حتى 42 °C ثم يخفّض السرعة، لذا يسخن الهاتف أكثر عند الاستخدام الثقيل. خطوات الحماية عند 45 °C وما فوق متطابقة في الملفين. تغيير الملف يعيد تشغيل الهاتف.</string>
+    <string name="profile_explain">“بارد” يُبقي حدود الحرارة في Samsung: يتباطأ المعالج عند 38 °C. “عدواني” يُبقيه بأقصى سرعة حتى 42 °C ثم يخفّض السرعة، لذا يسخن الهاتف أكثر عند الاستخدام الثقيل. خطوات الحماية عند 45 °C وما فوق متطابقة في الملفين. تغيير الملف يعيد تشغيل الهاتف.</string>
     <string name="profile_cool">بارد</string>
     <string name="profile_aggressive">عدواني</string>
-    <string name="profile_active">الملف النشط: %1$s</string>
     <string name="profile_pending">تم اختيار %1$s. سيُطبَّق بعد إعادة التشغيل.</string>
-    <string name="btn_profile_aggressive">التبديل إلى عدواني</string>
-    <string name="btn_profile_cool">التبديل إلى بارد</string>
     <string name="btn_profile_confirm">اضغط مرة أخرى: حفظ وإعادة التشغيل</string>
     <string name="profile_no_permission">لا يسمح إصدار ROM هذا للتطبيق بتغيير الملف.</string>
     <string name="err_profile">تعذّر حفظ الملف. لم يُغيَّر أي شيء.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">حذف التقارير المحفوظة</string>
     <string name="btn_rp_delete_confirm">اضغط مرة أخرى: حذف كل التقارير</string>
     <string name="rp_preparing">جارٍ حفظ الحالة الحالية… (نحو نصف دقيقة)</string>
-    <string name="rp_recording">جارٍ التسجيل %1$s. افعل الآن ما يسبب المشكلة.</string>
     <string name="rp_finishing">جارٍ إعداد التقرير…</string>
     <string name="rp_recovering">انقطع التسجيل الأخير. جارٍ حفظ ما تم تسجيله…</string>
-    <string name="rp_ready">التقرير جاهز: %1$s (%2$s)</string>
     <string name="rp_err">تعذّر إنشاء التقرير: %1$s</string>
     <string name="rp_err_space">يلزم توفر 600 ميغابايت من المساحة على الأقل.</string>
     <string name="rp_note_recording">جارٍ التسجيل. تسبّب في المشكلة ثم أوقف التسجيل.</string>
     <string name="rp_note_ready">تقرير المشكلة جاهز</string>
     <string name="rp_channel_done">التقارير المكتملة</string>
+    <string name="tab_report">تقرير</string>
+    <string name="tab_phone">الهاتف</string>
+    <string name="btn_rp_open_root">فتح BakaSU</string>
 </resources>

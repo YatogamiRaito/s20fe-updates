@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Raito logo</string>
     <string name="btn_about">About</string>
-    <string name="card_device">This device</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">The update list could not be verified, so nothing was installed.</string>
     <string name="err_download">The download was damaged. Please try again.</string>
     <string name="err_network">Could not reach the update server. Check your connection.</string>
-    <string name="card_about">About</string>
     <string name="about_dev">Developer: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">App version %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Kernel source</string>
     <string name="link_issues">Report a problem</string>
     <string name="card_profile">Performance profile</string>
-    <string name="profile_explain">Cool keeps Samsung\'s heat limits: the processor slows down from 38 °C. Aggressive keeps it at full speed up to 42 °C and then steps down, so the phone gets warmer in heavy use. The protection steps at 45 °C and above are the same in both. Changing the profile restarts the phone.</string>
+    <string name="profile_explain">Cool keeps Samsung\'s heat limits: the processor slows down from 38 °C. Aggressive keeps it at full speed up to 42 °C and then steps down, so the phone gets warmer in heavy use. The protection steps at 45 °C and above are the same in both. Changing the profile restarts the phone.</string>
     <string name="profile_cool">Cool</string>
     <string name="profile_aggressive">Aggressive</string>
-    <string name="profile_active">Active: %1$s</string>
     <string name="profile_pending">%1$s is selected. It applies after the restart.</string>
-    <string name="btn_profile_aggressive">Switch to Aggressive</string>
-    <string name="btn_profile_cool">Switch to Cool</string>
     <string name="btn_profile_confirm">Tap again: save and restart</string>
     <string name="profile_no_permission">This ROM build does not let the app change the profile.</string>
     <string name="err_profile">The profile could not be saved. Nothing was changed.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Delete saved reports</string>
     <string name="btn_rp_delete_confirm">Tap again: delete all saved reports</string>
     <string name="rp_preparing">Saving the current state… (about half a minute)</string>
-    <string name="rp_recording">Recording %1$s. Now do what causes the problem.</string>
     <string name="rp_finishing">Preparing the report…</string>
     <string name="rp_recovering">The last recording was cut off. Saving what was recorded…</string>
-    <string name="rp_ready">Report ready: %1$s (%2$s)</string>
     <string name="rp_err">The report could not be made: %1$s</string>
     <string name="rp_err_space">At least 600 MB of free storage is needed.</string>
     <string name="rp_note_recording">Recording. Do what causes the problem, then stop.</string>
     <string name="rp_note_ready">The problem report is ready</string>
     <string name="rp_channel_done">Finished reports</string>
+    <string name="tab_report">Report</string>
+    <string name="tab_phone">Phone</string>
+    <string name="btn_rp_open_root">Open BakaSU</string>
 </resources>

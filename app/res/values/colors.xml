@@ -1,12 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#F2F2F7</color>
+    <!-- hero_1..3 are the logo's blue, teal and green; the text on them is the logo's ink -->
+    <color name="bg">#EDF4F7</color>
     <color name="card">#FFFFFF</color>
-    <color name="text_primary">#1B1B1F</color>
-    <color name="text_secondary">#6B6B73</color>
-    <color name="accent">#3E5BD9</color>
-    <color name="ok">#1E8E3E</color>
-    <color name="warn">#B26A00</color>
-    <color name="err">#C62828</color>
-    <color name="neutral">#9E9EA6</color>
+    <color name="text_primary">#0B2433</color>
+    <color name="text_secondary">#4E6674</color>
+    <color name="accent">#0A66B5</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="ok">#12724A</color>
+    <color name="warn">#8A5300</color>
+    <color name="err">#B3261E</color>
+    <color name="line">#E1EBF0</color>
+    <color name="hero_1">#3295F3</color>
+    <color name="hero_2">#4CC6CF</color>
+    <color name="hero_3">#8EE6AA</color>
+    <color name="on_hero">#06263B</color>
+    <color name="hero_button">#06263B</color>
+    <color name="on_hero_button">#FFFFFF</color>
+    <color name="glass">#33FFFFFF</color>
+    <color name="glass_line">#66FFFFFF</color>
+    <!-- dark status bar icons -->
+    <bool name="day">true</bool>
 </resources>

@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logotipo de Raito</string>
     <string name="btn_about">Acerca de</string>
-    <string name="card_device">Este dispositivo</string>
     <string name="lbl_model">Modelo</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">No se pudo verificar la lista de actualizaciones, así que no se instaló nada.</string>
     <string name="err_download">La descarga está dañada. Inténtalo de nuevo.</string>
     <string name="err_network">No se pudo conectar con el servidor de actualizaciones. Revisa tu conexión.</string>
-    <string name="card_about">Acerca de</string>
     <string name="about_dev">Desarrollador: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Versión de la app %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Código fuente del kernel</string>
     <string name="link_issues">Informar de un problema</string>
     <string name="card_profile">Perfil de rendimiento</string>
-    <string name="profile_explain">Fresco mantiene los límites de calor de Samsung: el procesador se ralentiza a partir de 38 °C. Agresivo lo mantiene a máxima velocidad hasta 42 °C y luego baja la velocidad, así que el teléfono se calienta más en uso intenso. Los pasos de protección a 45 °C o más son iguales en ambos. Cambiar el perfil reinicia el teléfono.</string>
+    <string name="profile_explain">Fresco mantiene los límites de calor de Samsung: el procesador se ralentiza a partir de 38 °C. Agresivo lo mantiene a máxima velocidad hasta 42 °C y luego baja la velocidad, así que el teléfono se calienta más en uso intenso. Los pasos de protección a 45 °C o más son iguales en ambos. Cambiar el perfil reinicia el teléfono.</string>
     <string name="profile_cool">Fresco</string>
     <string name="profile_aggressive">Agresivo</string>
-    <string name="profile_active">Activo: %1$s</string>
     <string name="profile_pending">%1$s está seleccionado. Se aplicará tras el reinicio.</string>
-    <string name="btn_profile_aggressive">Cambiar a Agresivo</string>
-    <string name="btn_profile_cool">Cambiar a Fresco</string>
     <string name="btn_profile_confirm">Toca de nuevo: guardar y reiniciar</string>
     <string name="profile_no_permission">Esta versión de la ROM no permite que la app cambie el perfil.</string>
     <string name="err_profile">No se pudo guardar el perfil. No se cambió nada.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Eliminar los informes guardados</string>
     <string name="btn_rp_delete_confirm">Toca otra vez: eliminar todos los informes</string>
     <string name="rp_preparing">Guardando el estado actual… (medio minuto aproximadamente)</string>
-    <string name="rp_recording">Grabando %1$s. Ahora haz lo que causa el problema.</string>
     <string name="rp_finishing">Preparando el informe…</string>
     <string name="rp_recovering">La última grabación se interrumpió. Guardando lo que se grabó…</string>
-    <string name="rp_ready">Informe listo: %1$s (%2$s)</string>
     <string name="rp_err">No se pudo crear el informe: %1$s</string>
     <string name="rp_err_space">Se necesitan al menos 600 MB libres.</string>
     <string name="rp_note_recording">Grabando. Provoca el problema y luego detén la grabación.</string>
     <string name="rp_note_ready">El informe de problema está listo</string>
     <string name="rp_channel_done">Informes terminados</string>
+    <string name="tab_report">Informe</string>
+    <string name="tab_phone">Teléfono</string>
+    <string name="btn_rp_open_root">Abrir BakaSU</string>
 </resources>

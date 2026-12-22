@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">Tentang</string>
-    <string name="card_device">Perangkat ini</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Daftar pembaruan tidak dapat diverifikasi, jadi tidak ada yang dipasang.</string>
     <string name="err_download">Unduhan rusak. Silakan coba lagi.</string>
     <string name="err_network">Tidak dapat terhubung ke server pembaruan. Periksa koneksi Anda.</string>
-    <string name="card_about">Tentang</string>
     <string name="about_dev">Pengembang: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Versi aplikasi %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Sumber kernel</string>
     <string name="link_issues">Laporkan masalah</string>
     <string name="card_profile">Profil performa</string>
-    <string name="profile_explain">Dingin menjaga batas panas Samsung: prosesor melambat mulai 38 °C. Agresif menjaga kecepatan penuh hingga 42 °C lalu menurunkannya, sehingga ponsel lebih panas saat dipakai berat. Tahap perlindungan pada 45 °C ke atas sama di kedua profil. Mengubah profil akan memulai ulang ponsel.</string>
+    <string name="profile_explain">Dingin menjaga batas panas Samsung: prosesor melambat mulai 38 °C. Agresif menjaga kecepatan penuh hingga 42 °C lalu menurunkannya, sehingga ponsel lebih panas saat dipakai berat. Tahap perlindungan pada 45 °C ke atas sama di kedua profil. Mengubah profil akan memulai ulang ponsel.</string>
     <string name="profile_cool">Dingin</string>
     <string name="profile_aggressive">Agresif</string>
-    <string name="profile_active">Profil aktif: %1$s</string>
     <string name="profile_pending">%1$s dipilih. Akan berlaku setelah mulai ulang.</string>
-    <string name="btn_profile_aggressive">Beralih ke Agresif</string>
-    <string name="btn_profile_cool">Beralih ke Dingin</string>
     <string name="btn_profile_confirm">Ketuk lagi: simpan dan mulai ulang</string>
     <string name="profile_no_permission">Build ROM ini tidak mengizinkan aplikasi mengubah profil.</string>
     <string name="err_profile">Profil tidak dapat disimpan. Tidak ada yang diubah.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Hapus laporan tersimpan</string>
     <string name="btn_rp_delete_confirm">Ketuk lagi: hapus semua laporan</string>
     <string name="rp_preparing">Menyimpan keadaan saat ini… (sekitar setengah menit)</string>
-    <string name="rp_recording">Merekam %1$s. Sekarang lakukan hal yang menyebabkan masalah.</string>
     <string name="rp_finishing">Menyiapkan laporan…</string>
     <string name="rp_recovering">Rekaman terakhir terputus. Menyimpan yang sudah terekam…</string>
-    <string name="rp_ready">Laporan siap: %1$s (%2$s)</string>
     <string name="rp_err">Laporan tidak dapat dibuat: %1$s</string>
     <string name="rp_err_space">Diperlukan ruang kosong minimal 600 MB.</string>
     <string name="rp_note_recording">Merekam. Munculkan masalahnya, lalu hentikan.</string>
     <string name="rp_note_ready">Laporan masalah siap</string>
     <string name="rp_channel_done">Laporan selesai</string>
+    <string name="tab_report">Laporan</string>
+    <string name="tab_phone">Ponsel</string>
+    <string name="btn_rp_open_root">Buka BakaSU</string>
 </resources>

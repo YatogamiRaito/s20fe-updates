@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Raito-Logo</string>
     <string name="btn_about">Info</string>
-    <string name="card_device">Dieses Gerät</string>
     <string name="lbl_model">Modell</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Die Update-Liste konnte nicht überprüft werden, daher wurde nichts installiert.</string>
     <string name="err_download">Der Download war beschädigt. Bitte versuche es erneut.</string>
     <string name="err_network">Der Update-Server ist nicht erreichbar. Prüfe deine Verbindung.</string>
-    <string name="card_about">Info</string>
     <string name="about_dev">Entwickler: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">App-Version %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Kernel-Quellcode</string>
     <string name="link_issues">Problem melden</string>
     <string name="card_profile">Leistungsprofil</string>
-    <string name="profile_explain">Cool behält die Hitzegrenzen von Samsung bei: Der Prozessor wird ab 38 °C langsamer. Aggressiv hält ihn bis 42 °C auf voller Geschwindigkeit und drosselt dann, daher wird das Telefon bei starker Nutzung wärmer. Die Schutzstufen ab 45 °C sind in beiden gleich. Ein Profilwechsel startet das Telefon neu.</string>
+    <string name="profile_explain">Cool behält die Hitzegrenzen von Samsung bei: Der Prozessor wird ab 38 °C langsamer. Aggressiv hält ihn bis 42 °C auf voller Geschwindigkeit und drosselt dann, daher wird das Telefon bei starker Nutzung wärmer. Die Schutzstufen ab 45 °C sind in beiden gleich. Ein Profilwechsel startet das Telefon neu.</string>
     <string name="profile_cool">Cool</string>
     <string name="profile_aggressive">Aggressiv</string>
-    <string name="profile_active">Aktiv: %1$s</string>
     <string name="profile_pending">%1$s ist ausgewählt. Es wird nach dem Neustart angewendet.</string>
-    <string name="btn_profile_aggressive">Zu Aggressiv wechseln</string>
-    <string name="btn_profile_cool">Zu Cool wechseln</string>
     <string name="btn_profile_confirm">Erneut tippen: speichern und neu starten</string>
     <string name="profile_no_permission">Diese ROM-Version erlaubt der App nicht, das Profil zu ändern.</string>
     <string name="err_profile">Das Profil konnte nicht gespeichert werden. Es wurde nichts geändert.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Gespeicherte Berichte löschen</string>
     <string name="btn_rp_delete_confirm">Nochmals tippen: alle gespeicherten Berichte löschen</string>
     <string name="rp_preparing">Aktueller Zustand wird gespeichert… (etwa eine halbe Minute)</string>
-    <string name="rp_recording">Aufzeichnung %1$s. Mach jetzt das, was das Problem auslöst.</string>
     <string name="rp_finishing">Bericht wird erstellt…</string>
     <string name="rp_recovering">Die letzte Aufzeichnung wurde unterbrochen. Das Aufgezeichnete wird gespeichert…</string>
-    <string name="rp_ready">Bericht fertig: %1$s (%2$s)</string>
     <string name="rp_err">Der Bericht konnte nicht erstellt werden: %1$s</string>
     <string name="rp_err_space">Mindestens 600 MB freier Speicher werden benötigt.</string>
     <string name="rp_note_recording">Aufzeichnung läuft. Löse das Problem aus und stoppe dann.</string>
     <string name="rp_note_ready">Der Problembericht ist fertig</string>
     <string name="rp_channel_done">Fertige Berichte</string>
+    <string name="tab_report">Bericht</string>
+    <string name="tab_phone">Telefon</string>
+    <string name="btn_rp_open_root">BakaSU öffnen</string>
 </resources>

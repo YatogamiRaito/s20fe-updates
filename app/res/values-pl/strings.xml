@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Logo Raito</string>
     <string name="btn_about">Informacje</string>
-    <string name="card_device">To urządzenie</string>
     <string name="lbl_model">Model</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Nie udało się zweryfikować listy aktualizacji, więc nic nie zainstalowano.</string>
     <string name="err_download">Pobieranie jest uszkodzone. Spróbuj ponownie.</string>
     <string name="err_network">Nie można połączyć się z serwerem aktualizacji. Sprawdź połączenie.</string>
-    <string name="card_about">Informacje</string>
     <string name="about_dev">Twórca: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Wersja aplikacji %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Kod źródłowy jądra</string>
     <string name="link_issues">Zgłoś problem</string>
     <string name="card_profile">Profil wydajności</string>
-    <string name="profile_explain">Chłodny zachowuje limity ciepła Samsunga: procesor zwalnia od 38 °C. Agresywny utrzymuje pełną prędkość do 42 °C, a potem zwalnia, więc przy dużym obciążeniu telefon nagrzewa się bardziej. Kroki ochrony od 45 °C wzwyż są takie same w obu. Zmiana profilu uruchamia telefon ponownie.</string>
+    <string name="profile_explain">Chłodny zachowuje limity ciepła Samsunga: procesor zwalnia od 38 °C. Agresywny utrzymuje pełną prędkość do 42 °C, a potem zwalnia, więc przy dużym obciążeniu telefon nagrzewa się bardziej. Kroki ochrony od 45 °C wzwyż są takie same w obu. Zmiana profilu uruchamia telefon ponownie.</string>
     <string name="profile_cool">Chłodny</string>
     <string name="profile_aggressive">Agresywny</string>
-    <string name="profile_active">Aktywny: %1$s</string>
     <string name="profile_pending">%1$s jest wybrany. Zastosuje się po ponownym uruchomieniu.</string>
-    <string name="btn_profile_aggressive">Przełącz na Agresywny</string>
-    <string name="btn_profile_cool">Przełącz na Chłodny</string>
     <string name="btn_profile_confirm">Dotknij ponownie: zapisz i uruchom ponownie</string>
     <string name="profile_no_permission">Ta wersja ROM nie pozwala aplikacji zmienić profilu.</string>
     <string name="err_profile">Nie udało się zapisać profilu. Nic nie zostało zmienione.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Usuń zapisane raporty</string>
     <string name="btn_rp_delete_confirm">Dotknij ponownie: usuń wszystkie raporty</string>
     <string name="rp_preparing">Zapisywanie bieżącego stanu… (około pół minuty)</string>
-    <string name="rp_recording">Nagrywanie %1$s. Teraz zrób to, co powoduje problem.</string>
     <string name="rp_finishing">Przygotowywanie raportu…</string>
     <string name="rp_recovering">Ostatnie nagrywanie zostało przerwane. Zapisywanie tego, co nagrano…</string>
-    <string name="rp_ready">Raport gotowy: %1$s (%2$s)</string>
     <string name="rp_err">Nie udało się utworzyć raportu: %1$s</string>
     <string name="rp_err_space">Potrzeba co najmniej 600 MB wolnego miejsca.</string>
     <string name="rp_note_recording">Nagrywanie. Wywołaj problem, a potem zatrzymaj.</string>
     <string name="rp_note_ready">Raport o problemie jest gotowy</string>
     <string name="rp_channel_done">Gotowe raporty</string>
+    <string name="tab_report">Raport</string>
+    <string name="tab_phone">Telefon</string>
+    <string name="btn_rp_open_root">Otwórz BakaSU</string>
 </resources>

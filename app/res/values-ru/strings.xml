@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">Логотип Raito</string>
     <string name="btn_about">О приложении</string>
-    <string name="card_device">Это устройство</string>
     <string name="lbl_model">Модель</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Прошивка</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">Список обновлений не удалось проверить, поэтому ничего не установлено.</string>
     <string name="err_download">Загрузка повреждена. Попробуйте ещё раз.</string>
     <string name="err_network">Не удалось связаться с сервером обновлений. Проверьте подключение.</string>
-    <string name="card_about">О приложении</string>
     <string name="about_dev">Разработчик: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">Версия приложения %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">Исходный код ядра</string>
     <string name="link_issues">Сообщить о проблеме</string>
     <string name="card_profile">Профиль производительности</string>
-    <string name="profile_explain">Прохладный сохраняет ограничения Samsung по нагреву: процессор замедляется начиная с 38 °C. Агрессивный поддерживает полную скорость до 42 °C, а затем снижает её, поэтому при интенсивной нагрузке телефон нагревается сильнее. Защитные снижения при 45 °C и выше одинаковы в обоих профилях. Смена профиля перезагружает телефон.</string>
+    <string name="profile_explain">Прохладный сохраняет ограничения Samsung по нагреву: процессор замедляется начиная с 38 °C. Агрессивный поддерживает полную скорость до 42 °C, а затем снижает её, поэтому при интенсивной нагрузке телефон нагревается сильнее. Защитные снижения при 45 °C и выше одинаковы в обоих профилях. Смена профиля перезагружает телефон.</string>
     <string name="profile_cool">Прохладный</string>
     <string name="profile_aggressive">Агрессивный</string>
-    <string name="profile_active">Активен: %1$s</string>
     <string name="profile_pending">Выбран профиль «%1$s». Он будет применён после перезагрузки.</string>
-    <string name="btn_profile_aggressive">Переключить на «Агрессивный»</string>
-    <string name="btn_profile_cool">Переключить на «Прохладный»</string>
     <string name="btn_profile_confirm">Нажмите ещё раз: сохранить и перезагрузить</string>
     <string name="profile_no_permission">Эта сборка ROM не позволяет приложению менять профиль.</string>
     <string name="err_profile">Не удалось сохранить профиль. Ничего не изменено.</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">Удалить сохранённые отчёты</string>
     <string name="btn_rp_delete_confirm">Нажмите ещё раз: удалить все отчёты</string>
     <string name="rp_preparing">Сохраняется текущее состояние… (около полуминуты)</string>
-    <string name="rp_recording">Запись %1$s. Теперь сделайте то, что вызывает проблему.</string>
     <string name="rp_finishing">Отчёт готовится…</string>
     <string name="rp_recovering">Последняя запись прервалась. Сохраняется то, что было записано…</string>
-    <string name="rp_ready">Отчёт готов: %1$s (%2$s)</string>
     <string name="rp_err">Не удалось создать отчёт: %1$s</string>
     <string name="rp_err_space">Нужно не менее 600 МБ свободного места.</string>
     <string name="rp_note_recording">Идёт запись. Вызовите проблему, затем остановите.</string>
     <string name="rp_note_ready">Отчёт о проблеме готов</string>
     <string name="rp_channel_done">Готовые отчёты</string>
+    <string name="tab_report">Отчёт</string>
+    <string name="tab_phone">Телефон</string>
+    <string name="btn_rp_open_root">Открыть BakaSU</string>
 </resources>

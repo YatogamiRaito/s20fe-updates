@@ -3,7 +3,6 @@
     <string name="app_name">Raito Kernel</string>
     <string name="logo_desc">โลโก้ Raito</string>
     <string name="btn_about">เกี่ยวกับ</string>
-    <string name="card_device">อุปกรณ์นี้</string>
     <string name="lbl_model">รุ่น</string>
     <string name="lbl_rom">ROM</string>
     <string name="lbl_firmware">Firmware</string>
@@ -45,7 +44,6 @@
     <string name="err_signature">ตรวจสอบรายการอัปเดตไม่ได้ จึงไม่ได้ติดตั้งอะไร</string>
     <string name="err_download">ไฟล์ดาวน์โหลดเสียหาย กรุณาลองอีกครั้ง</string>
     <string name="err_network">ติดต่อเซิร์ฟเวอร์อัปเดตไม่ได้ กรุณาตรวจสอบการเชื่อมต่อ</string>
-    <string name="card_about">เกี่ยวกับ</string>
     <string name="about_dev">ผู้พัฒนา: YatogamiRaito</string>
     <string name="about_rom">ROM: Raito ROM</string>
     <string name="about_version">เวอร์ชันแอป %1$s (%2$d)</string>
@@ -55,13 +53,10 @@
     <string name="link_kernel">ซอร์สโค้ด Kernel</string>
     <string name="link_issues">รายงานปัญหา</string>
     <string name="card_profile">โปรไฟล์ประสิทธิภาพ</string>
-    <string name="profile_explain">คูล คงขีดจำกัดความร้อนของ Samsung ไว้ โปรเซสเซอร์จะช้าลงตั้งแต่ 38 °C ส่วนแอกเกรสซีฟ คงความเร็วเต็มไว้จนถึง 42 °C แล้วค่อยลดลง ดังนั้นเมื่อใช้งานหนัก โทรศัพท์จะร้อนขึ้น การป้องกันที่ลดความเร็วตั้งแต่ 45 °C ขึ้นไปเหมือนกันทั้งสองโปรไฟล์ การเปลี่ยนโปรไฟล์จะรีสตาร์ทโทรศัพท์</string>
+    <string name="profile_explain">คูล คงขีดจำกัดความร้อนของ Samsung ไว้ โปรเซสเซอร์จะช้าลงตั้งแต่ 38 °C ส่วนแอกเกรสซีฟ คงความเร็วเต็มไว้จนถึง 42 °C แล้วค่อยลดลง ดังนั้นเมื่อใช้งานหนัก โทรศัพท์จะร้อนขึ้น การป้องกันที่ลดความเร็วตั้งแต่ 45 °C ขึ้นไปเหมือนกันทั้งสองโปรไฟล์ การเปลี่ยนโปรไฟล์จะรีสตาร์ทโทรศัพท์</string>
     <string name="profile_cool">คูล</string>
     <string name="profile_aggressive">แอกเกรสซีฟ</string>
-    <string name="profile_active">ใช้งานอยู่: %1$s</string>
     <string name="profile_pending">เลือก %1$s แล้ว จะมีผลหลังรีสตาร์ท</string>
-    <string name="btn_profile_aggressive">เปลี่ยนเป็นแอกเกรสซีฟ</string>
-    <string name="btn_profile_cool">เปลี่ยนเป็นคูล</string>
     <string name="btn_profile_confirm">แตะอีกครั้ง: บันทึกและรีสตาร์ท</string>
     <string name="profile_no_permission">บิลด์ ROM นี้ไม่อนุญาตให้แอปเปลี่ยนโปรไฟล์</string>
     <string name="err_profile">บันทึกโปรไฟล์ไม่ได้ ไม่มีการเปลี่ยนแปลงใด ๆ</string>
@@ -117,13 +112,14 @@
     <string name="btn_rp_delete">ลบรายงานที่บันทึกไว้</string>
     <string name="btn_rp_delete_confirm">แตะอีกครั้ง: ลบรายงานทั้งหมด</string>
     <string name="rp_preparing">กำลังบันทึกสถานะปัจจุบัน… (ประมาณครึ่งนาที)</string>
-    <string name="rp_recording">กำลังบันทึก %1$s ตอนนี้ทำสิ่งที่ทำให้เกิดปัญหา</string>
     <string name="rp_finishing">กำลังเตรียมรายงาน…</string>
     <string name="rp_recovering">การบันทึกครั้งล่าสุดถูกตัดกลางคัน กำลังเก็บส่วนที่บันทึกไว้…</string>
-    <string name="rp_ready">รายงานพร้อมแล้ว: %1$s (%2$s)</string>
     <string name="rp_err">สร้างรายงานไม่ได้: %1$s</string>
     <string name="rp_err_space">ต้องมีพื้นที่ว่างอย่างน้อย 600 MB</string>
     <string name="rp_note_recording">กำลังบันทึก ทำให้เกิดปัญหาแล้วหยุด</string>
     <string name="rp_note_ready">รายงานปัญหาพร้อมแล้ว</string>
     <string name="rp_channel_done">รายงานที่เสร็จแล้ว</string>
+    <string name="tab_report">รายงาน</string>
+    <string name="tab_phone">โทรศัพท์</string>
+    <string name="btn_rp_open_root">เปิด BakaSU</string>
 </resources>

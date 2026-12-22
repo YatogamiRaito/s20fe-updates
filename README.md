@@ -9,9 +9,14 @@ An update here is a small zip (about 45 MB) that replaces only the kernel in the
 newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
 also update itself.
 
-The app has a card layout (This device, Updates, Last install result, System check, Health check, Problem
-report, Performance profile), a real progress bar with stages (Downloading, Verifying, Preparing, Restarting), one-sentence errors with
-collapsible technical details, an About screen, light and dark themes, and texts in 18 languages (`app/res/values*`).
+The app has three pages, chosen at the bottom: **Updates** (check, install, installed versions, last install result),
+**Report** (problem report) and **Phone** (health check, performance profile, model); About and the system check open
+from the header. Every page starts with a header in the logo's colours that holds the page's state and its one main
+button. Its glass ribbons stand still and move only while a problem is being recorded. Light and dark themes, texts in
+18 languages (`app/res/values*`). `Ui.java` has the building blocks, `Waves.java` the header's background.
+
+Without root the Report page says that most of the log will be missing and opens BakaSU, the ROM's root manager, where
+it can be allowed.
 
 ## Layout
 
@@ -90,7 +95,7 @@ app and to confirm.
 
 ## Problem report
 
-The **Problem report** card makes one zip the user can send through Android's share sheet (Telegram, mail, ...):
+The **Report** page makes one zip the user can send through Android's share sheet (Telegram, mail, ...):
 
 * **Save the log so far**: the phone (once, `1-phone/`), its full state now, the whole Android and kernel log it still
   holds, and the crash, ANR, dropbox, tombstone and restart records.
@@ -106,7 +111,7 @@ The **Problem report** card makes one zip the user can send through Android's sh
 `app/assets/collect.sh` does all the reading and changes nothing on the phone. With root allowed for the app it runs
 through `su` and sees everything. Without root, a ROM that carries the files in `rom/` gives the Android log, the
 service dumps and Android's own bug report (Android asks the user for the log and the bug report). Without either, most
-logs are missing and the card says so.
+logs are missing and the page says so.
 
 Every line goes through `Cleaner` before it is stored: serial numbers, IMEI, SIM numbers, e-mail addresses, phone
 numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. App names
@@ -122,7 +127,7 @@ against the ROM's own jars (`FRAMEWORK_DIR`, `tools/stub_check.py`), so the app 
 BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=20 VERSION_NAME=2.2.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=21 VERSION_NAME=2.3.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
