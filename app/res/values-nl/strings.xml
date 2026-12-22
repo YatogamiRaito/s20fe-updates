@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">De opgeslagen wijzigingen in de audiokalibratie kunnen niet worden gecontroleerd</string>
     <string name="hc_boots_unfinished">Starts die niet zijn afgerond: %1$d (de telefoon herstartte of liep vast tijdens het opstarten)</string>
     <string name="hc_boots_bad">Onverwachte herstarts in de laatste 7 dagen: %1$d (%2$s) (KP = kernelcrash, DP = watchdog, SP = plotseling stroomverlies, WP = warme reset, TP = hitte)</string>
+    <string name="card_report">Probleemrapport</string>
+    <string name="rp_intro">Slaat alles wat de telefoon over een probleem weet op in één bestand dat je ons kunt sturen, bijvoorbeeld via Telegram. Er worden geen instellingen gewijzigd.</string>
+    <string name="rp_privacy">Serienummers, IMEI, e-mailadressen, telefoonnummers en wifi-namen worden verwijderd. App-namen en een deel van wat apps in het logboek schrijven blijven in het bestand: stuur het in een privébericht, niet in een openbare groep.</string>
+    <string name="rp_access_root">Roottoegang: het rapport is volledig</string>
+    <string name="rp_access_rom">Geen roottoegang: Android vraagt toegang tot de logboeken en het bugrapport. Tik op Toestaan.</string>
+    <string name="rp_access_none">Geen roottoegang: de meeste logboeken ontbreken. Sta Raito Kernel toe in BakaSU en kom dan hier terug.</string>
+    <string name="btn_rp_snap">Logboek tot nu toe opslaan</string>
+    <string name="btn_rp_rec5">5 minuten opnemen</string>
+    <string name="btn_rp_rec">Opnemen tot ik stop</string>
+    <string name="btn_rp_stop">Opname stoppen</string>
+    <string name="btn_rp_send">Rapport versturen</string>
+    <string name="btn_rp_delete">Opgeslagen rapporten verwijderen</string>
+    <string name="btn_rp_delete_confirm">Tik nogmaals: alle rapporten verwijderen</string>
+    <string name="rp_preparing">Huidige toestand opslaan… (ongeveer een halve minuut)</string>
+    <string name="rp_recording">Opname %1$s. Doe nu wat het probleem veroorzaakt.</string>
+    <string name="rp_finishing">Rapport wordt gemaakt…</string>
+    <string name="rp_recovering">De laatste opname werd afgebroken. Het opgenomen deel wordt opgeslagen…</string>
+    <string name="rp_ready">Rapport klaar: %1$s (%2$s)</string>
+    <string name="rp_err">Het rapport kon niet worden gemaakt: %1$s</string>
+    <string name="rp_err_space">Er is minstens 600 MB vrije opslag nodig.</string>
+    <string name="rp_note_recording">Bezig met opnemen. Veroorzaak het probleem en stop daarna.</string>
+    <string name="rp_note_ready">Het probleemrapport is klaar</string>
+    <string name="rp_channel_done">Voltooide rapporten</string>
 </resources>

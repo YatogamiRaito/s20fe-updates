@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">ऑडियो कैलिब्रेशन के सहेजे गए बदलाव जाँचे नहीं जा सके</string>
     <string name="hc_boots_unfinished">अधूरे स्टार्ट: %1$d (फ़ोन शुरू होते समय रीस्टार्ट हुआ या अटक गया)</string>
     <string name="hc_boots_bad">पिछले 7 दिनों में अनपेक्षित रीस्टार्ट: %1$d (%2$s) (KP = कर्नेल क्रैश, DP = वॉचडॉग, SP = अचानक बिजली जाना, WP = वार्म रीसेट, TP = गर्मी)</string>
+    <string name="card_report">समस्या रिपोर्ट</string>
+    <string name="rp_intro">फ़ोन को किसी समस्या के बारे में जो भी पता है, उसे एक फ़ाइल में सहेजता है जिसे आप हमें भेज सकते हैं, जैसे Telegram पर। कोई सेटिंग नहीं बदलती।</string>
+    <string name="rp_privacy">सीरियल नंबर, IMEI, ईमेल पते, फ़ोन नंबर और Wi-Fi नाम हटा दिए जाते हैं। ऐप के नाम और ऐप लॉग में जो लिखते हैं उसका कुछ हिस्सा फ़ाइल में रहता है: इसे निजी संदेश में भेजें, सार्वजनिक ग्रुप में नहीं।</string>
+    <string name="rp_access_root">रूट ऐक्सेस है: रिपोर्ट पूरी होगी</string>
+    <string name="rp_access_rom">रूट ऐक्सेस नहीं: Android लॉग और बग रिपोर्ट की अनुमति माँगेगा। अनुमति दें पर टैप करें।</string>
+    <string name="rp_access_none">रूट ऐक्सेस नहीं: ज़्यादातर लॉग नहीं होंगे। BakaSU में Raito Kernel को अनुमति दें, फिर यहाँ लौटें।</string>
+    <string name="btn_rp_snap">अब तक का लॉग सहेजें</string>
+    <string name="btn_rp_rec5">5 मिनट रिकॉर्ड करें</string>
+    <string name="btn_rp_rec">मेरे रोकने तक रिकॉर्ड करें</string>
+    <string name="btn_rp_stop">रिकॉर्डिंग रोकें</string>
+    <string name="btn_rp_send">रिपोर्ट भेजें</string>
+    <string name="btn_rp_delete">सहेजी गई रिपोर्ट हटाएँ</string>
+    <string name="btn_rp_delete_confirm">फिर टैप करें: सभी रिपोर्ट हटाएँ</string>
+    <string name="rp_preparing">मौजूदा स्थिति सहेजी जा रही है… (लगभग आधा मिनट)</string>
+    <string name="rp_recording">रिकॉर्डिंग %1$s। अब वह करें जिससे समस्या होती है।</string>
+    <string name="rp_finishing">रिपोर्ट तैयार हो रही है…</string>
+    <string name="rp_recovering">पिछली रिकॉर्डिंग बीच में रुक गई। जो रिकॉर्ड हुआ उसे सहेजा जा रहा है…</string>
+    <string name="rp_ready">रिपोर्ट तैयार है: %1$s (%2$s)</string>
+    <string name="rp_err">रिपोर्ट नहीं बन सकी: %1$s</string>
+    <string name="rp_err_space">कम से कम 600 MB खाली जगह चाहिए।</string>
+    <string name="rp_note_recording">रिकॉर्डिंग चालू है। समस्या पैदा करें, फिर रोकें।</string>
+    <string name="rp_note_ready">समस्या रिपोर्ट तैयार है</string>
+    <string name="rp_channel_done">पूरी हुई रिपोर्ट</string>
 </resources>

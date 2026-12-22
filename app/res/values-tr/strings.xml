@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Kayıtlı ses kalibrasyonu değişiklikleri denetlenemiyor</string>
     <string name="hc_boots_unfinished">Tamamlanmayan açılışlar: %1$d (telefon açılırken yeniden başladı ya da dondu)</string>
     <string name="hc_boots_bad">Son 7 günde beklenmeyen yeniden başlamalar: %1$d (%2$s) (KP = çekirdek çökmesi, DP = bekçi, SP = ani güç kaybı, WP = sıcak sıfırlama, TP = ısı)</string>
+    <string name="card_report">Sorun kaydı</string>
+    <string name="rp_intro">Telefonun bir sorun hakkında bildiği her şeyi, bize örneğin Telegram\'dan gönderebileceğin tek bir dosyaya kaydeder. Hiçbir ayarı değiştirmez.</string>
+    <string name="rp_privacy">Seri numaraları, IMEI, e-posta adresleri, telefon numaraları ve Wi-Fi adları silinir. Uygulama adları ve uygulamaların günlüğe yazdığı bazı bilgiler dosyada kalır: herkese açık gruba değil, özel mesajla gönder.</string>
+    <string name="rp_access_root">Root izni var: kayıt tam ayrıntılı olur</string>
+    <string name="rp_access_rom">Root izni yok: Android günlüklere ve hata raporuna erişim için izin ister. İzin ver\'e dokun.</string>
+    <string name="rp_access_none">Root izni yok: günlüklerin çoğu eksik kalır. BakaSU\'da Raito Kernel\'e izin ver, sonra buraya dön.</string>
+    <string name="btn_rp_snap">Şimdiye kadarki günlüğü kaydet</string>
+    <string name="btn_rp_rec5">5 dakikalık kayıt başlat</string>
+    <string name="btn_rp_rec">Ben durdurana kadar kaydet</string>
+    <string name="btn_rp_stop">Kaydı durdur</string>
+    <string name="btn_rp_send">Kaydı gönder</string>
+    <string name="btn_rp_delete">Kayıtlı raporları sil</string>
+    <string name="btn_rp_delete_confirm">Tekrar dokun: kayıtlı bütün raporları sil</string>
+    <string name="rp_preparing">Şu anki durum kaydediliyor… (yaklaşık yarım dakika)</string>
+    <string name="rp_recording">Kaydediliyor %1$s. Şimdi soruna yol açan şeyi yap.</string>
+    <string name="rp_finishing">Rapor hazırlanıyor…</string>
+    <string name="rp_recovering">Son kayıt yarıda kesildi. Kaydedilenler toplanıyor…</string>
+    <string name="rp_ready">Rapor hazır: %1$s (%2$s)</string>
+    <string name="rp_err">Rapor oluşturulamadı: %1$s</string>
+    <string name="rp_err_space">En az 600 MB boş alan gerekiyor.</string>
+    <string name="rp_note_recording">Kaydediliyor. Soruna yol açan şeyi yap, sonra durdur.</string>
+    <string name="rp_note_ready">Sorun kaydı hazır</string>
+    <string name="rp_channel_done">Biten raporlar</string>
 </resources>

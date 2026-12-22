@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Die gespeicherten Änderungen der Audiokalibrierung lassen sich nicht prüfen</string>
     <string name="hc_boots_unfinished">Nicht abgeschlossene Starts: %1$d (das Telefon startete beim Hochfahren neu oder hing)</string>
     <string name="hc_boots_bad">Unerwartete Neustarts in den letzten 7 Tagen: %1$d (%2$s) (KP = Kernel-Absturz, DP = Watchdog, SP = plötzlicher Stromverlust, WP = Warmstart, TP = Hitze)</string>
+    <string name="card_report">Problembericht</string>
+    <string name="rp_intro">Speichert alles, was das Telefon über ein Problem weiß, in einer Datei, die du uns zum Beispiel über Telegram senden kannst. Es ändert keine Einstellungen.</string>
+    <string name="rp_privacy">Seriennummern, IMEI, E-Mail-Adressen, Telefonnummern und WLAN-Namen werden entfernt. App-Namen und manches, was Apps ins Protokoll schreiben, bleiben in der Datei: Sende sie als private Nachricht, nicht in eine öffentliche Gruppe.</string>
+    <string name="rp_access_root">Root-Zugriff: Der Bericht ist vollständig</string>
+    <string name="rp_access_rom">Kein Root-Zugriff: Android fragt nach dem Zugriff auf die Protokolle und den Fehlerbericht. Tippe auf Zulassen.</string>
+    <string name="rp_access_none">Kein Root-Zugriff: Die meisten Protokolle fehlen. Erlaube Raito Kernel in BakaSU und komm dann hierher zurück.</string>
+    <string name="btn_rp_snap">Bisheriges Protokoll speichern</string>
+    <string name="btn_rp_rec5">5 Minuten aufzeichnen</string>
+    <string name="btn_rp_rec">Aufzeichnen, bis ich stoppe</string>
+    <string name="btn_rp_stop">Aufzeichnung stoppen</string>
+    <string name="btn_rp_send">Bericht senden</string>
+    <string name="btn_rp_delete">Gespeicherte Berichte löschen</string>
+    <string name="btn_rp_delete_confirm">Nochmals tippen: alle gespeicherten Berichte löschen</string>
+    <string name="rp_preparing">Aktueller Zustand wird gespeichert… (etwa eine halbe Minute)</string>
+    <string name="rp_recording">Aufzeichnung %1$s. Mach jetzt das, was das Problem auslöst.</string>
+    <string name="rp_finishing">Bericht wird erstellt…</string>
+    <string name="rp_recovering">Die letzte Aufzeichnung wurde unterbrochen. Das Aufgezeichnete wird gespeichert…</string>
+    <string name="rp_ready">Bericht fertig: %1$s (%2$s)</string>
+    <string name="rp_err">Der Bericht konnte nicht erstellt werden: %1$s</string>
+    <string name="rp_err_space">Mindestens 600 MB freier Speicher werden benötigt.</string>
+    <string name="rp_note_recording">Aufzeichnung läuft. Löse das Problem aus und stoppe dann.</string>
+    <string name="rp_note_ready">Der Problembericht ist fertig</string>
+    <string name="rp_channel_done">Fertige Berichte</string>
 </resources>

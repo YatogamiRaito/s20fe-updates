@@ -19,7 +19,7 @@ mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 CLANG="${CLANG:-clang}"
 OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
 OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
-VERSION_CODE="${VERSION_CODE:-19}"; VERSION_NAME="${VERSION_NAME:-2.1.9}"
+VERSION_CODE="${VERSION_CODE:-20}"; VERSION_NAME="${VERSION_NAME:-2.2.0}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
@@ -27,7 +27,7 @@ printf 'package io.github.yatogamiraito.s20feupdates;\nfinal class Config { stat
     > "$W/gen/io/github/yatogamiraito/s20feupdates/Config.java"
 # resources first: aapt2 also writes R.java, which the sources need
 "$BUILD_TOOLS/aapt2" compile --dir "$M/res" -o "$W/res.zip"
-"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" --manifest "$M/AndroidManifest.xml" \
+"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" -A "$M/assets" --manifest "$M/AndroidManifest.xml" \
     --java "$W/gen" --min-sdk-version 33 --target-sdk-version 37 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "$W/res.zip"
 javac --release 17 -Xlint:deprecation -Werror -cp "$ANDROID_JAR" -d "$W/classes" \
     $(find "$M/src" "$W/gen" -name '*.java')

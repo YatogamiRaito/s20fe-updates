@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Не удаётся проверить сохранённые изменения калибровки звука</string>
     <string name="hc_boots_unfinished">Незавершённые запуски: %1$d (телефон перезапустился или завис при запуске)</string>
     <string name="hc_boots_bad">Неожиданные перезапуски за последние 7 дней: %1$d (%2$s) (KP = сбой ядра, DP = сторожевой таймер, SP = внезапная потеря питания, WP = тёплый сброс, TP = перегрев)</string>
+    <string name="card_report">Отчёт о проблеме</string>
+    <string name="rp_intro">Сохраняет всё, что телефон знает о проблеме, в один файл, который можно отправить нам, например в Telegram. Настройки не меняются.</string>
+    <string name="rp_privacy">Серийные номера, IMEI, адреса почты, номера телефонов и названия Wi-Fi удаляются. Названия приложений и часть того, что они пишут в журнал, остаются в файле: отправляйте его личным сообщением, а не в открытую группу.</string>
+    <string name="rp_access_root">Есть root-доступ: отчёт будет полным</string>
+    <string name="rp_access_rom">Нет root-доступа: Android запросит доступ к журналам и отчёту об ошибке. Нажмите «Разрешить».</string>
+    <string name="rp_access_none">Нет root-доступа: большей части журналов не будет. Разрешите Raito Kernel в BakaSU и вернитесь сюда.</string>
+    <string name="btn_rp_snap">Сохранить журнал до этого момента</string>
+    <string name="btn_rp_rec5">Записывать 5 минут</string>
+    <string name="btn_rp_rec">Записывать, пока не остановлю</string>
+    <string name="btn_rp_stop">Остановить запись</string>
+    <string name="btn_rp_send">Отправить отчёт</string>
+    <string name="btn_rp_delete">Удалить сохранённые отчёты</string>
+    <string name="btn_rp_delete_confirm">Нажмите ещё раз: удалить все отчёты</string>
+    <string name="rp_preparing">Сохраняется текущее состояние… (около полуминуты)</string>
+    <string name="rp_recording">Запись %1$s. Теперь сделайте то, что вызывает проблему.</string>
+    <string name="rp_finishing">Отчёт готовится…</string>
+    <string name="rp_recovering">Последняя запись прервалась. Сохраняется то, что было записано…</string>
+    <string name="rp_ready">Отчёт готов: %1$s (%2$s)</string>
+    <string name="rp_err">Не удалось создать отчёт: %1$s</string>
+    <string name="rp_err_space">Нужно не менее 600 МБ свободного места.</string>
+    <string name="rp_note_recording">Идёт запись. Вызовите проблему, затем остановите.</string>
+    <string name="rp_note_ready">Отчёт о проблеме готов</string>
+    <string name="rp_channel_done">Готовые отчёты</string>
 </resources>

@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Nie można sprawdzić zapisanych zmian kalibracji dźwięku</string>
     <string name="hc_boots_unfinished">Nieukończone uruchomienia: %1$d (telefon zrestartował się lub zawiesił podczas uruchamiania)</string>
     <string name="hc_boots_bad">Nieoczekiwane restarty w ostatnich 7 dniach: %1$d (%2$s) (KP = awaria jądra, DP = watchdog, SP = nagła utrata zasilania, WP = gorący reset, TP = przegrzanie)</string>
+    <string name="card_report">Raport o problemie</string>
+    <string name="rp_intro">Zapisuje wszystko, co telefon wie o problemie, w jednym pliku, który możesz nam wysłać, na przykład przez Telegram. Nie zmienia żadnych ustawień.</string>
+    <string name="rp_privacy">Numery seryjne, IMEI, adresy e-mail, numery telefonów i nazwy Wi-Fi są usuwane. Nazwy aplikacji i część tego, co zapisują w dzienniku, zostają w pliku: wyślij go w prywatnej wiadomości, nie na publicznej grupie.</string>
+    <string name="rp_access_root">Dostęp root: raport jest pełny</string>
+    <string name="rp_access_rom">Brak dostępu root: Android poprosi o dostęp do dzienników i raportu o błędach. Dotknij Zezwól.</string>
+    <string name="rp_access_none">Brak dostępu root: zabraknie większości dzienników. Zezwól aplikacji Raito Kernel w BakaSU i wróć tutaj.</string>
+    <string name="btn_rp_snap">Zapisz dotychczasowy dziennik</string>
+    <string name="btn_rp_rec5">Nagrywaj przez 5 minut</string>
+    <string name="btn_rp_rec">Nagrywaj, aż zatrzymam</string>
+    <string name="btn_rp_stop">Zatrzymaj nagrywanie</string>
+    <string name="btn_rp_send">Wyślij raport</string>
+    <string name="btn_rp_delete">Usuń zapisane raporty</string>
+    <string name="btn_rp_delete_confirm">Dotknij ponownie: usuń wszystkie raporty</string>
+    <string name="rp_preparing">Zapisywanie bieżącego stanu… (około pół minuty)</string>
+    <string name="rp_recording">Nagrywanie %1$s. Teraz zrób to, co powoduje problem.</string>
+    <string name="rp_finishing">Przygotowywanie raportu…</string>
+    <string name="rp_recovering">Ostatnie nagrywanie zostało przerwane. Zapisywanie tego, co nagrano…</string>
+    <string name="rp_ready">Raport gotowy: %1$s (%2$s)</string>
+    <string name="rp_err">Nie udało się utworzyć raportu: %1$s</string>
+    <string name="rp_err_space">Potrzeba co najmniej 600 MB wolnego miejsca.</string>
+    <string name="rp_note_recording">Nagrywanie. Wywołaj problem, a potem zatrzymaj.</string>
+    <string name="rp_note_ready">Raport o problemie jest gotowy</string>
+    <string name="rp_channel_done">Gotowe raporty</string>
 </resources>

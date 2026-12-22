@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Impossibile controllare le modifiche salvate della calibrazione audio</string>
     <string name="hc_boots_unfinished">Avvii non completati: %1$d (il telefono si è riavviato o bloccato durante l\'avvio)</string>
     <string name="hc_boots_bad">Riavvii imprevisti negli ultimi 7 giorni: %1$d (%2$s) (KP = crash del kernel, DP = watchdog, SP = perdita improvvisa di alimentazione, WP = riavvio a caldo, TP = calore)</string>
+    <string name="card_report">Segnalazione problema</string>
+    <string name="rp_intro">Salva tutto ciò che il telefono sa di un problema in un file che puoi inviarci, per esempio su Telegram. Non cambia alcuna impostazione.</string>
+    <string name="rp_privacy">Numeri di serie, IMEI, indirizzi e-mail, numeri di telefono e nomi Wi-Fi vengono rimossi. I nomi delle app e parte di ciò che scrivono nel registro restano nel file: invialo in un messaggio privato, non in un gruppo pubblico.</string>
+    <string name="rp_access_root">Accesso root: la segnalazione è completa</string>
+    <string name="rp_access_rom">Nessun accesso root: Android chiede l\'accesso ai registri e alla segnalazione di bug. Tocca Consenti.</string>
+    <string name="rp_access_none">Nessun accesso root: mancherà la maggior parte dei registri. Consenti Raito Kernel in BakaSU, poi torna qui.</string>
+    <string name="btn_rp_snap">Salva il registro fino a ora</string>
+    <string name="btn_rp_rec5">Registra per 5 minuti</string>
+    <string name="btn_rp_rec">Registra finché non fermo</string>
+    <string name="btn_rp_stop">Ferma la registrazione</string>
+    <string name="btn_rp_send">Invia la segnalazione</string>
+    <string name="btn_rp_delete">Elimina le segnalazioni salvate</string>
+    <string name="btn_rp_delete_confirm">Tocca di nuovo: elimina tutte le segnalazioni</string>
+    <string name="rp_preparing">Salvataggio dello stato attuale… (circa mezzo minuto)</string>
+    <string name="rp_recording">Registrazione %1$s. Ora fai ciò che causa il problema.</string>
+    <string name="rp_finishing">Preparazione della segnalazione…</string>
+    <string name="rp_recovering">L\'ultima registrazione è stata interrotta. Salvataggio di quanto registrato…</string>
+    <string name="rp_ready">Segnalazione pronta: %1$s (%2$s)</string>
+    <string name="rp_err">Impossibile creare la segnalazione: %1$s</string>
+    <string name="rp_err_space">Servono almeno 600 MB liberi.</string>
+    <string name="rp_note_recording">Registrazione in corso. Provoca il problema, poi ferma.</string>
+    <string name="rp_note_ready">La segnalazione è pronta</string>
+    <string name="rp_channel_done">Segnalazioni completate</string>
 </resources>

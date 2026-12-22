@@ -4,4 +4,6 @@
     <allowed-system-preload package="io.github.yatogamiraito.s20feupdates" />
     <!-- The app calls the recovery system service (uncrypt, reboot with a recovery command), which has no public API. -->
     <hidden-api-whitelisted-app package="io.github.yatogamiraito.s20feupdates" />
+    <!-- Problem report without root: lets the app ask for Android's own bug report (the user confirms each one). -->
+    <bugreport-whitelisted package="io.github.yatogamiraito.s20feupdates" />
 </config>

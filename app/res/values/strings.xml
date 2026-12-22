@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Cannot check the saved audio calibration changes</string>
     <string name="hc_boots_unfinished">Starts that never finished: %1$d (the phone restarted or froze while starting)</string>
     <string name="hc_boots_bad">Unexpected restarts in the last 7 days: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = sudden power loss, WP = warm reset, TP = heat)</string>
+    <string name="card_report">Problem report</string>
+    <string name="rp_intro">Saves what the phone knows about a problem into one file that you can send us, for example on Telegram. It changes no settings.</string>
+    <string name="rp_privacy">Serial numbers, IMEI, e-mail addresses, phone numbers and Wi-Fi names are removed. App names and some of what apps write to the log stay in the file: send it in a private message, not in a public group.</string>
+    <string name="rp_access_root">Root access: the report has full detail</string>
+    <string name="rp_access_rom">No root access: Android asks you to allow access to the logs and the bug report. Tap Allow.</string>
+    <string name="rp_access_none">No root access: most logs will be missing. Allow Raito Kernel in BakaSU, then come back here.</string>
+    <string name="btn_rp_snap">Save the log so far</string>
+    <string name="btn_rp_rec5">Record for 5 minutes</string>
+    <string name="btn_rp_rec">Record until I stop it</string>
+    <string name="btn_rp_stop">Stop recording</string>
+    <string name="btn_rp_send">Send the report</string>
+    <string name="btn_rp_delete">Delete saved reports</string>
+    <string name="btn_rp_delete_confirm">Tap again: delete all saved reports</string>
+    <string name="rp_preparing">Saving the current state… (about half a minute)</string>
+    <string name="rp_recording">Recording %1$s. Now do what causes the problem.</string>
+    <string name="rp_finishing">Preparing the report…</string>
+    <string name="rp_recovering">The last recording was cut off. Saving what was recorded…</string>
+    <string name="rp_ready">Report ready: %1$s (%2$s)</string>
+    <string name="rp_err">The report could not be made: %1$s</string>
+    <string name="rp_err_space">At least 600 MB of free storage is needed.</string>
+    <string name="rp_note_recording">Recording. Do what causes the problem, then stop.</string>
+    <string name="rp_note_ready">The problem report is ready</string>
+    <string name="rp_channel_done">Finished reports</string>
 </resources>

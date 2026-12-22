@@ -4,6 +4,12 @@
         <permission name="android.permission.RECOVERY" />
         <permission name="android.permission.ACCESS_CACHE_FILESYSTEM" />
         <permission name="android.permission.REBOOT" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- problem report without root: the Android log, service dumps and Android's bug report -->
+        <permission name="android.permission.READ_LOGS" />
+        <permission name="android.permission.DUMP" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.BATTERY_STATS" />
         <!-- not requested by the app yet: reserved so that a later version can install its own updates without
              a confirmation window (an entry for a permission the app does not request is ignored) -->
         <permission name="android.permission.INSTALL_PACKAGES" />

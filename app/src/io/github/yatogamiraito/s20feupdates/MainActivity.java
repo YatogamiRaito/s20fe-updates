@@ -17,6 +17,8 @@
  * It also switches the ROM's thermal profile when the ROM supports it (ro.raito.thermal_profiles=1): the choice is
  * Settings.Global raito_thermal_profile ("cool" or "aggressive"), which the ROM's SDHMS reads when it starts, so the
  * phone restarts after a change. Writing it needs WRITE_SECURE_SETTINGS, granted by the ROM's privapp list.
+ *
+ * And it makes problem reports the user can send: see Reports and ReportService.
  */
 package io.github.yatogamiraito.s20feupdates;
 
@@ -117,6 +119,8 @@ public class MainActivity extends Activity {
     Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, aboutBtn, profileBtn;
     LinearLayout aboutCard, checkCard;
     Health health;
+    Reports reports;
+    static final String ACTION_SEND_REPORT = "io.github.yatogamiraito.s20feupdates.SEND_REPORT";
     static volatile boolean nativeLoaded;
 
     int dp(int v) { return Math.round(v * density); }
@@ -260,6 +264,10 @@ public class MainActivity extends Activity {
         health = new Health(this);
         addCard(root, health.build());
 
+        // Problem report: save or record the logs and send them
+        reports = new Reports(this);
+        addCard(root, reports.build());
+
         // Thermal profile, only on ROMs that read the setting
         if ("1".equals(prop("ro.raito.thermal_profiles", ""))) addCard(root, profileCard());
 
@@ -346,7 +354,20 @@ public class MainActivity extends Activity {
         sv.addView(root);
         setContentView(sv);
         say("App: " + ownVersionName() + " (" + ownVersionCode() + ")");
+        if (b == null && ACTION_SEND_REPORT.equals(getIntent().getAction())) reports.send();
     }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (ACTION_SEND_REPORT.equals(i.getAction())) reports.send();
+    }
+
+    @Override
+    protected void onResume() { super.onResume(); reports.onResume(); }
+
+    @Override
+    protected void onPause() { super.onPause(); reports.onPause(); }
 
     void chChannelRow(LinearLayout dev) {
         channelValue = text("", 14f, R.color.text_primary, false);
@@ -857,6 +878,8 @@ public class MainActivity extends Activity {
             {"android.permission.ACCESS_CACHE_FILESYSTEM", "/cache"},
             {"android.permission.WRITE_SECURE_SETTINGS", "thermal profile"},
             {"android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION", "app update"},
+            {"android.permission.READ_LOGS", "problem report without root"},
+            {"android.permission.DUMP", "problem report without root"},
         };
         for (String[] p : perms) {
             boolean g = checkSelfPermission(p[0]) == PackageManager.PERMISSION_GRANTED;

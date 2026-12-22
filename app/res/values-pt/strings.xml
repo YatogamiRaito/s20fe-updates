@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Não é possível verificar as alterações salvas da calibração de áudio</string>
     <string name="hc_boots_unfinished">Inícios que não terminaram: %1$d (o telefone reiniciou ou travou ao iniciar)</string>
     <string name="hc_boots_bad">Reinícios inesperados nos últimos 7 dias: %1$d (%2$s) (KP = falha do kernel, DP = watchdog, SP = perda súbita de energia, WP = reinício a quente, TP = calor)</string>
+    <string name="card_report">Relatório de problema</string>
+    <string name="rp_intro">Guarda tudo o que o telefone sabe sobre um problema num ficheiro que nos pode enviar, por exemplo pelo Telegram. Não altera nenhuma definição.</string>
+    <string name="rp_privacy">Números de série, IMEI, endereços de e-mail, números de telefone e nomes de Wi-Fi são removidos. Os nomes das aplicações e parte do que elas escrevem no registo ficam no ficheiro: envie-o por mensagem privada, não num grupo público.</string>
+    <string name="rp_access_root">Acesso root: o relatório é completo</string>
+    <string name="rp_access_rom">Sem acesso root: o Android pede acesso aos registos e ao relatório de erros. Toque em Permitir.</string>
+    <string name="rp_access_none">Sem acesso root: a maioria dos registos vai faltar. Permita o Raito Kernel no BakaSU e volte aqui.</string>
+    <string name="btn_rp_snap">Guardar o registo até agora</string>
+    <string name="btn_rp_rec5">Gravar durante 5 minutos</string>
+    <string name="btn_rp_rec">Gravar até eu parar</string>
+    <string name="btn_rp_stop">Parar a gravação</string>
+    <string name="btn_rp_send">Enviar o relatório</string>
+    <string name="btn_rp_delete">Eliminar relatórios guardados</string>
+    <string name="btn_rp_delete_confirm">Toque de novo: eliminar todos os relatórios</string>
+    <string name="rp_preparing">A guardar o estado atual… (cerca de meio minuto)</string>
+    <string name="rp_recording">A gravar %1$s. Agora faça o que causa o problema.</string>
+    <string name="rp_finishing">A preparar o relatório…</string>
+    <string name="rp_recovering">A última gravação foi interrompida. A guardar o que foi gravado…</string>
+    <string name="rp_ready">Relatório pronto: %1$s (%2$s)</string>
+    <string name="rp_err">Não foi possível criar o relatório: %1$s</string>
+    <string name="rp_err_space">São necessários pelo menos 600 MB livres.</string>
+    <string name="rp_note_recording">A gravar. Provoque o problema e depois pare.</string>
+    <string name="rp_note_ready">O relatório de problema está pronto</string>
+    <string name="rp_channel_done">Relatórios concluídos</string>
 </resources>

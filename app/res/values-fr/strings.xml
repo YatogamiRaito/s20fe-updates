@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Impossible de vérifier les modifications enregistrées de l\'étalonnage audio</string>
     <string name="hc_boots_unfinished">Démarrages non terminés : %1$d (le téléphone a redémarré ou s\'est figé pendant le démarrage)</string>
     <string name="hc_boots_bad">Redémarrages inattendus des 7 derniers jours : %1$d (%2$s) (KP = plantage du noyau, DP = watchdog, SP = coupure d\'alimentation, WP = redémarrage à chaud, TP = chaleur)</string>
+    <string name="card_report">Rapport de problème</string>
+    <string name="rp_intro">Enregistre tout ce que le téléphone sait d\'un problème dans un fichier que vous pouvez nous envoyer, par exemple sur Telegram. Aucun réglage n\'est modifié.</string>
+    <string name="rp_privacy">Les numéros de série, l\'IMEI, les adresses e-mail, les numéros de téléphone et les noms Wi-Fi sont supprimés. Les noms des applications et certaines données qu\'elles écrivent dans le journal restent dans le fichier : envoyez-le en message privé, pas dans un groupe public.</string>
+    <string name="rp_access_root">Accès root : le rapport est complet</string>
+    <string name="rp_access_rom">Pas d\'accès root : Android demande l\'accès aux journaux et au rapport de bug. Touchez Autoriser.</string>
+    <string name="rp_access_none">Pas d\'accès root : la plupart des journaux manqueront. Autorisez Raito Kernel dans BakaSU, puis revenez ici.</string>
+    <string name="btn_rp_snap">Enregistrer le journal jusqu\'à maintenant</string>
+    <string name="btn_rp_rec5">Enregistrer pendant 5 minutes</string>
+    <string name="btn_rp_rec">Enregistrer jusqu\'à ce que j\'arrête</string>
+    <string name="btn_rp_stop">Arrêter l\'enregistrement</string>
+    <string name="btn_rp_send">Envoyer le rapport</string>
+    <string name="btn_rp_delete">Supprimer les rapports enregistrés</string>
+    <string name="btn_rp_delete_confirm">Touchez encore : supprimer tous les rapports</string>
+    <string name="rp_preparing">Enregistrement de l\'état actuel… (environ une demi-minute)</string>
+    <string name="rp_recording">Enregistrement %1$s. Faites maintenant ce qui cause le problème.</string>
+    <string name="rp_finishing">Préparation du rapport…</string>
+    <string name="rp_recovering">Le dernier enregistrement a été interrompu. Sauvegarde de ce qui a été enregistré…</string>
+    <string name="rp_ready">Rapport prêt : %1$s (%2$s)</string>
+    <string name="rp_err">Le rapport n\'a pas pu être créé : %1$s</string>
+    <string name="rp_err_space">Il faut au moins 600 Mo d\'espace libre.</string>
+    <string name="rp_note_recording">Enregistrement en cours. Provoquez le problème, puis arrêtez.</string>
+    <string name="rp_note_ready">Le rapport de problème est prêt</string>
+    <string name="rp_channel_done">Rapports terminés</string>
 </resources>

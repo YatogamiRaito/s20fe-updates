@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Uložené změny kalibrace zvuku nelze zkontrolovat</string>
     <string name="hc_boots_unfinished">Nedokončená spuštění: %1$d (telefon se při startu restartoval nebo zamrzl)</string>
     <string name="hc_boots_bad">Nečekané restarty za posledních 7 dní: %1$d (%2$s) (KP = pád jádra, DP = watchdog, SP = náhlá ztráta napájení, WP = teplý reset, TP = přehřátí)</string>
+    <string name="card_report">Hlášení problému</string>
+    <string name="rp_intro">Uloží vše, co telefon o problému ví, do jednoho souboru, který nám můžete poslat, například přes Telegram. Nemění žádná nastavení.</string>
+    <string name="rp_privacy">Sériová čísla, IMEI, e-mailové adresy, telefonní čísla a názvy Wi-Fi se odstraní. Názvy aplikací a část toho, co zapisují do protokolu, v souboru zůstanou: pošlete ho soukromou zprávou, ne do veřejné skupiny.</string>
+    <string name="rp_access_root">Přístup root: hlášení je úplné</string>
+    <string name="rp_access_rom">Bez přístupu root: Android požádá o přístup k protokolům a hlášení chyb. Klepněte na Povolit.</string>
+    <string name="rp_access_none">Bez přístupu root: většina protokolů bude chybět. Povolte Raito Kernel v BakaSU a vraťte se sem.</string>
+    <string name="btn_rp_snap">Uložit dosavadní protokol</string>
+    <string name="btn_rp_rec5">Nahrávat 5 minut</string>
+    <string name="btn_rp_rec">Nahrávat, dokud nezastavím</string>
+    <string name="btn_rp_stop">Zastavit nahrávání</string>
+    <string name="btn_rp_send">Odeslat hlášení</string>
+    <string name="btn_rp_delete">Smazat uložená hlášení</string>
+    <string name="btn_rp_delete_confirm">Klepněte znovu: smazat všechna hlášení</string>
+    <string name="rp_preparing">Ukládá se aktuální stav… (asi půl minuty)</string>
+    <string name="rp_recording">Nahrávání %1$s. Teď udělejte to, co problém způsobuje.</string>
+    <string name="rp_finishing">Připravuje se hlášení…</string>
+    <string name="rp_recovering">Poslední nahrávání bylo přerušeno. Ukládá se, co bylo nahráno…</string>
+    <string name="rp_ready">Hlášení je hotové: %1$s (%2$s)</string>
+    <string name="rp_err">Hlášení se nepodařilo vytvořit: %1$s</string>
+    <string name="rp_err_space">Je potřeba alespoň 600 MB volného místa.</string>
+    <string name="rp_note_recording">Nahrává se. Vyvolejte problém a pak zastavte.</string>
+    <string name="rp_note_ready">Hlášení problému je hotové</string>
+    <string name="rp_channel_done">Hotová hlášení</string>
 </resources>

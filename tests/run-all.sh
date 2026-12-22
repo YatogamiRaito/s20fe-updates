@@ -5,4 +5,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 rc=0
 bash "$HERE/../recovery/tests/test-update-binary.sh" || rc=1
 bash "$HERE/test-ota-list.sh" || rc=1
+# what the problem report removes and keeps, and the collector's syntax
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+javac -encoding UTF-8 -d "$T" "$HERE/../app/src/io/github/yatogamiraito/s20feupdates/Cleaner.java" "$HERE/CleanerTest.java" \
+    && java -cp "$T" io.github.yatogamiraito.s20feupdates.CleanerTest || rc=1
+if bash -n "$HERE/../app/assets/collect.sh"; then echo "PASS  collect.sh syntax"; else echo "FAIL  collect.sh syntax"; rc=1; fi
+# mksh (Android's shell) has aliases with these names: a function called like one is never run
+if grep -nE '^(r|history|stop|login|type|hash|local|nameref|functions|integer|autoload)\(\)' "$HERE/../app/assets/collect.sh"; then
+    echo "FAIL  collect.sh uses a name that is an alias in mksh"; rc=1
+else echo "PASS  collect.sh function names"; fi
 exit $rc

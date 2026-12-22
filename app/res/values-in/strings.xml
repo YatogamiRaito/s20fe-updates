@@ -103,4 +103,27 @@
     <string name="hc_deltas_unreadable">Tidak dapat memeriksa perubahan kalibrasi audio yang tersimpan</string>
     <string name="hc_boots_unfinished">Mulai yang tidak selesai: %1$d (ponsel mulai ulang atau macet saat memulai)</string>
     <string name="hc_boots_bad">Mulai ulang tak terduga dalam 7 hari terakhir: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = daya hilang mendadak, WP = reset hangat, TP = panas)</string>
+    <string name="card_report">Laporan masalah</string>
+    <string name="rp_intro">Menyimpan semua yang diketahui ponsel tentang suatu masalah ke satu file yang bisa Anda kirim kepada kami, misalnya lewat Telegram. Tidak ada setelan yang diubah.</string>
+    <string name="rp_privacy">Nomor seri, IMEI, alamat email, nomor telepon, dan nama Wi-Fi dihapus. Nama aplikasi dan sebagian yang ditulis aplikasi ke log tetap ada di file: kirim lewat pesan pribadi, bukan di grup publik.</string>
+    <string name="rp_access_root">Akses root: laporan lengkap</string>
+    <string name="rp_access_rom">Tanpa akses root: Android meminta izin untuk log dan laporan bug. Ketuk Izinkan.</string>
+    <string name="rp_access_none">Tanpa akses root: sebagian besar log tidak akan ada. Izinkan Raito Kernel di BakaSU, lalu kembali ke sini.</string>
+    <string name="btn_rp_snap">Simpan log sampai sekarang</string>
+    <string name="btn_rp_rec5">Rekam selama 5 menit</string>
+    <string name="btn_rp_rec">Rekam sampai saya hentikan</string>
+    <string name="btn_rp_stop">Hentikan rekaman</string>
+    <string name="btn_rp_send">Kirim laporan</string>
+    <string name="btn_rp_delete">Hapus laporan tersimpan</string>
+    <string name="btn_rp_delete_confirm">Ketuk lagi: hapus semua laporan</string>
+    <string name="rp_preparing">Menyimpan keadaan saat ini… (sekitar setengah menit)</string>
+    <string name="rp_recording">Merekam %1$s. Sekarang lakukan hal yang menyebabkan masalah.</string>
+    <string name="rp_finishing">Menyiapkan laporan…</string>
+    <string name="rp_recovering">Rekaman terakhir terputus. Menyimpan yang sudah terekam…</string>
+    <string name="rp_ready">Laporan siap: %1$s (%2$s)</string>
+    <string name="rp_err">Laporan tidak dapat dibuat: %1$s</string>
+    <string name="rp_err_space">Diperlukan ruang kosong minimal 600 MB.</string>
+    <string name="rp_note_recording">Merekam. Munculkan masalahnya, lalu hentikan.</string>
+    <string name="rp_note_ready">Laporan masalah siap</string>
+    <string name="rp_channel_done">Laporan selesai</string>
 </resources>

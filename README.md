@@ -9,8 +9,8 @@ An update here is a small zip (about 45 MB) that replaces only the kernel in the
 newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
 also update itself.
 
-The app has a card layout (This device, Updates, Last install result, System check, Health check, Performance
-profile), a real progress bar with stages (Downloading, Verifying, Preparing, Restarting), one-sentence errors with
+The app has a card layout (This device, Updates, Last install result, System check, Health check, Problem
+report, Performance profile), a real progress bar with stages (Downloading, Verifying, Preparing, Restarting), one-sentence errors with
 collapsible technical details, an About screen, light and dark themes, and texts in 18 languages (`app/res/values*`).
 
 ## Layout
@@ -88,6 +88,30 @@ certificate as the installed app, so the list signature, the hash and the packag
 The app declares `REQUEST_INSTALL_PACKAGES`, so the first time Android may ask the user to allow installs from this
 app and to confirm.
 
+## Problem report
+
+The **Problem report** card makes one zip the user can send through Android's share sheet (Telegram, mail, ...):
+
+* **Save the log so far**: the phone (once, `1-phone/`), its full state now, the whole Android and kernel log it still
+  holds, and the crash, ANR, dropbox, tombstone and restart records.
+* **Record for 5 minutes / until I stop it** (at most 60 minutes): the full state before (`3-state-before/`), the logs
+  while they are written plus a measurement every 2 seconds (`2-logs/`), the full state after (`4-state-after/`) and the
+  same records (`5-history/`). The logs start with everything from before the recording. The recording goes on in the
+  background, has a Stop button in its notification and does not keep the phone awake. If the phone crashes or restarts
+  meanwhile, the app packs what was recorded, with the records of the restart, the next time it is opened.
+
+`0-summary.txt` counts the warnings and errors by tag, for the recording and for the whole log;
+`2-logs/*-warnings.txt` hold just those lines.
+
+`app/assets/collect.sh` does all the reading and changes nothing on the phone. With root allowed for the app it runs
+through `su` and sees everything. Without root, a ROM that carries the files in `rom/` gives the Android log, the
+service dumps and Android's own bug report (Android asks the user for the log and the bug report). Without either, most
+logs are missing and the card says so.
+
+Every line goes through `Cleaner` before it is stored: serial numbers, IMEI, SIM numbers, e-mail addresses, phone
+numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. App names
+and whatever apps write to the log stay, so a report is still private. Nothing is sent by the app itself.
+
 ## Build
 
 Needs the Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`), the Android SDK platform `android-37` (`ANDROID_JAR`),
@@ -98,7 +122,7 @@ against the ROM's own jars (`FRAMEWORK_DIR`, `tools/stub_check.py`), so the app 
 BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=19 VERSION_NAME=2.1.9 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=20 VERSION_NAME=2.2.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
@@ -108,7 +132,7 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 
 `bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
 wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick) and the list tool
-and signature/map checks of the app.
+and signature/map checks of the app, and what the problem report removes and keeps.
 
 ## Security model
 
