@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Chạm lần nữa: khởi động lại và sửa</string>
     <string name="btn_health_report_show">Hiện báo cáo sửa</string>
     <string name="btn_health_report_hide">Ẩn báo cáo sửa</string>
-    <string name="hc_layer_ok">Đang dùng tệp của mẫu SM-G781B (%1$d)</string>
-    <string name="hc_layer_bad">Không dùng tệp của mẫu SM-G781B (%1$d trên %2$d): âm thanh, máy ảnh và dữ liệu di động có thể gặp lỗi. Hãy cài lại ROM.</string>
+    <string name="hc_layer_ok">Đang dùng tệp của mẫu 5G (%1$d)</string>
+    <string name="hc_layer_bad">Không dùng tệp của mẫu 5G (%1$d trên %2$d): âm thanh, máy ảnh và dữ liệu di động có thể gặp lỗi. Hãy cài lại ROM.</string>
     <string name="hc_layer_g780g">SM-G780G: không cần tệp mẫu</string>
-    <string name="hc_layer_g780g_bound">Máy SM-G780G này đang dùng tệp của SM-G781B (%1$d). Hãy cài lại ROM.</string>
-    <string name="hc_layer_unknown">Mẫu không xác định %1$s: ROM này dành cho SM-G780G và SM-G781B</string>
+    <string name="hc_layer_g780g_bound">Máy SM-G780G này đang dùng tệp của 5G (%1$d). Hãy cài lại ROM.</string>
+    <string name="hc_layer_unknown">Mẫu không xác định %1$s: ROM này dành cho SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">Không đọc được tệp mẫu nào đang được dùng</string>
     <string name="hc_kernel_ok">Kernel của ROM này</string>
     <string name="hc_kernel_other">Kernel khác (%1$s): chỉ hỗ trợ kernel đi kèm ROM</string>

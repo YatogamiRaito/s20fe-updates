@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Dotknij ponownie: uruchom ponownie i napraw</string>
     <string name="btn_health_report_show">Pokaż raport naprawy</string>
     <string name="btn_health_report_hide">Ukryj raport naprawy</string>
-    <string name="hc_layer_ok">Pliki modelu SM-G781B są używane (%1$d)</string>
-    <string name="hc_layer_bad">Pliki modelu SM-G781B nie są używane (%1$d z %2$d): dźwięk, aparat i dane komórkowe mogą działać źle. Zainstaluj ROM ponownie.</string>
+    <string name="hc_layer_ok">Pliki modelu 5G są używane (%1$d)</string>
+    <string name="hc_layer_bad">Pliki modelu 5G nie są używane (%1$d z %2$d): dźwięk, aparat i dane komórkowe mogą działać źle. Zainstaluj ROM ponownie.</string>
     <string name="hc_layer_g780g">SM-G780G: pliki modelu nie są potrzebne</string>
-    <string name="hc_layer_g780g_bound">Ten SM-G780G używa plików SM-G781B (%1$d). Zainstaluj ROM ponownie.</string>
-    <string name="hc_layer_unknown">Nieznany model %1$s: ten ROM jest dla SM-G780G i SM-G781B</string>
+    <string name="hc_layer_g780g_bound">Ten SM-G780G używa plików 5G (%1$d). Zainstaluj ROM ponownie.</string>
+    <string name="hc_layer_unknown">Nieznany model %1$s: ten ROM jest dla SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">Nie można odczytać, które pliki modelu są używane</string>
     <string name="hc_kernel_ok">Jądro tego ROM-u</string>
     <string name="hc_kernel_other">Inne jądro (%1$s): obsługiwane jest tylko jądro dostarczone z ROM-em</string>

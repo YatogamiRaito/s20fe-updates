@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Ketuk lagi: mulai ulang dan perbaiki</string>
     <string name="btn_health_report_show">Tampilkan laporan perbaikan</string>
     <string name="btn_health_report_hide">Sembunyikan laporan perbaikan</string>
-    <string name="hc_layer_ok">File model SM-G781B digunakan (%1$d)</string>
-    <string name="hc_layer_bad">File model SM-G781B tidak digunakan (%1$d dari %2$d): suara, kamera, dan data seluler bisa bermasalah. Pasang ulang ROM.</string>
+    <string name="hc_layer_ok">File model 5G digunakan (%1$d)</string>
+    <string name="hc_layer_bad">File model 5G tidak digunakan (%1$d dari %2$d): suara, kamera, dan data seluler bisa bermasalah. Pasang ulang ROM.</string>
     <string name="hc_layer_g780g">SM-G780G: tidak perlu file model</string>
-    <string name="hc_layer_g780g_bound">SM-G780G ini memakai file SM-G781B (%1$d). Pasang ulang ROM.</string>
-    <string name="hc_layer_unknown">Model tidak dikenal %1$s: ROM ini untuk SM-G780G dan SM-G781B</string>
+    <string name="hc_layer_g780g_bound">SM-G780G ini memakai file 5G (%1$d). Pasang ulang ROM.</string>
+    <string name="hc_layer_unknown">Model tidak dikenal %1$s: ROM ini untuk SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">Tidak dapat membaca file model mana yang digunakan</string>
     <string name="hc_kernel_ok">Kernel ROM ini</string>
     <string name="hc_kernel_other">Kernel lain (%1$s): hanya kernel bawaan ROM yang didukung</string>

@@ -1,10 +1,10 @@
 #!/sbin/sh
-# Raito Kernel update installer for Raito ROM (One UI 9) on the Galaxy S20 FE (SM-G780G, SM-G781B).
+# Raito Kernel update installer for Raito ROM (One UI 9) on the Galaxy S20 FE (SM-G780G, SM-G781B, SM-G7810, SM-G781N).
 # Runs in recovery (OrangeFox, TWRP, Skyward) as META-INF/com/google/android/update-binary.
 #
 # Safety rules:
 #  - only the boot partition is written; recovery, data and every other partition are left alone
-#  - the phone must be one of the models the zip names (kupdate.prop models=, only G780G and G781B are
+#  - the phone must be one of the models the zip names (kupdate.prop models=, only G780G, G781B, G7810 and G781N are
 #    accepted there); a zip without that line is for the SM-G780G only, as every zip before it was
 #  - the security patch level of the new boot image must EQUAL the installed one
 #    (a different level can make keymaster refuse the data encryption keys)
@@ -114,7 +114,7 @@ MODELS="$(zprop models)"
 MODEL=""
 for m in $MODELS; do
     case "$m" in
-        G780G|G781B) ;;
+        G780G|G781B|G7810|G781N) ;;
         *) abort "the package names an unknown model '$m'" ;;
     esac
     case "$BL" in "$m"*) MODEL="SM-$m" ;; esac

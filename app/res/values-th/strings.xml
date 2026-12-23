@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">แตะอีกครั้ง: รีสตาร์ทและซ่อม</string>
     <string name="btn_health_report_show">แสดงรายงานการซ่อม</string>
     <string name="btn_health_report_hide">ซ่อนรายงานการซ่อม</string>
-    <string name="hc_layer_ok">กำลังใช้ไฟล์รุ่น SM-G781B (%1$d)</string>
-    <string name="hc_layer_bad">ไม่ได้ใช้ไฟล์รุ่น SM-G781B (%1$d จาก %2$d): เสียง กล้อง และข้อมูลมือถืออาจทำงานผิดปกติ ติดตั้ง ROM ใหม่</string>
+    <string name="hc_layer_ok">กำลังใช้ไฟล์รุ่น 5G (%1$d)</string>
+    <string name="hc_layer_bad">ไม่ได้ใช้ไฟล์รุ่น 5G (%1$d จาก %2$d): เสียง กล้อง และข้อมูลมือถืออาจทำงานผิดปกติ ติดตั้ง ROM ใหม่</string>
     <string name="hc_layer_g780g">SM-G780G: ไม่ต้องใช้ไฟล์รุ่น</string>
-    <string name="hc_layer_g780g_bound">SM-G780G เครื่องนี้ใช้ไฟล์ของ SM-G781B (%1$d) ติดตั้ง ROM ใหม่</string>
-    <string name="hc_layer_unknown">ไม่รู้จักรุ่น %1$s: ROM นี้สำหรับ SM-G780G และ SM-G781B</string>
+    <string name="hc_layer_g780g_bound">SM-G780G เครื่องนี้ใช้ไฟล์ของ 5G (%1$d) ติดตั้ง ROM ใหม่</string>
+    <string name="hc_layer_unknown">ไม่รู้จักรุ่น %1$s: ROM นี้สำหรับ SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">อ่านไม่ได้ว่ากำลังใช้ไฟล์รุ่นใด</string>
     <string name="hc_kernel_ok">เคอร์เนลของ ROM นี้</string>
     <string name="hc_kernel_other">เคอร์เนลอื่น (%1$s): รองรับเฉพาะเคอร์เนลที่มากับ ROM</string>

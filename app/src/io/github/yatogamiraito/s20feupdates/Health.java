@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 final class Health {
     static final File REPORT = new File("/cache/recovery/last_raito-repair.txt");
     static final File REQUEST = new File("/cache/recovery/raito-repair.req");
-    /** The SM-G781B files init.r8q.variant.rc bind-mounts over the SM-G780G ones: 8 audio, 10 camera, 12 IPA. */
+    /** The 5G model files (SM-G781B, SM-G7810, SM-G781N) init.r8q.variant.rc bind-mounts over the SM-G780G ones: 8 audio, 10 camera, 12 IPA. */
     static final String AUDIO_DIR = "/vendor/etc/audconf/OPEN/";
     static final int AUDIO_FILES = 8;
     /** Samsung reset reasons (/proc/reset_reason) that mean the phone did not restart on purpose: kernel panic,
@@ -103,7 +103,7 @@ final class Health {
         // 1. model files
         int bound = countAudioBinds();
         if (bound < 0) row(3, a.getString(R.string.hc_layer_unread));
-        else if ("SM-G781B".equals(model)) {
+        else if ("SM-G781B".equals(model) || "SM-G7810".equals(model) || "SM-G781N".equals(model)) {
             if (bound >= AUDIO_FILES) row(0, a.getString(R.string.hc_layer_ok, bound));
             else row(2, a.getString(R.string.hc_layer_bad, bound, AUDIO_FILES));
         } else if ("SM-G780G".equals(model)) {

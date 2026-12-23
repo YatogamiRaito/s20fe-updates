@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Tekrar dokun: yeniden başlat ve onar</string>
     <string name="btn_health_report_show">Onarım raporunu göster</string>
     <string name="btn_health_report_hide">Onarım raporunu gizle</string>
-    <string name="hc_layer_ok">SM-G781B model dosyaları kullanılıyor (%1$d)</string>
-    <string name="hc_layer_bad">SM-G781B model dosyaları kullanılmıyor (%1$d / %2$d): ses, kamera ve mobil veri sorun çıkarabilir. ROM\'u yeniden kurun.</string>
+    <string name="hc_layer_ok">5G model dosyaları kullanılıyor (%1$d)</string>
+    <string name="hc_layer_bad">5G model dosyaları kullanılmıyor (%1$d / %2$d): ses, kamera ve mobil veri sorun çıkarabilir. ROM\'u yeniden kurun.</string>
     <string name="hc_layer_g780g">SM-G780G: model dosyası gerekmiyor</string>
-    <string name="hc_layer_g780g_bound">Bu SM-G780G\'de SM-G781B dosyaları kullanılıyor (%1$d). ROM\'u yeniden kurun.</string>
-    <string name="hc_layer_unknown">Bilinmeyen model %1$s: bu ROM SM-G780G ve SM-G781B içindir</string>
+    <string name="hc_layer_g780g_bound">Bu SM-G780G\'de 5G dosyaları kullanılıyor (%1$d). ROM\'u yeniden kurun.</string>
+    <string name="hc_layer_unknown">Bilinmeyen model %1$s: bu ROM SM-G780G, SM-G781B, SM-G7810, SM-G781N içindir</string>
     <string name="hc_layer_unread">Hangi model dosyalarının kullanıldığı okunamıyor</string>
     <string name="hc_kernel_ok">Bu ROM\'un çekirdeği</string>
     <string name="hc_kernel_other">Başka bir çekirdek (%1$s): yalnız ROM ile gelen çekirdek desteklenir</string>

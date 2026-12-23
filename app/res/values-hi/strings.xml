@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">फिर से टैप करें: रीस्टार्ट करें और ठीक करें</string>
     <string name="btn_health_report_show">मरम्मत रिपोर्ट दिखाएँ</string>
     <string name="btn_health_report_hide">मरम्मत रिपोर्ट छिपाएँ</string>
-    <string name="hc_layer_ok">SM-G781B मॉडल फ़ाइलें उपयोग में हैं (%1$d)</string>
-    <string name="hc_layer_bad">SM-G781B मॉडल फ़ाइलें उपयोग में नहीं हैं (%2$d में से %1$d): आवाज़, कैमरा और मोबाइल डेटा ठीक से काम नहीं कर सकते। ROM फिर से इंस्टॉल करें।</string>
+    <string name="hc_layer_ok">5G मॉडल फ़ाइलें उपयोग में हैं (%1$d)</string>
+    <string name="hc_layer_bad">5G मॉडल फ़ाइलें उपयोग में नहीं हैं (%2$d में से %1$d): आवाज़, कैमरा और मोबाइल डेटा ठीक से काम नहीं कर सकते। ROM फिर से इंस्टॉल करें।</string>
     <string name="hc_layer_g780g">SM-G780G: मॉडल फ़ाइलों की ज़रूरत नहीं</string>
-    <string name="hc_layer_g780g_bound">इस SM-G780G पर SM-G781B फ़ाइलें उपयोग में हैं (%1$d)। ROM फिर से इंस्टॉल करें।</string>
-    <string name="hc_layer_unknown">अज्ञात मॉडल %1$s: यह ROM SM-G780G और SM-G781B के लिए है</string>
+    <string name="hc_layer_g780g_bound">इस SM-G780G पर 5G फ़ाइलें उपयोग में हैं (%1$d)। ROM फिर से इंस्टॉल करें।</string>
+    <string name="hc_layer_unknown">अज्ञात मॉडल %1$s: यह ROM SM-G780G, SM-G781B, SM-G7810, SM-G781N के लिए है</string>
     <string name="hc_layer_unread">कौन-सी मॉडल फ़ाइलें उपयोग में हैं, यह पढ़ा नहीं जा सका</string>
     <string name="hc_kernel_ok">इस ROM का कर्नेल</string>
     <string name="hc_kernel_other">दूसरा कर्नेल (%1$s): केवल ROM के साथ आने वाला कर्नेल समर्थित है</string>

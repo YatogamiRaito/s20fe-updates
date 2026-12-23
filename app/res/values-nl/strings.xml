@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Tik nogmaals: herstarten en repareren</string>
     <string name="btn_health_report_show">Reparatierapport tonen</string>
     <string name="btn_health_report_hide">Reparatierapport verbergen</string>
-    <string name="hc_layer_ok">SM-G781B-modelbestanden worden gebruikt (%1$d)</string>
-    <string name="hc_layer_bad">SM-G781B-modelbestanden worden niet gebruikt (%1$d van %2$d): geluid, camera en mobiele data kunnen haperen. Installeer de ROM opnieuw.</string>
+    <string name="hc_layer_ok">5G-modelbestanden worden gebruikt (%1$d)</string>
+    <string name="hc_layer_bad">5G-modelbestanden worden niet gebruikt (%1$d van %2$d): geluid, camera en mobiele data kunnen haperen. Installeer de ROM opnieuw.</string>
     <string name="hc_layer_g780g">SM-G780G: geen modelbestanden nodig</string>
-    <string name="hc_layer_g780g_bound">Deze SM-G780G gebruikt SM-G781B-bestanden (%1$d). Installeer de ROM opnieuw.</string>
-    <string name="hc_layer_unknown">Onbekend model %1$s: deze ROM is voor SM-G780G en SM-G781B</string>
+    <string name="hc_layer_g780g_bound">Deze SM-G780G gebruikt 5G-bestanden (%1$d). Installeer de ROM opnieuw.</string>
+    <string name="hc_layer_unknown">Onbekend model %1$s: deze ROM is voor SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">Kan niet lezen welke modelbestanden worden gebruikt</string>
     <string name="hc_kernel_ok">Kernel van deze ROM</string>
     <string name="hc_kernel_other">Andere kernel (%1$s): alleen de kernel die bij de ROM hoort wordt ondersteund</string>

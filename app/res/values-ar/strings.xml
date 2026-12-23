@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">اضغط مرة أخرى: إعادة التشغيل والإصلاح</string>
     <string name="btn_health_report_show">عرض تقرير الإصلاح</string>
     <string name="btn_health_report_hide">إخفاء تقرير الإصلاح</string>
-    <string name="hc_layer_ok">ملفات طراز SM-G781B مستخدمة (%1$d)</string>
-    <string name="hc_layer_bad">ملفات طراز SM-G781B غير مستخدمة (%1$d من %2$d): قد يتعطل الصوت والكاميرا وبيانات الجوال. أعد تثبيت الـ ROM.</string>
+    <string name="hc_layer_ok">ملفات طراز 5G مستخدمة (%1$d)</string>
+    <string name="hc_layer_bad">ملفات طراز 5G غير مستخدمة (%1$d من %2$d): قد يتعطل الصوت والكاميرا وبيانات الجوال. أعد تثبيت الـ ROM.</string>
     <string name="hc_layer_g780g">SM-G780G: لا حاجة إلى ملفات طراز</string>
-    <string name="hc_layer_g780g_bound">هذا الـ SM-G780G يستخدم ملفات SM-G781B (%1$d). أعد تثبيت الـ ROM.</string>
-    <string name="hc_layer_unknown">طراز غير معروف %1$s: هذا الـ ROM مخصص لـ SM-G780G وSM-G781B</string>
+    <string name="hc_layer_g780g_bound">هذا الـ SM-G780G يستخدم ملفات 5G (%1$d). أعد تثبيت الـ ROM.</string>
+    <string name="hc_layer_unknown">طراز غير معروف %1$s: هذا الـ ROM مخصص لـ SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">تعذّرت قراءة ملفات الطراز المستخدمة</string>
     <string name="hc_kernel_ok">نواة هذا الـ ROM</string>
     <string name="hc_kernel_other">نواة أخرى (%1$s): النواة المرفقة مع الـ ROM فقط هي المدعومة</string>

@@ -164,7 +164,7 @@ def cmd_add(a):
     # own entry: apps of every version read them the same way. The zip's update-binary checks the model again.
     models = (pr.get('models') or pr.get('model_prefix') or 'G780G').split()
     for mo in models:
-        if mo not in ('G780G', 'G781B'):
+        if mo not in ('G780G', 'G781B', 'G7810', 'G781N'):
             sys.exit(f'the zip names an unknown model: {mo}')
     sha, size = sha256_of(a.zip), os.path.getsize(a.zip)
     seq = max([k['seq'] for k in m['kernels']] + [0])

@@ -1045,14 +1045,16 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * The phone's model. The ROM ships one vendor (the SM-G780G's) for both supported models, so
-     * ro.product.vendor.model says SM-G780G on a SM-G781B too. The bootloader version names the real model
-     * (G780GXX..., G781BXX...); the bootloader's em.model comes next, the vendor's model last.
+     * The phone's model. The ROM ships one vendor (the SM-G780G's) for all supported models, so
+     * ro.product.vendor.model says SM-G780G on a 5G model too. The bootloader version names the real model
+     * (G780GXX..., G781BXX..., G7810ZC..., G781NKS...); the bootloader's em.model comes next, the vendor's model last.
      */
     static String model() {
         String bl = prop("ro.boot.bootloader", "");
         if (bl.startsWith("G780G")) return "SM-G780G";
         if (bl.startsWith("G781B")) return "SM-G781B";
+        if (bl.startsWith("G7810")) return "SM-G7810";
+        if (bl.startsWith("G781N")) return "SM-G781N";
         return prop("ro.boot.em.model", prop("ro.product.vendor.model", "?"));
     }
 

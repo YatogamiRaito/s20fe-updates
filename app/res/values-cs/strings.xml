@@ -73,11 +73,11 @@
     <string name="btn_health_repair_confirm">Klepněte znovu: restartovat a opravit</string>
     <string name="btn_health_report_show">Zobrazit zprávu o opravě</string>
     <string name="btn_health_report_hide">Skrýt zprávu o opravě</string>
-    <string name="hc_layer_ok">Soubory modelu SM-G781B se používají (%1$d)</string>
-    <string name="hc_layer_bad">Soubory modelu SM-G781B se nepoužívají (%1$d z %2$d): zvuk, fotoaparát a mobilní data mohou selhávat. Nainstalujte ROM znovu.</string>
+    <string name="hc_layer_ok">Soubory modelu 5G se používají (%1$d)</string>
+    <string name="hc_layer_bad">Soubory modelu 5G se nepoužívají (%1$d z %2$d): zvuk, fotoaparát a mobilní data mohou selhávat. Nainstalujte ROM znovu.</string>
     <string name="hc_layer_g780g">SM-G780G: soubory modelu nejsou potřeba</string>
-    <string name="hc_layer_g780g_bound">Tento SM-G780G používá soubory SM-G781B (%1$d). Nainstalujte ROM znovu.</string>
-    <string name="hc_layer_unknown">Neznámý model %1$s: tato ROM je pro SM-G780G a SM-G781B</string>
+    <string name="hc_layer_g780g_bound">Tento SM-G780G používá soubory 5G (%1$d). Nainstalujte ROM znovu.</string>
+    <string name="hc_layer_unknown">Neznámý model %1$s: tato ROM je pro SM-G780G, SM-G781B, SM-G7810, SM-G781N</string>
     <string name="hc_layer_unread">Nelze přečíst, které soubory modelu se používají</string>
     <string name="hc_kernel_ok">Jádro této ROM</string>
     <string name="hc_kernel_other">Jiné jádro (%1$s): podporováno je jen jádro dodané s ROM</string>
