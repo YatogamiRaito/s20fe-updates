@@ -2,7 +2,7 @@
 
 # s20fe-updates
 
-Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G, SM-G781B, SM-G7810 and SM-G781N, `r8q`): the **Raito Kernel**
+Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G and SM-G781B, and the SM-G7810 and SM-G781N from the ROM release after 2026.12.18 on; `r8q`): the **Raito Kernel**
 system app (package `io.github.yatogamiraito.s20feupdates`; the package name and signing key stay the same so updates install over older versions), the recovery-side installer script it relies on, and the tool that maintains the signed update list.
 
 An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
@@ -47,7 +47,7 @@ writes it). The app has the public key compiled in and refuses a list whose sign
 
 `model_prefix` is matched against the start of the bootloader version (`ro.boot.bootloader`, e.g. `G780GXX...`,
 `G781BXX...`), which names the real model: the ROM ships one vendor for the SM-G780G, SM-G781B, SM-G7810 and SM-G781N. A kernel
-zip lists the models it supports in its `kupdate.prop` (`models=G780G G781B`; a zip without the line is for the
+zip lists the models it supports in its `kupdate.prop` (`models=G780G G781B G7810 G781N`; a zip without the line is for the
 SM-G780G only), `ota_list.py add` writes one entry per listed model, and the zip's `update-binary` checks the
 model again before writing anything.
 
