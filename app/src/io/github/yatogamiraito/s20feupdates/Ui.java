@@ -94,7 +94,9 @@ final class Ui {
      * For actions that need a second tap: the first one shows what will happen and returns false. After a while without
      * a second tap the button goes back to its normal text, so that a later stray tap does nothing.
      */
-    static boolean confirmed(TextView b, int question) {
+    static boolean confirmed(TextView b, int question) { return confirmed(b, b.getContext().getString(question)); }
+
+    static boolean confirmed(TextView b, CharSequence question) {
         if (b.getTag() instanceof Runnable) { disarm(b); return true; }
         CharSequence normal = b.getText();
         Runnable back = new Runnable() { public void run() { if (b.getTag() == this) { b.setTag(null); b.setText(normal); } } };

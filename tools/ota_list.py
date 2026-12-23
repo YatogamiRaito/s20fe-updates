@@ -6,8 +6,14 @@
                         (one entry per model the zip's kupdate.prop names in models=, SM-G780G when absent)
   ota_list.py add-app   --dir DIR --apk FILE --url URL --version-code N --version-name X [--notes TEXT]
                         [--channel stable|test] [--min-rom-abi N]
+  ota_list.py add-recovery --dir DIR --zip FILE --url URL [--notes TEXT] [--channel stable|test]
+                        (a zip of tools/recovery_zip.sh; it names the recovery and its models; replaces the entry with its id)
+  ota_list.py set-rom   --dir DIR --version 3.2.1-2026.12.18 --url PAGE --models G780G,G781B [--notes TEXT]
+                        [--channel stable|test]
   ota_list.py withdraw  --dir DIR --seq N          (withdraws a kernel: every entry for the same zip)
   ota_list.py withdraw-app --dir DIR               (withdraws the app entry)
+  ota_list.py withdraw-recovery --dir DIR --id ID  (withdraws a recovery)
+  ota_list.py withdraw-rom --dir DIR               (withdraws the ROM entry)
   ota_list.py verify    --dir DIR
 
 DIR holds updates.json and updates.json.sig. The private key is only read to sign (never copied); give it with
@@ -18,6 +24,13 @@ The "app" record offers a new version of the Raito Kernel app itself:
   "app": {"version_code": 9, "version_name": "2.0.0", "url": "https://...", "sha256": "...", "size": 33246,
           "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false}
 Older apps ignore it. The sha256 and size are computed from the APK file, never typed by hand.
+
+"recoveries" (the app can change the recovery) and "rom" (the app shows a newer release and its page) are read by the
+app from 2.4.0 on; older apps ignore them:
+  "recoveries": [{"id": "orangefox", "release": "OrangeFox R12.0_3", "url": "https://...", "sha256": "...", "size": 1,
+                  "models": ["G780G", "G781B"], "notes": "", "channel": "stable", "withdrawn": false}],
+  "rom": {"version": "3.2.1-2026.12.18", "url": "https://...", "models": ["G780G"], "notes": "", "channel": "stable",
+          "withdrawn": false}
 """
 import argparse
 import datetime
@@ -30,6 +43,7 @@ import sys
 import zipfile
 
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
+MODELS = ('G780G', 'G781B', 'G7810', 'G781N')
 
 
 def keys(a):
@@ -74,6 +88,31 @@ def check_struct(m):
             sys.exit('app: sha256 is not 64 lower-case hex digits')
         if not isinstance(a['size'], int) or not 0 < a['size'] <= 64 << 20:
             sys.exit('app: size out of range')
+    ids = [r.get('id') for r in m.get('recoveries', [])]
+    if len(ids) != len(set(ids)):
+        sys.exit('recoveries: duplicate id')
+    for r in m.get('recoveries', []):
+        for f in ('id', 'release', 'url', 'sha256', 'size', 'models'):
+            if not r.get(f):
+                sys.exit(f'recovery {r.get("id")}: {f} is missing')
+        if not r['url'].startswith('https://'):
+            sys.exit(f'recovery {r["id"]}: url is not https')
+        if not HEX64.match(r['sha256']) or not isinstance(r['size'], int) or not 0 < r['size'] <= 256 << 20:
+            sys.exit(f'recovery {r["id"]}: bad sha256 or size')
+        check_models(f'recovery {r["id"]}', r['models'])
+    r = m.get('rom')
+    if r is not None:
+        # the app compares the date at the end of the version with the installed ROM's
+        if not re.search(r'(^|-)20\d\d\.\d\d\.\d\d$', r.get('version', '')):
+            sys.exit('rom: version must end with the release date, as in 3.2.1-2026.12.18')
+        if not r.get('url', '').startswith('https://'):
+            sys.exit('rom: url is not https')
+        check_models('rom', r.get('models'))
+
+
+def check_models(what, models):
+    if not models or any(x not in MODELS for x in models):
+        sys.exit(f'{what}: models must be some of {", ".join(MODELS)}')
 
 
 def verify_sig(p, pub):
@@ -94,7 +133,9 @@ def verify_list(d, pub):
     check_struct(m)
     a = m.get('app')
     print(f"signature ok: serial {m['serial']}, {len(m['kernels'])} kernel entries"
-          + (f", app {a['version_name']} ({a['version_code']})" if a else ', no app entry'))
+          + (f", app {a['version_name']} ({a['version_code']})" if a else ', no app entry')
+          + ''.join(f", {r['release']}" for r in m.get('recoveries', []) if not r.get('withdrawn'))
+          + (f", ROM {m['rom']['version']}" if m.get('rom') and not m['rom'].get('withdrawn') else ''))
 
 
 def save(d, m, key, pub):
@@ -123,12 +164,12 @@ def save(d, m, key, pub):
     verify_list(d, pub)
 
 
-def zip_prop(z):
+def zip_prop(z, name='kupdate.prop'):
     with zipfile.ZipFile(z) as zf:
-        if 'kupdate.prop' not in zf.namelist():
+        if name not in zf.namelist():
             return {}
         out = {}
-        for line in zf.read('kupdate.prop').decode().splitlines():
+        for line in zf.read(name).decode().splitlines():
             if '=' in line:
                 k, v = line.split('=', 1)
                 out[k] = v
@@ -224,6 +265,50 @@ def cmd_withdraw_app(a):
     save(a.dir, m, key, pub)
 
 
+def cmd_add_recovery(a):
+    key, pub = keys(a)
+    m = load(a.dir)
+    pr = zip_prop(a.zip, 'recovery.prop')
+    if pr.get('recovery_format') != '1':
+        sys.exit('the zip has no recovery.prop; make it with tools/recovery_zip.sh')
+    rec = {
+        'id': pr.get('id', ''), 'release': pr.get('release', ''), 'url': a.url, 'sha256': sha256_of(a.zip),
+        'size': os.path.getsize(a.zip), 'models': pr.get('models', '').split(), 'notes': a.notes or '',
+        'channel': a.channel, 'withdrawn': False,
+    }
+    m['recoveries'] = [r for r in m.get('recoveries', []) if r['id'] != rec['id']] + [rec]
+    save(a.dir, m, key, pub)
+    print(json.dumps(rec, indent=2, ensure_ascii=False))
+
+
+def cmd_withdraw_recovery(a):
+    key, pub = keys(a)
+    m = load(a.dir)
+    hit = [r for r in m.get('recoveries', []) if r['id'] == a.id]
+    if not hit:
+        sys.exit(f'no recovery {a.id}')
+    hit[0]['withdrawn'] = True
+    save(a.dir, m, key, pub)
+
+
+def cmd_set_rom(a):
+    key, pub = keys(a)
+    m = load(a.dir)
+    m['rom'] = {'version': a.version, 'url': a.url, 'models': [x for x in a.models.split(',') if x], 'notes': a.notes or '',
+                'channel': a.channel, 'withdrawn': False}
+    save(a.dir, m, key, pub)
+    print(json.dumps(m['rom'], indent=2, ensure_ascii=False))
+
+
+def cmd_withdraw_rom(a):
+    key, pub = keys(a)
+    m = load(a.dir)
+    if 'rom' not in m:
+        sys.exit('no rom entry')
+    m['rom']['withdrawn'] = True
+    save(a.dir, m, key, pub)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -249,6 +334,18 @@ def main():
     w = sp.add_parser('withdraw'); common(w); w.add_argument('--seq', type=int, required=True)
     w.set_defaults(fn=cmd_withdraw)
     wa = sp.add_parser('withdraw-app'); common(wa); wa.set_defaults(fn=cmd_withdraw_app)
+
+    r = sp.add_parser('add-recovery'); common(r)
+    r.add_argument('--zip', required=True); r.add_argument('--url', required=True); r.add_argument('--notes')
+    r.add_argument('--channel', default='stable', choices=['stable', 'test'])
+    r.set_defaults(fn=cmd_add_recovery)
+    wr = sp.add_parser('withdraw-recovery'); common(wr); wr.add_argument('--id', required=True)
+    wr.set_defaults(fn=cmd_withdraw_recovery)
+    o = sp.add_parser('set-rom'); common(o)
+    o.add_argument('--version', required=True); o.add_argument('--url', required=True); o.add_argument('--models', required=True)
+    o.add_argument('--notes'); o.add_argument('--channel', default='stable', choices=['stable', 'test'])
+    o.set_defaults(fn=cmd_set_rom)
+    wo = sp.add_parser('withdraw-rom'); common(wo); wo.set_defaults(fn=cmd_withdraw_rom)
 
     v = sp.add_parser('verify'); common(v)
     v.set_defaults(fn=lambda a: verify_list(a.dir, keys(a)[1]))

@@ -77,4 +77,16 @@ final class Util {
         if (blocks != need) return "the ranges cover " + blocks + " blocks, the package needs " + need;
         return null;
     }
+
+    /** The release date in a ROM version such as 3.2.1-2026.12.18, as 20261218; 0 when there is none. */
+    static int romDate(String version) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:^|-)(20\\d\\d)\\.(\\d\\d)\\.(\\d\\d)$").matcher(version == null ? "" : version.trim());
+        return m.find() ? Integer.parseInt(m.group(1) + m.group(2) + m.group(3)) : 0;
+    }
+
+    /** Where a "Content-Range: bytes 100-199/200" answer starts; -1 when it is not about a file of size bytes. */
+    static long rangeStart(String header, long size) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("bytes (\\d{1,18})-(\\d{1,18})/(\\d{1,18})").matcher(header == null ? "" : header.trim());
+        return m.matches() && Long.parseLong(m.group(3)) == size ? Long.parseLong(m.group(1)) : -1;
+    }
 }

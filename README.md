@@ -7,7 +7,9 @@ system app (package `io.github.yatogamiraito.s20feupdates`; the package name and
 
 An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
 newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
-also update itself.
+also update itself, return to the previous kernel, change the recovery (Skyward or OrangeFox) and tell when a new ROM
+version is out. Once a day it looks at the list by itself and notifies; it never downloads or installs anything
+without being asked, and the daily check can be turned off.
 
 The app has three pages, chosen at the bottom: **Updates** (check, install, installed versions, last install result),
 **Report** (problem report) and **Phone** (health check, performance profile, model); About and the system check open
@@ -24,7 +26,10 @@ it can be allowed.
 |---|---|
 | `app/` | The Android app (`io.github.yatogamiraito.s20feupdates`): sources, resources, native block-map helper, `build.sh` |
 | `recovery/update-binary` | The script inside every kernel zip. Runs in the recovery and writes the boot partition safely |
-| `recovery/tests/` | PC tests for the script (fake partition, fake `magiskboot`) |
+| `recovery/recovery-binary` | The script inside a recovery zip. Writes only the recovery partition |
+| `recovery/restore-binary` | Puts the previous kernel back. The app carries it and packs it into a zip itself |
+| `recovery/tests/` | PC tests for the scripts (fake partitions, fake `magiskboot`) |
+| `tools/recovery_zip.sh` | Makes a recovery zip from a recovery image |
 | `tools/ota_list.py` | Adds entries to, withdraws from and signs the update list |
 | `tests/` | PC tests for the list tool and the app's Java helpers; `tests/run-all.sh` runs everything |
 | `rom/` | Files the ROM must carry for the app: privileged-permission list, system config, SELinux rule |
@@ -42,8 +47,15 @@ writes it). The app has the public key compiled in and refuses a list whose sign
                  "model_prefix": "G780G", "rom_abi_min": 1, "rom_abi_max": 1,
                  "roms": ["ROM versions, required"], "withdrawn": false } ],
   "app":     { "version_code": 9, "version_name": "2.0.0", "url": "https://...", "sha256": "...",
-               "size": 49630, "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false } }
+               "size": 49630, "notes": "...", "channel": "stable", "min_rom_abi": 0, "withdrawn": false },
+  "recoveries": [ { "id": "orangefox", "release": "OrangeFox R12.0_3", "url": "https://...", "sha256": "...",
+                    "size": 1, "models": ["G780G", "G781B"], "notes": "", "channel": "stable", "withdrawn": false } ],
+  "rom":     { "version": "3.2.1-2026.12.18", "url": "https://... (a page)", "models": ["G780G"], "notes": "...",
+               "channel": "stable", "withdrawn": false } }
 ```
+
+`recoveries` and `rom` are read from 2.4.0 on; older versions ignore them. The ROM entry is shown when the date at the
+end of its version is later than that of the installed `ro.unica.version`.
 
 `model_prefix` is matched against the start of the bootloader version (`ro.boot.bootloader`, e.g. `G780GXX...`,
 `G781BXX...`), which names the real model: the ROM ships one vendor for the SM-G780G, SM-G781B, SM-G7810 and SM-G781N. A kernel
@@ -58,15 +70,22 @@ with `OTA_DEFAULT_URL` is only a fallback.
 export S20FE_OTA_KEY=/path/to/private.pem S20FE_OTA_PUB=/path/to/public.pem
 python3 tools/ota_list.py add     --dir list --zip S20FE-kernel-x.zip --url https://.../S20FE-kernel-x.zip --name "Kernel x" --channel test --roms 3.2.1-2026.12.13
 python3 tools/ota_list.py add-app --dir list --apk dist/S20FEUpdates.apk --url https://.../S20FEUpdates.apk --version-code 9 --version-name 2.0.0
+tools/recovery_zip.sh orangefox "OrangeFox R12.0_3" "G780G G781B" OrangeFox-R12.0_3-recovery.img orangefox.zip
+python3 tools/ota_list.py add-recovery --dir list --zip orangefox.zip --url https://.../orangefox.zip
+python3 tools/ota_list.py set-rom --dir list --version 3.2.1-2026.12.18 --url https://.../releases/tag/v2026.12.18 --models G780G,G781B
 python3 tools/ota_list.py verify  --dir list
 ```
 
 The tool computes `sha256` and `size` from the files, validates and signs in temporary files and only then replaces
 the published pair, so a refused change leaves the list untouched.
 
+Name only models a recovery was really started on: its zip and the list both carry them, and a recovery that does not
+start can only be replaced with Odin.
+
 ## How a kernel update is installed
 
-1. The app downloads the zip to `/cache/recovery` (unencrypted), checks size and SHA-256 against the signed list.
+1. The app downloads the zip to `/cache/recovery` (unencrypted), checks size and SHA-256 against the signed list. A
+   broken download goes on from where it stopped; on mobile data the app says the size before it starts.
 2. It removes everything an earlier install left (old zip, block map, results); if any of it cannot be removed the
    install stops before downloading.
 3. It writes a block map of the zip with `FS_IOC_FIEMAP`, checks the map against the file (size, block count) and
@@ -83,6 +102,25 @@ the published pair, so a refused change leaves the list untouched.
 
 A manual install of the same zip from the recovery works too; it has no expectation file and is checked only against
 the zip's own `SHA256SUMS`.
+
+## Returning to the previous kernel
+
+`boot.bak` is the boot image the last kernel update replaced. **Return to the previous kernel** packs `restore-binary`
+into a small zip and starts it the same way as an update; nothing is downloaded. The script writes the backup only when
+its checksum is right and the boot partition still holds what that update installed (`/cache/kupdate/pending`), so a
+backup from before a ROM installation is refused. The image it replaces becomes the new `boot.bak`: doing it again goes
+forward.
+
+## Changing the recovery
+
+The app offers the recoveries the list has for this model. The recovery that is installed now runs `recovery-binary`,
+which checks the package, the model and the battery, saves the present recovery to `/cache/kupdate/recovery.bak`, writes
+the new image, reads it back and restores the old one if it does not match. The running recovery is in memory, so it is
+not disturbed. Only the recovery partition is written. If the phone loses power during the write (about a second),
+Android still starts, but the recovery has to be flashed again with Odin; the app says so.
+
+This stays in place only on a ROM without Samsung's `install-recovery.sh`, which writes the stock recovery back at
+every start. Raito ROM does not have it.
 
 ## Self-update
 
@@ -124,12 +162,13 @@ Nothing is sent by the app itself.
 Needs the Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`), the Android SDK platform `android-37` (`ANDROID_JAR`),
 a JDK, OpenSSL and clang with an aarch64 target. Every framework class, method and field the app uses is also checked
 against the ROM's own jars (`FRAMEWORK_DIR`, `tools/stub_check.py`), so the app cannot call something the ROM lacks.
+That directory needs `framework.jar` and, from the ROM's tethering APEX, `framework-connectivity.jar`.
 
 ```sh
 BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=21 VERSION_NAME=2.3.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+VERSION_CODE=22 VERSION_NAME=2.4.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
@@ -138,8 +177,9 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 ## Tests
 
 `bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
-wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick) and the list tool
-and signature/map checks of the app, and what the problem report removes and keeps.
+wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
+changing the recovery and returning to the previous kernel, the list tool, the signature/map checks and downloads of the
+app (a server that breaks off, ignores ranges or sends the wrong part), and what the problem report removes and keeps.
 
 ## Security model
 
@@ -147,7 +187,8 @@ and signature/map checks of the app, and what the problem report removes and kee
   updates, so keep it offline and out of this repository.
 * Kernel zips are verified three times: SHA-256 from the signed list (app), SHA-256 again against the expectation
   (recovery), and `SHA256SUMS` inside the zip.
-* The recovery script writes only the boot partition, never touches `/data`, keeps a backup and verifies the write.
+* Each recovery script writes one partition (boot, or recovery for `recovery-binary`), never touches `/data`, keeps a
+  backup and verifies the write.
 * The list's `serial` only grows, so a replayed older list is refused.
 
 ## License

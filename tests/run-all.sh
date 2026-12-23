@@ -4,6 +4,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 rc=0
 bash "$HERE/../recovery/tests/test-update-binary.sh" || rc=1
+bash "$HERE/../recovery/tests/test-recovery-binary.sh" || rc=1
 bash "$HERE/test-ota-list.sh" || rc=1
 # what the problem report removes and keeps, and the collector's syntax
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT

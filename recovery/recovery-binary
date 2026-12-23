@@ -1,0 +1,194 @@
+#!/sbin/sh
+# Raito Kernel: replaces the recovery of the Galaxy S20 FE (r8q) with another one, for example Skyward with OrangeFox.
+# Runs in the recovery the phone has now (OrangeFox, TWRP, Skyward) as META-INF/com/google/android/update-binary.
+# tools/recovery_zip.sh makes the zip.
+#
+# Safety rules:
+#  - only the recovery partition is written; boot, data and every other partition are left alone
+#  - the phone must be one of the models recovery.prop names (only G780G, G781B, G7810 and G781N are accepted there)
+#  - the image must be a boot image of exactly the partition's size with the checksum recovery.prop and SHA256SUMS give
+#  - when the Raito Kernel app started it, the zip must be the one the app downloaded (last_kupdate-expect)
+#  - the current recovery is saved to /cache/kupdate/recovery.bak first
+#  - after writing, the partition is read back and compared; on mismatch the backup is written back
+#
+# The recovery that runs is in memory, so replacing its partition does not disturb it. If the power is cut during the
+# write, Android still starts, but the recovery has to be flashed again with Odin; that is why the battery is checked.
+#
+# Everything below can be redirected with KUPD_* variables so the same script can be tested on a PC.
+
+OUTFD="$2"
+ZIP="$3"
+
+REC="${KUPD_RECOVERY:-/dev/block/bootdevice/by-name/recovery}"
+CACHE="${KUPD_CACHE:-/cache}"
+TMP="${KUPD_TMP:-/tmp/kupdate}"
+GETPROP="${KUPD_GETPROP:-getprop}"
+BATTERY="${KUPD_BATTERY:-/sys/class/power_supply/battery}"
+MIN_BATTERY="${KUPD_MIN_BATTERY:-30}"
+
+RESULT="${KUPD_RESULT:-$CACHE/recovery/last_kupdate-result.txt}"
+mkdir -p "$(dirname "$RESULT")" 2>/dev/null && : > "$RESULT" 2>/dev/null || RESULT=""
+
+ui_print() {
+    [ -n "$RESULT" ] && echo "$1" >> "$RESULT" 2>/dev/null
+    if [ -n "$OUTFD" ] && [ "$OUTFD" != "0" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+        echo "ui_print $1" > "/proc/self/fd/$OUTFD"
+        echo "ui_print" > "/proc/self/fd/$OUTFD"
+    else
+        echo "$1"
+    fi
+}
+
+EXPECT="${KUPD_EXPECT:-$CACHE/recovery/last_kupdate-expect}"
+
+cleanup() { rm -rf "$TMP"; }
+
+abort() {
+    ui_print "ERROR: $1"
+    ui_print "Nothing was written. Your current recovery is unchanged."
+    rm -f "$CACHE/kupdate/recovery.bak.new" 2>/dev/null
+    cleanup
+    exit 1
+}
+
+sha() { sha256sum "$1" | cut -d ' ' -f 1; }
+rprop() { grep -m 1 "^$1=" "$TMP/recovery.prop" | cut -d '=' -f 2-; }
+psize() { if [ -b "$1" ]; then blockdev --getsize64 "$1"; else wc -c < "$1" | tr -d ' '; fi; }
+
+ui_print "****************************************"
+ui_print " Raito Kernel: change the recovery"
+ui_print "****************************************"
+
+# 0. cross-check the package against what the app announced
+if [ -f "$EXPECT" ]; then
+    expget() { grep -m 1 "^$1=" "$EXPECT" | cut -d '=' -f 2- | tr -d '\r'; }
+    EXP_ID="$(expget id)"; EXP_SHA="$(expget sha256 | tr 'A-F' 'a-f')"
+    EXP_SIZE="$(expget size)"; EXP_REL="$(expget kernel_release)"
+    rm -f "$EXPECT"
+    ui_print "install_id=$EXP_ID"
+    [ -n "$EXP_SHA" ] && [ -n "$EXP_SIZE" ] && [ -n "$EXP_REL" ] || abort "the update app's expectation file is incomplete"
+    [ -r "$ZIP" ] || abort "cannot read the update package"
+    GOT_SIZE="$(wc -c < "$ZIP" | tr -d ' ')"
+    [ "$GOT_SIZE" = "$EXP_SIZE" ] || abort "the package the recovery reads is not the one the app downloaded (size $GOT_SIZE, expected $EXP_SIZE); open the app and try again"
+    [ "$(sha "$ZIP")" = "$EXP_SHA" ] || abort "the package the recovery reads is not the one the app downloaded (sha256 differs); open the app and try again"
+    ui_print "Package matches the app's download (sha256 ${EXP_SHA%${EXP_SHA#????????????}}...)"
+else
+    EXP_REL=""
+    ui_print "No expectation from the app (manual install): the package is checked only against its own SHA256SUMS"
+fi
+
+# 1. unpack and check the zip itself
+rm -rf "$TMP"
+mkdir -p "$TMP" || abort "cannot create $TMP"
+unzip -o -q -d "$TMP" "$ZIP" recovery.prop SHA256SUMS recovery.img || abort "cannot unpack the zip"
+for f in recovery.prop recovery.img; do
+    want="$(grep -m 1 " $f\$" "$TMP/SHA256SUMS" | cut -d ' ' -f 1)"
+    [ -n "$want" ] || abort "$f is not listed in SHA256SUMS"
+    [ "$(sha "$TMP/$f")" = "$want" ] || abort "$f is damaged (checksum mismatch); download the zip again"
+done
+[ "$(rprop recovery_format)" = "1" ] || abort "unsupported package format"
+ID="$(rprop id)"; REL="$(rprop release)"
+[ -n "$ID" ] && [ -n "$REL" ] || abort "the package does not say which recovery it holds"
+ui_print "New recovery: $REL"
+[ -z "$EXP_REL" ] || [ "$REL" = "$EXP_REL" ] || abort "the package holds $REL but the app announced $EXP_REL"
+NEW_SHA="$(sha "$TMP/recovery.img")"
+[ "$NEW_SHA" = "$(rprop image_sha256)" ] || abort "the recovery image is not the one the package names"
+[ "$(dd if="$TMP/recovery.img" bs=8 count=1 2>/dev/null)" = "ANDROID!" ] || abort "recovery.img is not a boot image"
+
+# 2. model: the bootloader version names the real model (all S20 FE Snapdragon models are r8q)
+BL="$($GETPROP ro.boot.bootloader)"
+MODELS="$(rprop models)"
+[ -n "$MODELS" ] || abort "the package names no model"
+MODEL=""; LIST=""
+for m in $MODELS; do
+    case "$m" in
+        G780G|G781B|G7810|G781N) ;;
+        *) abort "the package names an unknown model '$m'" ;;
+    esac
+    case "$BL" in "$m"*) MODEL="SM-$m" ;; esac
+    LIST="${LIST:+$LIST, }SM-$m"
+done
+[ -n "$MODEL" ] || abort "this recovery is only for $LIST; this phone reports bootloader '$BL'"
+ui_print "Model: $MODEL ($BL)"
+
+# 3. battery
+if [ -r "$BATTERY/capacity" ]; then
+    CAP="$(cat "$BATTERY/capacity")"
+    STATUS="$(cat "$BATTERY/status" 2>/dev/null)"
+    if [ "$CAP" -lt "$MIN_BATTERY" ] && [ "$STATUS" != "Charging" ] && [ "$STATUS" != "Full" ]; then
+        abort "battery is at $CAP%; charge it to at least $MIN_BATTERY% or connect the charger"
+    fi
+fi
+
+# 4. the partition and what it holds now
+[ -e "$REC" ] || abort "the recovery partition was not found"
+PSIZE="$(psize "$REC")"
+SIZE="$(wc -c < "$TMP/recovery.img" | tr -d ' ')"
+[ "$SIZE" = "$PSIZE" ] || abort "the image has $SIZE bytes, the recovery partition $PSIZE"
+read_back() { dd if="$REC" bs=4194304 2>/dev/null | sha256sum | cut -d ' ' -f 1; }
+CUR_SHA="$(read_back)"
+remember() { { echo "id=$ID"; echo "release=$REL"; echo "sha256=$NEW_SHA"; } > "$CACHE/recovery/last_kupdate-recovery" 2>/dev/null; }
+if [ "$CUR_SHA" = "$NEW_SHA" ]; then
+    ui_print "This recovery is already installed. Nothing to do."
+    remember
+    cleanup
+    exit 0
+fi
+
+# 5. back up the current recovery
+mkdir -p "$CACHE/kupdate" || abort "cannot create $CACHE/kupdate for the backup"
+BAK="$CACHE/kupdate/recovery.bak"
+dd if="$REC" of="$BAK.new" bs=4194304 2>/dev/null || abort "cannot save the backup to $CACHE"
+sync
+[ "$(sha "$BAK.new")" = "$CUR_SHA" ] || abort "the backup in $CACHE could not be verified"
+mv -f "$BAK.new" "$BAK" || abort "cannot store the backup in $CACHE"
+echo "$CUR_SHA" > "$BAK.sha256"
+ui_print "Backup of the current recovery: $BAK"
+
+# 6. write, read back, restore on mismatch
+write_rec() {
+    if [ -n "$KUPD_TEST_CORRUPT_WRITE" ] && [ "$1" = "$TMP/recovery.img" ] && [ ! -b "$REC" ]; then
+        # test hook (regular files only): simulate a write that does not stick
+        dd if=/dev/urandom of="$REC" bs=4096 count=1 conv=notrunc 2>/dev/null
+        return 0
+    fi
+    if [ -b "$REC" ]; then
+        # a recovery may have marked its own partition read-only
+        blockdev --setrw "$REC" 2>/dev/null
+        dd if="$1" of="$REC" bs=4194304 2>/dev/null || return 1
+    else
+        dd if="$1" of="$REC" bs=4194304 conv=notrunc 2>/dev/null || return 1
+    fi
+    sync
+    [ -b "$REC" ] && blockdev --flushbufs "$REC" 2>/dev/null
+    [ -w /proc/sys/vm/drop_caches ] && echo 3 > /proc/sys/vm/drop_caches
+    return 0
+}
+
+ui_print "Writing the recovery partition. Do not switch the phone off..."
+write_rec "$TMP/recovery.img"
+NOW="$(read_back)"
+if [ "$NOW" = "$CUR_SHA" ]; then
+    ui_print "ERROR: this recovery does not let its own partition be written."
+    ui_print "Nothing was written. Your current recovery is unchanged."
+    cleanup
+    exit 1
+fi
+if [ "$NOW" != "$NEW_SHA" ]; then
+    ui_print "ERROR: the recovery partition does not match after writing. Restoring the previous recovery..."
+    write_rec "$BAK"
+    if [ "$(read_back)" = "$CUR_SHA" ]; then
+        ui_print "The previous recovery was restored. Nothing changed."
+    else
+        ui_print "!!! RESTORE FAILED. Android still starts, but the recovery does not."
+        ui_print "!!! Stay here and install $BAK to the Recovery partition, or flash a recovery with Odin."
+    fi
+    cleanup
+    exit 1
+fi
+remember
+sync
+ui_print "Recovery installed: $REL."
+ui_print "The previous one is kept in $BAK."
+cleanup
+exit 0

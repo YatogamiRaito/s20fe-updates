@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.yatogamiraito.s20feupdates">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- tells before a download that the connection is mobile data -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- the daily check goes on after a restart -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECOVERY" />
     <uses-permission android:name="android.permission.ACCESS_CACHE_FILESYSTEM" />
     <uses-permission android:name="android.permission.REBOOT" />
@@ -43,6 +47,7 @@
         <service android:name=".ReportService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Records the system log while the user reproduces a problem; started and stopped by the user." />
         </service>
+        <service android:name=".CheckJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <provider android:name=".LogProvider" android:authorities="io.github.yatogamiraito.s20feupdates.reports"
             android:exported="false" android:grantUriPermissions="true" />
     </application>

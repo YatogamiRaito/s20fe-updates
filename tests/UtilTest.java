@@ -43,6 +43,11 @@ public class UtilTest {
         check("a backwards range is refused", Util.checkMap(dev + "\n" + size + " 4096\n1\n111029 100000\n", size, dev) != null);
         check("a map with a bad block size is refused", Util.checkMap(dev + "\n" + size + " 512\n1\n100000 111029\n", size, dev) != null);
         check("garbage is refused", Util.checkMap("hello", size, dev) != null);
+
+        check("the date of a ROM version", Util.romDate("3.2.1-2026.12.18") == 20261218 && Util.romDate("2026.12.24") == 20261224);
+        check("no date in other versions", Util.romDate("3.2.1") == 0 && Util.romDate("3.2.1-2026.12.18-probe") == 0 && Util.romDate(null) == 0);
+        check("a range answer starts where asked", Util.rangeStart("bytes 100-199/200", 200) == 100);
+        check("a range of another file is refused", Util.rangeStart("bytes 100-199/300", 200) == -1 && Util.rangeStart(null, 200) == -1 && Util.rangeStart("bytes */200", 200) == -1);
         System.out.println(fail == 0 ? "== all passed" : "== " + fail + " failed");
         System.exit(fail == 0 ? 0 : 1);
     }

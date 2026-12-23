@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests tools/ota_list.py with a throw-away EC key, and the app's Java signature/map code (Util) against
 # a list that openssl signed. Needs: python3, openssl, javac, java, zip.
-set -eu
+set -eu -o pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOL="$HERE/../tools/ota_list.py"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -43,6 +43,26 @@ cmp -s "$L/updates.json" "$T/before.json" && cmp -s "$L/updates.json.sig" "$T/be
 python3 "$TOOL" withdraw --dir "$L" --seq 1 >/dev/null && ok "withdraw kernel"
 python3 "$TOOL" withdraw-app --dir "$L" >/dev/null && ok "withdraw app"
 
+# recoveries and the ROM release
+head -c 4096 /dev/urandom > "$T/rec.img"
+RECOVERY_SIZE=4096 SKIP_MAGIC=1 bash "$HERE/../tools/recovery_zip.sh" orangefox "OrangeFox R12.0_3" "G780G G781B" "$T/rec.img" "$T/fox.zip" >/dev/null
+python3 "$TOOL" add-recovery --dir "$L" --zip "$T/fox.zip" --url https://example.org/fox.zip >/dev/null && ok "add-recovery"
+python3 "$TOOL" add-recovery --dir "$L" --zip "$T/fox.zip" --url https://example.org/fox2.zip >/dev/null && ok "add-recovery again"
+expect_fail "add-recovery refuses a kernel zip" python3 "$TOOL" add-recovery --dir "$L" --zip "$T/kernel.zip" --url https://example.org/k.zip
+expect_fail "add-recovery refuses a plain http url" python3 "$TOOL" add-recovery --dir "$L" --zip "$T/fox.zip" --url http://example.org/fox.zip
+python3 "$TOOL" set-rom --dir "$L" --version 3.2.1-2026.12.24 --url https://example.org/rom --models G780G,G781B >/dev/null && ok "set-rom"
+expect_fail "set-rom refuses a version without a date" python3 "$TOOL" set-rom --dir "$L" --version 3.2.1 --url https://example.org/rom --models G780G
+expect_fail "set-rom refuses an unknown model" python3 "$TOOL" set-rom --dir "$L" --version 3.2.1-2026.12.24 --url https://example.org/rom --models G780F
+python3 - "$L" "$T/fox.zip" <<'PY' && ok "recovery and ROM records" || bad "recovery and ROM records"
+import json, hashlib, sys
+m = json.load(open(sys.argv[1] + '/updates.json')); r, = m['recoveries']
+assert r['id'] == 'orangefox' and r['models'] == ['G780G', 'G781B'] and r['url'].endswith('fox2.zip')
+assert r['sha256'] == hashlib.sha256(open(sys.argv[2], 'rb').read()).hexdigest()
+assert m['rom']['version'] == '3.2.1-2026.12.24' and m['format'] == 1 and len(m['kernels']) == 2
+PY
+python3 "$TOOL" withdraw-recovery --dir "$L" --id orangefox >/dev/null && python3 "$TOOL" withdraw-rom --dir "$L" >/dev/null && ok "withdraw recovery and ROM"
+expect_fail "withdraw-recovery refuses an unknown id" python3 "$TOOL" withdraw-recovery --dir "$L" --id twrp
+
 # tampering and the wrong key are caught
 cp "$L/updates.json" "$T/orig.json"
 sed -i 's/"Kernel B"/"Kernel X"/' "$L/updates.json"
@@ -54,9 +74,12 @@ expect_fail "signing without a key fails" env -u S20FE_OTA_KEY python3 "$TOOL" w
 
 # the app's Java code accepts what the tool signed, and refuses tampering
 mkdir "$T/cls"
-javac --release 11 -nowarn -d "$T/cls" "$HERE/../app/src/io/github/yatogamiraito/s20feupdates/Util.java" "$HERE/UtilTest.java"
+javac --release 11 -nowarn -d "$T/cls" "$HERE/../app/src/io/github/yatogamiraito/s20feupdates/Util.java" \
+    "$HERE/../app/src/io/github/yatogamiraito/s20feupdates/Net.java" "$HERE/UtilTest.java" "$HERE/NetTest.java"
 PUB="$(openssl pkey -pubin -in "$T/pub.pem" -outform DER | base64 -w 0)"
 java -cp "$T/cls" io.github.yatogamiraito.s20feupdates.UtilTest "$PUB" "$L/updates.json" "$L/updates.json.sig" | sed 's/^/      /' || FAIL=$((FAIL+1))
+
+java -cp "$T/cls" io.github.yatogamiraito.s20feupdates.NetTest | sed 's/^/      /' || FAIL=$((FAIL+1))
 
 echo "== $([ $FAIL = 0 ] && echo 'all passed' || echo "$FAIL failed")"
 [ $FAIL = 0 ]

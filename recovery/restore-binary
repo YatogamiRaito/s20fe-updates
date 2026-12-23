@@ -1,0 +1,142 @@
+#!/sbin/sh
+# Raito Kernel: puts back the kernel the last kernel update replaced (/cache/kupdate/boot.bak).
+# The app packs this script into a small zip by itself and the recovery (OrangeFox, TWRP, Skyward) runs it as
+# META-INF/com/google/android/update-binary. Nothing is downloaded.
+#
+# Safety rules:
+#  - only the boot partition is written, and only with the backup update-binary made and verified
+#  - the backup must still have its checksum and exactly the partition's size
+#  - the boot partition must hold what that update installed (/cache/kupdate/pending): once the ROM was installed again,
+#    the backup belongs to another ROM and is refused
+#  - the current boot image becomes the new backup, so this can be undone the same way
+#  - after writing, the partition is read back and compared; on mismatch the current image is written back
+#
+# Everything below can be redirected with KUPD_* variables so the same script can be tested on a PC.
+
+OUTFD="$2"
+ZIP="$3"
+
+BOOT="${KUPD_BOOT:-/dev/block/bootdevice/by-name/boot}"
+CACHE="${KUPD_CACHE:-/cache}"
+GETPROP="${KUPD_GETPROP:-getprop}"
+BATTERY="${KUPD_BATTERY:-/sys/class/power_supply/battery}"
+MIN_BATTERY="${KUPD_MIN_BATTERY:-30}"
+
+RESULT="${KUPD_RESULT:-$CACHE/recovery/last_kupdate-result.txt}"
+mkdir -p "$(dirname "$RESULT")" 2>/dev/null && : > "$RESULT" 2>/dev/null || RESULT=""
+
+ui_print() {
+    [ -n "$RESULT" ] && echo "$1" >> "$RESULT" 2>/dev/null
+    if [ -n "$OUTFD" ] && [ "$OUTFD" != "0" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+        echo "ui_print $1" > "/proc/self/fd/$OUTFD"
+        echo "ui_print" > "/proc/self/fd/$OUTFD"
+    else
+        echo "$1"
+    fi
+}
+
+EXPECT="${KUPD_EXPECT:-$CACHE/recovery/last_kupdate-expect}"
+DIR="$CACHE/kupdate"
+BAK="$DIR/boot.bak"
+
+abort() {
+    ui_print "ERROR: $1"
+    ui_print "Nothing was written. Your current kernel is unchanged."
+    rm -f "$BAK.new" 2>/dev/null
+    exit 1
+}
+
+sha() { sha256sum "$1" | cut -d ' ' -f 1; }
+psize() { if [ -b "$1" ]; then blockdev --getsize64 "$1"; else wc -c < "$1" | tr -d ' '; fi; }
+pend() { grep -m 1 "^$1=" "$DIR/pending" 2>/dev/null | cut -d '=' -f 2-; }
+
+ui_print "****************************************"
+ui_print " Raito Kernel: return to the previous kernel"
+ui_print "****************************************"
+
+# 0. the package must be the one the app made
+if [ -f "$EXPECT" ]; then
+    expget() { grep -m 1 "^$1=" "$EXPECT" | cut -d '=' -f 2- | tr -d ' \r'; }
+    EXP_ID="$(expget id)"; EXP_SHA="$(expget sha256 | tr 'A-F' 'a-f')"
+    rm -f "$EXPECT"
+    ui_print "install_id=$EXP_ID"
+    [ -n "$EXP_SHA" ] && [ -r "$ZIP" ] || abort "the update app's expectation file is incomplete"
+    [ "$(sha "$ZIP")" = "$EXP_SHA" ] || abort "the package the recovery reads is not the one the app made (sha256 differs); open the app and try again"
+fi
+
+# 1. model and battery
+BL="$($GETPROP ro.boot.bootloader)"
+case "$BL" in
+    G780G*|G781B*|G7810*|G781N*) ;;
+    *) abort "this is only for the SM-G780G, SM-G781B, SM-G7810 and SM-G781N; this phone reports bootloader '$BL'" ;;
+esac
+if [ -r "$BATTERY/capacity" ]; then
+    CAP="$(cat "$BATTERY/capacity")"
+    STATUS="$(cat "$BATTERY/status" 2>/dev/null)"
+    if [ "$CAP" -lt "$MIN_BATTERY" ] && [ "$STATUS" != "Charging" ] && [ "$STATUS" != "Full" ]; then
+        abort "battery is at $CAP%; charge it to at least $MIN_BATTERY% or connect the charger"
+    fi
+fi
+
+# 2. the backup, and that it belongs to what is installed
+[ -f "$BAK" ] && [ -f "$BAK.sha256" ] && [ -f "$DIR/pending" ] || abort "there is no previous kernel to return to"
+BAK_SHA="$(sha "$BAK")"
+[ "$BAK_SHA" = "$(tr -d ' \r\n' < "$BAK.sha256")" ] || abort "the saved kernel is damaged (checksum mismatch)"
+PSIZE="$(psize "$BOOT")"
+[ "$(wc -c < "$BAK" | tr -d ' ')" = "$PSIZE" ] || abort "the saved kernel does not have the size of the boot partition"
+read_back() { dd if="$BOOT" bs=4194304 2>/dev/null | sha256sum | cut -d ' ' -f 1; }
+CUR_SHA="$(read_back)"
+[ "$CUR_SHA" != "$BAK_SHA" ] || abort "the previous kernel is already installed"
+[ "$BAK_SHA" = "$(pend old_sha256)" ] && [ "$CUR_SHA" = "$(pend new_sha256)" ] || \
+    abort "the saved kernel does not belong to the installed ROM (the ROM or the kernel was installed again since)"
+
+# 3. keep the current one
+dd if="$BOOT" of="$BAK.new" bs=4194304 2>/dev/null || abort "cannot save the current kernel to $CACHE"
+sync
+[ "$(sha "$BAK.new")" = "$CUR_SHA" ] || abort "the copy of the current kernel could not be verified"
+
+# 4. write, read back, undo on mismatch
+write_boot() {
+    if [ -n "$KUPD_TEST_CORRUPT_WRITE" ] && [ "$1" = "$BAK" ] && [ ! -b "$BOOT" ]; then
+        # test hook (regular files only): simulate a write that does not stick
+        dd if=/dev/urandom of="$BOOT" bs=4096 count=1 conv=notrunc 2>/dev/null
+        return 0
+    fi
+    if [ -b "$BOOT" ]; then
+        dd if="$1" of="$BOOT" bs=4194304 2>/dev/null || return 1
+    else
+        dd if="$1" of="$BOOT" bs=4194304 conv=notrunc 2>/dev/null || return 1
+    fi
+    sync
+    [ -b "$BOOT" ] && blockdev --flushbufs "$BOOT" 2>/dev/null
+    [ -w /proc/sys/vm/drop_caches ] && echo 3 > /proc/sys/vm/drop_caches
+    return 0
+}
+
+ui_print "Writing the boot partition..."
+write_boot "$BAK"
+if [ "$(read_back)" != "$BAK_SHA" ]; then
+    ui_print "ERROR: the boot partition does not match after writing. Putting the current kernel back..."
+    write_boot "$BAK.new"
+    if [ "$(read_back)" = "$CUR_SHA" ]; then
+        ui_print "The current kernel was put back. Nothing changed."
+        rm -f "$BAK.new"
+    else
+        ui_print "!!! RESTORE FAILED. Do not reboot. In the recovery install the image"
+        ui_print "!!! $BAK.new to the Boot partition."
+    fi
+    exit 1
+fi
+
+# 5. the kernel that was running is now the one to return to
+mv -f "$BAK.new" "$BAK"
+echo "$CUR_SHA" > "$BAK.sha256"
+{
+    echo "kernel_release=previous"
+    echo "mode=restore"
+    echo "new_sha256=$BAK_SHA"
+    echo "old_sha256=$CUR_SHA"
+} > "$DIR/pending"
+sync
+ui_print "Kernel restored: the previous kernel is installed again."
+exit 0

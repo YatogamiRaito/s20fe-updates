@@ -4,7 +4,8 @@
 #   BUILD_TOOLS   Android build-tools directory (aapt2, d8, zipalign, apksigner)
 #   FRAMEWORK_RES framework-res.apk of the target ROM (resource ids for aapt2)
 #   FRAMEWORK_DIR the ROM's system/framework (default: next to FRAMEWORK_RES); every android.* class, method and
-#                 field the app uses is also checked against the ROM's own jars (tools/stub_check.py)
+#                 field the app uses is also checked against the ROM's own jars (tools/stub_check.py). Besides
+#                 framework.jar it needs framework-connectivity.jar, from javalib/ in the ROM's tethering APEX
 #   SIGN_KEY      signing key without extension (.pk8 + .x509.pem). Not the platform key: a platform-signed
 #                 app runs as platform_app, which SELinux does not let find the recovery service.
 #   OTA_PUBKEY    PEM public key that signs updates.json
@@ -19,15 +20,17 @@ mkdir -p "$(dirname "${OUT:-$M/../dist/x}")"
 CLANG="${CLANG:-clang}"
 OTA_DEFAULT_URL="${OTA_DEFAULT_URL:-https://raw.githubusercontent.com/YatogamiRaito/s20fe-kernel/ota/updates.json}"
 OUT="${OUT:-$M/../dist/S20FEUpdates.apk}"
-VERSION_CODE="${VERSION_CODE:-21}"; VERSION_NAME="${VERSION_NAME:-2.3.0}"
+VERSION_CODE="${VERSION_CODE:-22}"; VERSION_NAME="${VERSION_NAME:-2.4.0}"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/gen/io/github/yatogamiraito/s20feupdates" "$W/classes" "$W/dex" "$W/lib/lib/arm64-v8a"
 PUB="$(openssl pkey -pubin -in "$OTA_PUBKEY" -outform DER | base64 -w 0)"
 printf 'package io.github.yatogamiraito.s20feupdates;\nfinal class Config { static final String OTA_PUBKEY = "%s"; static final String DEFAULT_URL = "%s"; }\n' "$PUB" "$OTA_DEFAULT_URL" \
     > "$W/gen/io/github/yatogamiraito/s20feupdates/Config.java"
 # resources first: aapt2 also writes R.java, which the sources need
+# the script that returns to the previous kernel: the app packs it into a zip for the recovery
+cp -r "$M/assets" "$W/assets"; tr -d '\r' < "$M/../recovery/restore-binary" > "$W/assets/restore-binary"
 "$BUILD_TOOLS/aapt2" compile --dir "$M/res" -o "$W/res.zip"
-"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" -A "$M/assets" --manifest "$M/AndroidManifest.xml" \
+"$BUILD_TOOLS/aapt2" link -o "$W/base.apk" -I "$FRAMEWORK_RES" -A "$W/assets" --manifest "$M/AndroidManifest.xml" \
     --java "$W/gen" --min-sdk-version 33 --target-sdk-version 37 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "$W/res.zip"
 javac --release 17 -Xlint:deprecation -Werror -cp "$ANDROID_JAR" -d "$W/classes" \
     $(find "$M/src" "$W/gen" -name '*.java')
