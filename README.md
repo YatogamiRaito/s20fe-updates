@@ -11,6 +11,8 @@ also update itself, return to the previous kernel, change the recovery (Skyward 
 version is out. Once a day it looks at the list by itself and notifies; it never downloads or installs anything
 without being asked, and the daily check can be turned off.
 
+Telegram group of the project: [t.me/raitoproject](https://t.me/raitoproject)
+
 The app has three pages, chosen at the bottom: **Updates** (check, install, installed versions, last install result),
 **Report** (problem report) and **Phone** (health check, performance profile, model); About and the system check open
 from the header. Every page starts with a header in the logo's colours that holds the page's state and its one main
