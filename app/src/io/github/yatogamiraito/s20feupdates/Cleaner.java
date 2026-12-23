@@ -1,7 +1,8 @@
 /*
  * Removes what identifies a person or a phone from the text of a problem report, line by line, before anything is
  * stored: serial numbers, IMEI and SIM numbers, e-mail addresses, phone numbers, the unique half of MAC addresses,
- * Wi-Fi names, the phone's own name, coordinates and public IPv6 addresses.
+ * Wi-Fi names, the phone's own name, coordinates and public IPv6 addresses. A phone number is recognised by a country
+ * code, a leading 0 or the field it stands in; bare digits without any of these stay, as they could be anything.
  *
  * Logs are full of numbers that only look personal (pointers, nanosecond clocks, "camera.provider@2.4.so"), and
  * those are what a report is for; every rule is as narrow as it can be. Pure Java, tested on a PC (tests/).
@@ -18,9 +19,19 @@ import java.util.regex.Pattern;
 
 final class Cleaner {
     static final Pattern EMAIL = Pattern.compile("(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,24})(?![A-Za-z0-9-])");
-    static final Pattern MAC = Pattern.compile("(?<![0-9A-Fa-f:])((?:[0-9A-Fa-f]{2}:){3})(?:[0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])");
-    static final Pattern DIGITS = Pattern.compile("(?<![\\w.])\\d{15,20}(?![\\w.])");
-    static final Pattern PHONE = Pattern.compile("(?<![\\w+/=])\\+\\d{10,14}(?!\\w)");
+    // An address may follow a label ("SA:", "DA:") and be followed by ":name"; a longer row of hex pairs (a certificate
+    // fingerprint, an NFC command) is something else.
+    static final Pattern MAC = Pattern.compile("(?<![0-9A-Fa-f])(?<!(?<![0-9A-Za-z])(?!(?<!:)(?:DA|da):)[0-9A-Fa-f]{2}:)((?:[0-9A-Fa-f]{2}:){3})(?:[0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}(?![0-9A-Fa-f])(?!:[0-9A-Fa-f]{2}(?![0-9A-Za-z_]))");
+    /** "address:<name>", as the Wi-Fi service writes a network (after macs()). */
+    static final Pattern AP_NAME = Pattern.compile("(:xx:xx:xx:)<(?!wifi-name>).+>");
+    static final Pattern DIGITS = Pattern.compile("(?<![A-Za-z0-9])(?<!\\d[._])\\d{15,20}(?!\\w|\\.\\d)");
+    static final Pattern PHONE = Pattern.compile("(?<![\\w+/])(?:\\+|%2B)\\d{10,14}(?!\\w)");
+    /** With gaps: "+90 532 123 45 67", "0532 123 45 67", "(555) 123-4567". */
+    static final Pattern PHONE_GAPS = Pattern.compile("(?<![\\w+/.:-])(?:\\+\\d{1,3}(?:[ -]\\(?\\d{2,4}\\)?){3,5}|0\\d{3} \\d{3} \\d{2} ?\\d{2}|\\(\\d{3}\\) ?\\d{3}-\\d{4})(?![\\w.:-])");
+    /** In one piece with the leading 0 of a national number. */
+    static final Pattern PHONE_HOME = Pattern.compile("(?<![\\w+/.:#-])(?<!\\w\\[)0[1-9]\\d{8,9}(?![\\w.:-]|/)");
+    static final Pattern PHONE_URI = Pattern.compile("\\b((?:tel|sms|smsto|mmsto):)(?:%2B|[+(])?\\d[\\d ()*-]{3,}[\\d*]");
+    static final Pattern PHONE_FIELD = Pattern.compile("(\\\\?\"(?:phone_?|mobile_?)?number\\\\?\" ?: ?\\\\?\")[+\\d][\\d ()-]{5,}(?=\\\\?\")", Pattern.CASE_INSENSITIVE);
     static final Pattern SSID = Pattern.compile("((?<![A-Za-z])(?:m|wifi_)?(?:SSID|Ssid|ssid) ?[:=] ?)(?!\"?<|null|\"\"|0x)(\"[^\"]*\"|[^\\s,\"\\]}]+)");
     static final Pattern PLACE = Pattern.compile("(?i)(location\\[\\w+ |\\blat(?:itude)?\"? ?[=:] ?|\\b(?:lon|lng|long)(?:itude)?\"? ?[=:] ?)-?\\d{1,3}\\.\\d{3,}(,-?\\d{1,3}\\.\\d{3,})?");
     static final Pattern IP6 = Pattern.compile("(?<![0-9A-Za-z:.])([23][0-9A-Fa-f]{3}:[0-9A-Fa-f]{1,4}):[0-9A-Fa-f:]*[0-9A-Fa-f](?![0-9A-Za-z:])");
@@ -55,7 +66,7 @@ final class Cleaner {
         for (String[] e : exact) if (s.contains(e[0])) s = s.replace(e[0], e[1]);
         // a Wi-Fi name can be an ordinary word: in quotes it is replaced everywhere, bare only in lines about Wi-Fi
         if (s.indexOf('"') >= 0) for (String w : wifi) if (s.contains(w)) s = s.replace("\"" + w + "\"", "\"<wifi-name>\"").replace("\"" + w + "\\\"", "\"<wifi-name>\\\"");
-        if (any(s, "wlan", "wifi", "Wifi", "WiFi", "WIFI", "wpa_", "supplicant"))
+        if (any(s, "wlan", "wifi", "Wifi", "WiFi", "WIFI", "wpa_", "supplicant", "Passpoint", "ANQP"))
             for (String w : wifi) if (w.length() >= 4 && s.contains(w)) s = s.replace(w, "<wifi-name>");
         // one pass over the line decides which of the (slower) patterns can match at all
         int colons = 0, run = 0, longest = 0;
@@ -67,10 +78,14 @@ final class Cleaner {
             if (c == ':') colons++; else if (c == '@') at = true; else if (c == '+') plus = true;
         }
         if (at) s = emails(s);
-        if (colons >= 5) s = macs(s);
+        if (colons >= 5) { s = macs(s); if (s.contains(":xx:xx:xx:<")) s = AP_NAME.matcher(s).replaceAll("$1<wifi-name>"); }
         if (colons >= 2) s = IP6.matcher(s).replaceAll("$1:<ip6>");
         if (longest >= 15) s = numbers(s);
-        if (plus && longest >= 10) s = PHONE.matcher(s).replaceAll("<phone-number>");
+        if ((plus || s.contains("%2B")) && longest >= 10) s = PHONE.matcher(s).replaceAll("<phone-number>");
+        if (longest >= 10) s = PHONE_HOME.matcher(s).replaceAll("<phone-number>");
+        if (longest >= 3 && (plus || s.indexOf('(') >= 0 || s.contains(" 0") || s.startsWith("0"))) s = gaps(s);
+        if (any(s, "tel:", "sms:", "smsto:", "mmsto:")) s = PHONE_URI.matcher(s).replaceAll("$1<phone-number>");
+        if (longest >= 5 && any(s, "umber\"", "umber\\\"", "UMBER\"")) s = PHONE_FIELD.matcher(s).replaceAll("$1<phone-number>");
         if (any(s, "SSID", "Ssid", "ssid")) s = SSID.matcher(s).replaceAll("$1<wifi-name>");
         if (longest >= 3 && any(s, "ocation[", "atitude", "ongitude", "lat=", "lat:", "lon=", "lon:", "lng=", "lng:", "long=", "LAT=", "LON=")) s = PLACE.matcher(s).replaceAll("$1<place>");
         if (longest >= 5 && any(s, "Number", "number", "sisdn", "SISDN", "ubscriberId", "ccId", "ccid", "msi", "MSI")) s = CALLER.matcher(s).replaceAll("$1<number>");
@@ -107,6 +122,22 @@ final class Cleaner {
             if (v.equals("00:00:00:00:00:00") || v.equals("02:00:00:00:00:00") || v.equals("ff:ff:ff:ff:ff:ff")) continue;
             if (b == null) b = new StringBuilder();
             b.append(s, from, m.start()).append(m.group(1)).append("xx:xx:xx");    // the maker's half stays
+            from = m.end();
+        }
+        return b == null ? s : b.append(s, from, s.length()).toString();
+    }
+
+    /** A number written with gaps has 10 to 14 digits; "+1 200 300 40" or a row of small numbers is not one. */
+    static String gaps(String s) {
+        Matcher m = PHONE_GAPS.matcher(s);
+        StringBuilder b = null;
+        int from = 0;
+        while (m.find()) {
+            int n = 0;
+            for (int i = m.start(); i < m.end(); i++) if (Character.isDigit(s.charAt(i))) n++;
+            if (n < 10 || n > 14) continue;
+            if (b == null) b = new StringBuilder();
+            b.append(s, from, m.start()).append("<phone-number>");
             from = m.end();
         }
         return b == null ? s : b.append(s, from, s.length()).toString();

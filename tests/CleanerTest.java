@@ -37,7 +37,9 @@ public class CleanerTest {
             {"any quoted SSID", "SSID: \"cafe free\", BSSID: aa:bb:cc:11:22:33, x", "SSID: <wifi-name>, BSSID: aa:bb:cc:xx:xx:xx, x"},
             {"bare SSID", "wlan SSID=cafe rssi=-60", "wlan SSID=<wifi-name> rssi=-60"},
             {"e-mail", "Account {name=some.one+x@gmail.com, type=com.google}", "Account {name=<email>, type=com.google}"},
-            {"IMEI", "imei 490154203237518.", "imei 490154203237518."},
+            {"IMEI", "imei=490154203237518)", "imei=<imei>)"},
+            {"IMEI at the end of a sentence", "imei 490154203237518.", "imei <imei>."},
+            {"IMEI after an underscore", "imei_490154203237518 x", "imei_<imei> x"},
             {"IMEI alone", "imei 490154203237518 ok", "imei <imei> ok"},
             {"IMEI with software version", "id 3534560912345678", "id <imei>"},
             {"IMSI by operator", "sub 286011234567890,", "sub <imsi>,"},
@@ -46,9 +48,22 @@ public class CleanerTest {
             {"coordinates", "last location=Location[gps 41.012345,28.976543 hAcc=5]", "last location=Location[gps <place> hAcc=5]"},
             {"latitude", "latitude=41.01234, longitude=28.97654", "latitude=<place>, longitude=<place>"},
             {"IPv6", "addr 2a02:e0:1234:5678:9abc:def0:1234:5678/64", "addr 2a02:e0:<ip6>/64"},
+            {"address with a Wi-Fi name after it", "PasspointManager: ANQP entry not found for: aa:bb:cc:11:22:33:<Some Net>", "PasspointManager: ANQP entry not found for: aa:bb:cc:xx:xx:xx:<wifi-name>"},
+            {"address with a bare name after it", "ANQP aa:bb:cc:11:22:33:Cafe_5G", "ANQP aa:bb:cc:xx:xx:xx:Cafe_5G"},
+            {"address with an index after it", "icon : aa:bb:cc:11:22:33:0_1", "icon : aa:bb:cc:xx:xx:xx:0_1"},
+            {"labelled addresses", "EAPOL-2 RX: SA:aa:bb:cc:11:22:33 DA:dd:ee:ff:44:55:66 id", "EAPOL-2 RX: SA:aa:bb:cc:xx:xx:xx DA:dd:ee:ff:xx:xx:xx id"},
+            {"address after a word that ends in hex letters", "iface:aa:bb:cc:11:22:33", "iface:aa:bb:cc:xx:xx:xx"},
+            {"home phone number", "sms from 05321234567, 3", "sms from <phone-number>, 3"},
+            {"phone number with gaps", "call +90 532 123 45 67 now", "call <phone-number> now"},
+            {"home phone number with gaps", "call 0532 123 45 67 now", "call <phone-number> now"},
+            {"US phone number", "call (555) 123-4567 now", "call <phone-number> now"},
+            {"phone link", "data=tel:05321234567 act", "data=tel:<phone-number> act"},
+            {"half hidden phone link", "handle=tel:532*****567, x", "handle=tel:<phone-number>, x"},
+            {"encoded phone link", "tel:%2B905321234567", "tel:<phone-number>"},
+            {"phone number in JSON", "{\"name\":\"x\",\"number\":\"5321234567\",\"a\":1}", "{\"name\":\"x\",\"number\":\"<phone-number>\",\"a\":1}"},
+            {"phone number after =", "smsc=+905321234567", "smsc=<phone-number>"},
             {"caller", "mCallIncomingNumber=05321234567 x", "mCallIncomingNumber=<number> x"},
         };
-        gone[7][1] = "imei=490154203237518)"; gone[7][2] = "imei=<imei>)";
         for (String[] g : gone) eq("removed: " + g[0], c.clean(g[1]), g[2]);
         String[] kept = {
             "package: com.example.Home 5G.app",
@@ -59,7 +74,9 @@ public class CleanerTest {
             "12-23 00:02:45.123  1000  2000 I tag: time 10:20:30:40",
             "BSSID: 02:00:00:00:00:00, MAC: 00:00:00:00:00:00", "SSID: <unknown ssid>, SSID: null",
             "fingerprint AA:BB:CC:11:22:33:11:22:33", "inet 192.168.1.20/24 fe80::1", "scale=1.234, y=0.500",
-            "rate +1234567 delta", "imsi=null", "avg10=7.74 total=225656860"};
+            "rate +1234567 delta", "RILJ: [0123]> OEM_HOOK_RAW[0512345678] [PHONE0]", "LOAD:0_1234567,1_490154203237518", "AID={00:A4:04:00:07:D2:76:00:00:85:01}", "da:39:a3:ee:5e:6b:4b:0d",
+            "[    0.123456] cpu 0123: 100 200 300 400", "size 0012345678 next", "12-23 00:02:45.123 01234 05678 I x: 10 20", "offset +12 345 67",
+            "uid 10123 0 100 200 300 40 50", "imsi=null", "avg10=7.74 total=225656860"};
         for (String k : kept) eq("kept: " + k, c.clean(k), k);
 
         eq("warning W", Cleaner.logWarning("12-23 00:02:45.123  1000  2000 W ActivityManager: slow"), true);

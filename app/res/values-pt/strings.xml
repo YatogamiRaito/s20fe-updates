@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Reinícios inesperados nos últimos 7 dias: %1$d (%2$s) (KP = falha do kernel, DP = watchdog, SP = perda súbita de energia, WP = reinício a quente, TP = calor)</string>
     <string name="card_report">Relatório de problema</string>
     <string name="rp_intro">Guarda tudo o que o telefone sabe sobre um problema num ficheiro que nos pode enviar, por exemplo pelo Telegram. Não altera nenhuma definição.</string>
-    <string name="rp_privacy">Números de série, IMEI, endereços de e-mail, números de telefone e nomes de Wi-Fi são removidos. Os nomes das aplicações e parte do que elas escrevem no registo ficam no ficheiro: envie-o por mensagem privada, não num grupo público.</string>
+    <string name="rp_privacy">Números de série, IMEI, endereços de e-mail, números de telefone e nomes de Wi-Fi são removidos. São reconhecidos pelo formato, por isso algum pode escapar. Os nomes das aplicações e parte do que elas escrevem no registo ficam no ficheiro: envie-o por mensagem privada, não num grupo público.</string>
     <string name="rp_access_root">Acesso root: o relatório é completo</string>
     <string name="rp_access_rom">Sem acesso root: o Android pede acesso aos registos e ao relatório de erros. Toque em Permitir.</string>
     <string name="rp_access_none">Sem acesso root: a maioria dos registos vai faltar. Permita o Raito Kernel no BakaSU e volte aqui.</string>

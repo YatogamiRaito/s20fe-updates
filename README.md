@@ -114,8 +114,10 @@ service dumps and Android's own bug report (Android asks the user for the log an
 logs are missing and the page says so.
 
 Every line goes through `Cleaner` before it is stored: serial numbers, IMEI, SIM numbers, e-mail addresses, phone
-numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. App names
-and whatever apps write to the log stay, so a report is still private. Nothing is sent by the app itself.
+numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. They are
+found by their shape: a phone number is recognised by its country code, its leading 0 or the field it stands in, so a bare
+number without any of these stays. App names and whatever apps write to the log stay too, so a report is still private.
+Nothing is sent by the app itself.
 
 ## Build
 

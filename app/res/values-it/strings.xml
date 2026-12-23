@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Riavvii imprevisti negli ultimi 7 giorni: %1$d (%2$s) (KP = crash del kernel, DP = watchdog, SP = perdita improvvisa di alimentazione, WP = riavvio a caldo, TP = calore)</string>
     <string name="card_report">Segnalazione problema</string>
     <string name="rp_intro">Salva tutto ciò che il telefono sa di un problema in un file che puoi inviarci, per esempio su Telegram. Non cambia alcuna impostazione.</string>
-    <string name="rp_privacy">Numeri di serie, IMEI, indirizzi e-mail, numeri di telefono e nomi Wi-Fi vengono rimossi. I nomi delle app e parte di ciò che scrivono nel registro restano nel file: invialo in un messaggio privato, non in un gruppo pubblico.</string>
+    <string name="rp_privacy">Numeri di serie, IMEI, indirizzi e-mail, numeri di telefono e nomi Wi-Fi vengono rimossi. Vengono riconosciuti dalla forma, quindi qualcuno può sfuggire. I nomi delle app e parte di ciò che scrivono nel registro restano nel file: invialo in un messaggio privato, non in un gruppo pubblico.</string>
     <string name="rp_access_root">Accesso root: la segnalazione è completa</string>
     <string name="rp_access_rom">Nessun accesso root: Android chiede l\'accesso ai registri e alla segnalazione di bug. Tocca Consenti.</string>
     <string name="rp_access_none">Nessun accesso root: mancherà la maggior parte dei registri. Consenti Raito Kernel in BakaSU, poi torna qui.</string>

@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Redémarrages inattendus des 7 derniers jours : %1$d (%2$s) (KP = plantage du noyau, DP = watchdog, SP = coupure d\'alimentation, WP = redémarrage à chaud, TP = chaleur)</string>
     <string name="card_report">Rapport de problème</string>
     <string name="rp_intro">Enregistre tout ce que le téléphone sait d\'un problème dans un fichier que vous pouvez nous envoyer, par exemple sur Telegram. Aucun réglage n\'est modifié.</string>
-    <string name="rp_privacy">Les numéros de série, l\'IMEI, les adresses e-mail, les numéros de téléphone et les noms Wi-Fi sont supprimés. Les noms des applications et certaines données qu\'elles écrivent dans le journal restent dans le fichier : envoyez-le en message privé, pas dans un groupe public.</string>
+    <string name="rp_privacy">Les numéros de série, l\'IMEI, les adresses e-mail, les numéros de téléphone et les noms Wi-Fi sont supprimés. Ils sont reconnus à leur forme, l\'un d\'eux peut donc passer inaperçu. Les noms des applications et certaines données qu\'elles écrivent dans le journal restent dans le fichier : envoyez-le en message privé, pas dans un groupe public.</string>
     <string name="rp_access_root">Accès root : le rapport est complet</string>
     <string name="rp_access_rom">Pas d\'accès root : Android demande l\'accès aux journaux et au rapport de bug. Touchez Autoriser.</string>
     <string name="rp_access_none">Pas d\'accès root : la plupart des journaux manqueront. Autorisez Raito Kernel dans BakaSU, puis revenez ici.</string>

@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Son 7 günde beklenmeyen yeniden başlamalar: %1$d (%2$s) (KP = çekirdek çökmesi, DP = bekçi, SP = ani güç kaybı, WP = sıcak sıfırlama, TP = ısı)</string>
     <string name="card_report">Sorun kaydı</string>
     <string name="rp_intro">Telefonun bir sorun hakkında bildiği her şeyi, bize örneğin Telegram\'dan gönderebileceğin tek bir dosyaya kaydeder. Hiçbir ayarı değiştirmez.</string>
-    <string name="rp_privacy">Seri numaraları, IMEI, e-posta adresleri, telefon numaraları ve Wi-Fi adları silinir. Uygulama adları ve uygulamaların günlüğe yazdığı bazı bilgiler dosyada kalır: herkese açık gruba değil, özel mesajla gönder.</string>
+    <string name="rp_privacy">Seri numaraları, IMEI, e-posta adresleri, telefon numaraları ve Wi-Fi adları silinir. Bunlar biçimlerinden tanınır, gözden kaçan olabilir. Uygulama adları ve uygulamaların günlüğe yazdığı bazı bilgiler dosyada kalır: herkese açık gruba değil, özel mesajla gönder.</string>
     <string name="rp_access_root">Root izni var: kayıt tam ayrıntılı olur</string>
     <string name="rp_access_rom">Root izni yok: Android günlüklere ve hata raporuna erişim için izin ister. İzin ver\'e dokun.</string>
     <string name="rp_access_none">Root izni yok: günlüklerin çoğu eksik kalır. BakaSU\'da Raito Kernel\'e izin ver, sonra buraya dön.</string>

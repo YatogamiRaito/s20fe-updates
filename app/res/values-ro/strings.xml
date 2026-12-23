@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Reporniri neașteptate în ultimele 7 zile: %1$d (%2$s) (KP = blocare kernel, DP = watchdog, SP = pierdere bruscă de alimentare, WP = resetare la cald, TP = căldură)</string>
     <string name="card_report">Raport de problemă</string>
     <string name="rp_intro">Salvează tot ce știe telefonul despre o problemă într-un fișier pe care ni-l poți trimite, de exemplu pe Telegram. Nu schimbă nicio setare.</string>
-    <string name="rp_privacy">Numerele de serie, IMEI, adresele de e-mail, numerele de telefon și numele Wi-Fi sunt eliminate. Numele aplicațiilor și o parte din ce scriu ele în jurnal rămân în fișier: trimite-l în mesaj privat, nu într-un grup public.</string>
+    <string name="rp_privacy">Numerele de serie, IMEI, adresele de e-mail, numerele de telefon și numele Wi-Fi sunt eliminate. Sunt recunoscute după formă, așa că unul poate scăpa. Numele aplicațiilor și o parte din ce scriu ele în jurnal rămân în fișier: trimite-l în mesaj privat, nu într-un grup public.</string>
     <string name="rp_access_root">Acces root: raportul este complet</string>
     <string name="rp_access_rom">Fără acces root: Android cere acces la jurnale și la raportul de erori. Atinge Permite.</string>
     <string name="rp_access_none">Fără acces root: majoritatea jurnalelor vor lipsi. Permite Raito Kernel în BakaSU, apoi revino aici.</string>

@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Khởi động lại bất ngờ trong 7 ngày qua: %1$d (%2$s) (KP = lỗi kernel, DP = watchdog, SP = mất nguồn đột ngột, WP = khởi động lại nóng, TP = quá nhiệt)</string>
     <string name="card_report">Báo cáo sự cố</string>
     <string name="rp_intro">Lưu mọi thứ điện thoại biết về sự cố vào một tệp để bạn gửi cho chúng tôi, ví dụ qua Telegram. Không thay đổi cài đặt nào.</string>
-    <string name="rp_privacy">Số sê-ri, IMEI, địa chỉ email, số điện thoại và tên Wi-Fi được xóa. Tên ứng dụng và một phần nội dung ứng dụng ghi vào nhật ký vẫn còn trong tệp: hãy gửi bằng tin nhắn riêng, không gửi vào nhóm công khai.</string>
+    <string name="rp_privacy">Số sê-ri, IMEI, địa chỉ email, số điện thoại và tên Wi-Fi được xóa. Chúng được nhận ra theo dạng, nên có thể sót. Tên ứng dụng và một phần nội dung ứng dụng ghi vào nhật ký vẫn còn trong tệp: hãy gửi bằng tin nhắn riêng, không gửi vào nhóm công khai.</string>
     <string name="rp_access_root">Có quyền root: báo cáo đầy đủ</string>
     <string name="rp_access_rom">Không có quyền root: Android sẽ hỏi quyền truy cập nhật ký và báo cáo lỗi. Hãy chạm Cho phép.</string>
     <string name="rp_access_none">Không có quyền root: phần lớn nhật ký sẽ thiếu. Hãy cho phép Raito Kernel trong BakaSU rồi quay lại đây.</string>

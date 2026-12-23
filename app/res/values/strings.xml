@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Unexpected restarts in the last 7 days: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = sudden power loss, WP = warm reset, TP = heat)</string>
     <string name="card_report">Problem report</string>
     <string name="rp_intro">Saves what the phone knows about a problem into one file that you can send us, for example on Telegram. It changes no settings.</string>
-    <string name="rp_privacy">Serial numbers, IMEI, e-mail addresses, phone numbers and Wi-Fi names are removed. App names and some of what apps write to the log stay in the file: send it in a private message, not in a public group.</string>
+    <string name="rp_privacy">Serial numbers, IMEI, e-mail addresses, phone numbers and Wi-Fi names are removed. They are found by their shape, so one can slip through. App names and some of what apps write to the log stay in the file: send it in a private message, not in a public group.</string>
     <string name="rp_access_root">Root access: the report has full detail</string>
     <string name="rp_access_rom">No root access: Android asks you to allow access to the logs and the bug report. Tap Allow.</string>
     <string name="rp_access_none">No root access: most logs will be missing. Allow Raito Kernel in BakaSU, then come back here.</string>

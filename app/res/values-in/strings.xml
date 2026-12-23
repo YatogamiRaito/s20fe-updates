@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Mulai ulang tak terduga dalam 7 hari terakhir: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = daya hilang mendadak, WP = reset hangat, TP = panas)</string>
     <string name="card_report">Laporan masalah</string>
     <string name="rp_intro">Menyimpan semua yang diketahui ponsel tentang suatu masalah ke satu file yang bisa Anda kirim kepada kami, misalnya lewat Telegram. Tidak ada setelan yang diubah.</string>
-    <string name="rp_privacy">Nomor seri, IMEI, alamat email, nomor telepon, dan nama Wi-Fi dihapus. Nama aplikasi dan sebagian yang ditulis aplikasi ke log tetap ada di file: kirim lewat pesan pribadi, bukan di grup publik.</string>
+    <string name="rp_privacy">Nomor seri, IMEI, alamat email, nomor telepon, dan nama Wi-Fi dihapus. Semuanya dikenali dari bentuknya, jadi ada yang bisa terlewat. Nama aplikasi dan sebagian yang ditulis aplikasi ke log tetap ada di file: kirim lewat pesan pribadi, bukan di grup publik.</string>
     <string name="rp_access_root">Akses root: laporan lengkap</string>
     <string name="rp_access_rom">Tanpa akses root: Android meminta izin untuk log dan laporan bug. Ketuk Izinkan.</string>
     <string name="rp_access_none">Tanpa akses root: sebagian besar log tidak akan ada. Izinkan Raito Kernel di BakaSU, lalu kembali ke sini.</string>

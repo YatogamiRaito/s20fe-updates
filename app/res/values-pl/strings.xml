@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Nieoczekiwane restarty w ostatnich 7 dniach: %1$d (%2$s) (KP = awaria jądra, DP = watchdog, SP = nagła utrata zasilania, WP = gorący reset, TP = przegrzanie)</string>
     <string name="card_report">Raport o problemie</string>
     <string name="rp_intro">Zapisuje wszystko, co telefon wie o problemie, w jednym pliku, który możesz nam wysłać, na przykład przez Telegram. Nie zmienia żadnych ustawień.</string>
-    <string name="rp_privacy">Numery seryjne, IMEI, adresy e-mail, numery telefonów i nazwy Wi-Fi są usuwane. Nazwy aplikacji i część tego, co zapisują w dzienniku, zostają w pliku: wyślij go w prywatnej wiadomości, nie na publicznej grupie.</string>
+    <string name="rp_privacy">Numery seryjne, IMEI, adresy e-mail, numery telefonów i nazwy Wi-Fi są usuwane. Są rozpoznawane po kształcie, więc coś może zostać pominięte. Nazwy aplikacji i część tego, co zapisują w dzienniku, zostają w pliku: wyślij go w prywatnej wiadomości, nie na publicznej grupie.</string>
     <string name="rp_access_root">Dostęp root: raport jest pełny</string>
     <string name="rp_access_rom">Brak dostępu root: Android poprosi o dostęp do dzienników i raportu o błędach. Dotknij Zezwól.</string>
     <string name="rp_access_none">Brak dostępu root: zabraknie większości dzienników. Zezwól aplikacji Raito Kernel w BakaSU i wróć tutaj.</string>

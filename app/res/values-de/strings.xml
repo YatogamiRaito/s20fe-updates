@@ -100,7 +100,7 @@
     <string name="hc_boots_bad">Unerwartete Neustarts in den letzten 7 Tagen: %1$d (%2$s) (KP = Kernel-Absturz, DP = Watchdog, SP = plötzlicher Stromverlust, WP = Warmstart, TP = Hitze)</string>
     <string name="card_report">Problembericht</string>
     <string name="rp_intro">Speichert alles, was das Telefon über ein Problem weiß, in einer Datei, die du uns zum Beispiel über Telegram senden kannst. Es ändert keine Einstellungen.</string>
-    <string name="rp_privacy">Seriennummern, IMEI, E-Mail-Adressen, Telefonnummern und WLAN-Namen werden entfernt. App-Namen und manches, was Apps ins Protokoll schreiben, bleiben in der Datei: Sende sie als private Nachricht, nicht in eine öffentliche Gruppe.</string>
+    <string name="rp_privacy">Seriennummern, IMEI, E-Mail-Adressen, Telefonnummern und WLAN-Namen werden entfernt. Sie werden an ihrer Form erkannt, einzelne können übersehen werden. App-Namen und manches, was Apps ins Protokoll schreiben, bleiben in der Datei: Sende sie als private Nachricht, nicht in eine öffentliche Gruppe.</string>
     <string name="rp_access_root">Root-Zugriff: Der Bericht ist vollständig</string>
     <string name="rp_access_rom">Kein Root-Zugriff: Android fragt nach dem Zugriff auf die Protokolle und den Fehlerbericht. Tippe auf Zulassen.</string>
     <string name="rp_access_none">Kein Root-Zugriff: Die meisten Protokolle fehlen. Erlaube Raito Kernel in BakaSU und komm dann hierher zurück.</string>
