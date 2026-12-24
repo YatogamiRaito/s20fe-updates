@@ -191,6 +191,9 @@ final class Cleaner {
         return "VDIWEFS".indexOf(c) >= 0 ? c : 0;
     }
 
+    /** The first line of a dropbox record with the end of an earlier start's kernel log. */
+    static boolean lastKernelLog(String l) { return l.contains(" SYSTEM_LAST_KMSG") && l.matches("\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d SYSTEM_LAST_KMSG.*"); }
+
     static boolean logWarning(String l) { char c = level(l); return c == 'W' || c == 'E' || c == 'F'; }
 
     /** The tag of a threadtime line that level() accepted. */

@@ -9,8 +9,9 @@
  *            records of the restart. Run when the app is opened.
  *
  * All reading is done by assets/collect.sh, through su when root is allowed and as this app otherwise. Without root,
- * a ROM that grants READ_LOGS and DUMP gives the Android log (Android asks the user) and, at the end, Android's own
- * bug report, which has the kernel log. Every line goes through Cleaner before it is stored.
+ * a ROM that grants READ_LOGS and DUMP gives the Android log (Android asks the user), the end of the kernel log of
+ * earlier starts (dropbox) and, at the end, Android's own bug report, which has the kernel log. Every line goes through
+ * Cleaner before it is stored.
  *
  * Copyright (C) 2026 YatogamiRaito. GPL-2.0-or-later.
  */
@@ -66,6 +67,8 @@ public class ReportService extends Service {
     static final int IDLE = 0, PREPARING = 1, RECORDING = 2, FINISHING = 3;
     static final int MAX_MINUTES = 60, KEEP = 3;
     static final long NEED_FREE = 600L << 20, STREAM_MAX = 400L << 20;
+    /** How collect.sh begins the text it writes in place of a kernel log it may not read. */
+    static final String NO_KERNEL_LOG = "No kernel log:";
     static final int NOTE_RUN = 1, NOTE_DONE = 2;
 
     // what the card shows; written by the worker, read by the activity
@@ -414,6 +417,7 @@ public class ReportService extends Service {
         String from = meta.get("window_start"), to = meta.getOrDefault("window_end", "99");
         Map<String, int[]> tags = new HashMap<>();        // tag -> {all, inside the recording}
         int[] n = new int[4];
+        boolean noKernel = false;
         File log = new File(work, "2-logs/logcat.txt"), kernel = new File(work, "2-logs/kernel.txt");
         if (log.isFile()) try (BufferedReader in = reader(new FileInputStream(log)); Writer w = open("2-logs/logcat-warnings.txt")) {
             for (String l; (l = in.readLine()) != null; ) {
@@ -430,12 +434,23 @@ public class ReportService extends Service {
         }
         if (kernel.isFile()) try (BufferedReader in = reader(new FileInputStream(kernel)); Writer w = open("2-logs/kernel-warnings.txt")) {
             for (String l; (l = in.readLine()) != null; ) {
+                if (l.startsWith(NO_KERNEL_LOG)) noKernel = true;
+                if (noKernel) { w.write(l); w.write('\n'); continue; }       // the reason, in both files
                 n[2]++;
                 if (!Cleaner.kernelWarning(l)) continue;
                 n[3]++;
                 w.write(l);
                 w.write('\n');
             }
+        }
+        String kernelLog = n[2] + " lines, " + n[3] + " warnings and errors";
+        if (noKernel) {
+            int old = 0;
+            File box = new File(work, "5-history/dropbox.txt");
+            if (box.isFile()) try (BufferedReader in = reader(new FileInputStream(box))) {
+                for (String l; (l = in.readLine()) != null; ) if (Cleaner.lastKernelLog(l)) old++;
+            }
+            kernelLog = "not available without root" + (old == 0 ? "" : "; " + old + " records from earlier starts in 5-history/dropbox.txt");
         }
         String model = MainActivity.model();
         try (Writer w = open("0-summary.txt")) {
@@ -449,7 +464,7 @@ public class ReportService extends Service {
                 {"ROM", MainActivity.prop("ro.unica.version", "?")}, {"kernel", MainActivity.kernelRelease()},
                 {"memory", memTotal()}, {"app", appVersion()},
                 {"Android log", n[0] + " lines, " + n[1] + " warnings and errors"},
-                {"kernel log", n[2] + " lines, " + n[3] + " warnings and errors"}};
+                {"kernel log", kernelLog}};
             for (String[] h : head) if (h[1] != null) w.write(String.format(Locale.US, "%-20s %s\n", h[0] + ":", h[1]));
             w.write("\nThe logs also hold what the phone remembered from before this report was asked for.\n"
                     + "\"Permission denied\" in a part means it needs root; it does not mean there was nothing.\n");

@@ -6,7 +6,7 @@
 #   collect.sh history    crash, ANR, reboot and kernel records the phone still has
 #   collect.sh logcat     past + live Android log until stdin closes or gets a line
 #   collect.sh logcat-now past Android log only
-#   collect.sh kmsg       past + live kernel log until stdin closes or gets a line
+#   collect.sh kmsg       past + live kernel log until stdin closes or gets a line (root only)
 #   collect.sh sample     a measurement every 2 s until stdin closes or gets a line
 #   collect.sh secrets    "kind<TAB>value" lines: what the app must REMOVE from the report (never written to it)
 #
@@ -38,6 +38,14 @@ c() {
   done
 }
 d() { run "${3:-15}" "${2:-1024}" "dumpsys -t 12 $1"; }
+# Without root there is no kernel log: Android's seccomp filter kills dmesg inside an app, SELinux keeps /proc/kmsg and
+# /proc/last_kmsg from it, and logd holds no kernel lines on a user build. The report says so instead of staying empty.
+# ReportService knows the first line by its beginning.
+no_kernel_log() {
+  [ "$(id -u)" = 0 ] && return 1
+  echo "No kernel log: this report was made without root, and Android does not let an app read it."
+  echo "If the app may read them, 5-history/dropbox.txt has the last kernel lines of earlier starts (SYSTEM_LAST_KMSG)."
+}
 clock() { echo "clock: $(date '+%Y-%m-%d %H:%M:%S %z')  uptime: $(cat /proc/uptime 2>/dev/null)"; }
 
 phone() {
@@ -291,8 +299,8 @@ case "$1" in
   history) past ;;
   logcat) until_told logcat -b main,system,radio,events,crash -v threadtime ;;
   logcat-now) logcat -d -b main,system,radio,events,crash -v threadtime 2>&1 ;;
-  kmsg) until_told dmesg -w -r ;;
-  kmsg-now) dmesg -r 2>&1 ;;
+  kmsg) no_kernel_log || until_told dmesg -w -r ;;
+  kmsg-now) no_kernel_log || dmesg -r 2>&1 ;;
   sample) until_told sample ;;
   *) echo "usage: collect.sh secrets|phone|state [prefix]|history|logcat|logcat-now|kmsg|kmsg-now|sample" >&2; exit 2 ;;
 esac

@@ -151,7 +151,8 @@ The **Report** page makes one zip the user can send through Android's share shee
 `app/assets/collect.sh` does all the reading and changes nothing on the phone. With root allowed for the app it runs
 through `su` and sees everything. Without root, a ROM that carries the files in `rom/` gives the Android log, the
 service dumps and Android's own bug report (Android asks the user for the log and the bug report). Without either, most
-logs are missing and the page says so.
+logs are missing and the page says so. The running kernel log needs root: Android stops `dmesg` inside an app. Without
+root `2-logs/kernel.txt` says that, and the end of the kernel log of earlier starts is in `5-history/dropbox.txt`.
 
 Every line goes through `Cleaner` before it is stored: serial numbers, IMEI, SIM numbers, e-mail addresses, phone
 numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. They are
@@ -181,8 +182,8 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 `bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
 wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
 changing the recovery and returning to the previous kernel, the list tool, the signature/map checks and downloads of the
-app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, and
-how the health check counts the phone's starts.
+app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, what
+its collector writes with and without root, and how the health check counts the phone's starts.
 
 ## Security model
 

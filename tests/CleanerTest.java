@@ -88,6 +88,9 @@ public class CleanerTest {
         eq("kernel padded facility 254 (level 6)", Cleaner.kernelWarning(" 254     <14>[   51.7] init: x"), false);
         eq("kernel <11> (level 3)", Cleaner.kernelWarning("<11>[   51.7] init: x"), true);
         eq("kernel <6>", Cleaner.kernelWarning("<6>[   51.7] x"), false);
+        eq("dropbox kernel record", Cleaner.lastKernelLog("2026-12-22 00:53:24 SYSTEM_LAST_KMSG_-1_20261222_005324_NP (compressed text, 16483 bytes)"), true);
+        eq("another dropbox record", Cleaner.lastKernelLog("2026-12-22 00:53:24 SYSTEM_BOOT (text, 643 bytes)"), false);
+        eq("a mention is no dropbox record", Cleaner.lastKernelLog("Drop box contents: SYSTEM_LAST_KMSG"), false);
         if (fail > 0) { System.out.println(fail + " failed"); System.exit(1); }
     }
 }
