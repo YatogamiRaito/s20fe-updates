@@ -138,7 +138,7 @@ app and to confirm.
 The **Report** page makes one zip the user can send through Android's share sheet (Telegram, mail, ...):
 
 * **Save the log so far**: the phone (once, `1-phone/`), its full state now, the whole Android and kernel log it still
-  holds, and the crash, ANR, dropbox, tombstone and restart records.
+  holds, and the crash, ANR, dropbox, tombstone, restart and SELinux denial records.
 * **Record for 5 minutes / until I stop it** (at most 60 minutes): the full state before (`3-state-before/`), the logs
   while they are written plus a measurement every 2 seconds (`2-logs/`), the full state after (`4-state-after/`) and the
   same records (`5-history/`). The logs start with everything from before the recording. The recording goes on in the
@@ -154,8 +154,12 @@ service dumps and Android's own bug report (Android asks the user for the log an
 logs are missing and the page says so. The running kernel log needs root: Android stops `dmesg` inside an app. Without
 root `2-logs/kernel.txt` says that, and the end of the kernel log of earlier starts is in `5-history/dropbox.txt`.
 
+The kernel writes SELinux denials to `/proc/avc_msg` (`CONFIG_PROC_AVC`) and not to its log, so with root the report has
+them as `5-history/selinux-denials.txt`.
+
 Every line goes through `Cleaner` before it is stored: serial numbers, IMEI, SIM numbers, e-mail addresses, phone
-numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed. They are
+numbers, Wi-Fi names, the unique half of MAC addresses, coordinates and public IPv6 addresses are removed, and in SELinux
+denials the names of files in the user's storage and in the private folders of apps. They are
 found by their shape: a phone number is recognised by its country code, its leading 0 or the field it stands in, so a bare
 number without any of these stays. App names and whatever apps write to the log stay too, so a report is still private.
 Nothing is sent by the app itself.

@@ -3,7 +3,7 @@
 #
 #   collect.sh phone      what this phone is (written once per report)
 #   collect.sh state      the full state right now
-#   collect.sh history    crash, ANR, reboot and kernel records the phone still has
+#   collect.sh history    crash, ANR, reboot, kernel and SELinux records the phone still has
 #   collect.sh logcat     past + live Android log until stdin closes or gets a line
 #   collect.sh logcat-now past Android log only
 #   collect.sh kmsg       past + live kernel log until stdin closes or gets a line (root only)
@@ -245,6 +245,8 @@ past() {
     [ -f "$f" ] || continue
     out "history-pstore-${f##*/}.txt"; run 5 4096 "cat '$f'"
   done
+  # this kernel (CONFIG_PROC_AVC) writes SELinux denials here and not to the kernel log; a 256 KiB buffer, this start only
+  if [ -e /proc/avc_msg ]; then out history-selinux-denials.txt; clock; run 5 256 'cat /proc/avc_msg | tail -c 262144'; fi
   if [ -r /proc/last_kmsg ]; then out history-last-kmsg.txt; run 8 4096 'tail -c 4194304 /proc/last_kmsg'; fi
 }
 

@@ -62,6 +62,17 @@ public class CleanerTest {
             {"encoded phone link", "tel:%2B905321234567", "tel:<phone-number>"},
             {"phone number in JSON", "{\"name\":\"x\",\"number\":\"5321234567\",\"a\":1}", "{\"name\":\"x\",\"number\":\"<phone-number>\",\"a\":1}"},
             {"phone number after =", "smsc=+905321234567", "smsc=<phone-number>"},
+            {"file in the user's storage", "audit(1766500000.123:45): avc:  denied  { read } for  pid=812 comm=\"cat\" name=\"divorce.pdf\" dev=\"dm-55\" ino=9 scontext=u:r:shell:s0 tcontext=u:object_r:media_rw_data_file:s0 tclass=file permissive=0",
+                "audit(1766500000.123:45): avc:  denied  { read } for  pid=812 comm=\"cat\" name=\"<file-name>\" dev=\"dm-55\" ino=9 scontext=u:r:shell:s0 tcontext=u:object_r:media_rw_data_file:s0 tclass=file permissive=0"},
+            {"file name in hex", "avc:  denied  { read } for  name=416461202020435620E7E7 dev=\"dm-55\" tcontext=u:object_r:fuse:s0 tclass=file", "avc:  denied  { read } for  name=\"<file-name>\" dev=\"dm-55\" tcontext=u:object_r:fuse:s0 tclass=file"},
+            {"path in the user's storage", "avc:  denied  { open } for  path=\"/storage/emulated/0/Download/a/divorce.pdf\" tcontext=u:object_r:fuse:s0", "avc:  denied  { open } for  path=\"/storage/emulated/0/<file-name>\" tcontext=u:object_r:fuse:s0"},
+            {"path in hex", "avc:  denied  { open } for  path=2F73746F726167652F656D756C617465642F302F4D79204356 tcontext=u:object_r:fuse:s0", "avc:  denied  { open } for  path=\"/storage/emulated/0/<file-name>\" tcontext=u:object_r:fuse:s0"},
+            {"path on a memory card", "avc:  denied  { open } for  path=\"/mnt/media_rw/12AB-34CD/a.jpg\" tcontext=u:object_r:vfat:s0", "avc:  denied  { open } for  path=\"/mnt/media_rw/12AB-34CD/<file-name>\" tcontext=u:object_r:vfat:s0"},
+            {"private file of an app", "avc:  denied  { open } for  path=\"/data/user/0/com.chat/files/ada_905321234567.db\" tcontext=u:object_r:privapp_data_file:s0:c512,c768", "avc:  denied  { open } for  path=\"/data/user/0/com.chat/<file-name>\" tcontext=u:object_r:privapp_data_file:s0:c512,c768"},
+            {"path of a mislabelled file", "avc:  denied  { read } for  path=\"/data/media/0/x.jpg\" tcontext=u:object_r:unlabeled:s0", "avc:  denied  { read } for  path=\"/data/media/0/<file-name>\" tcontext=u:object_r:unlabeled:s0"},
+            {"record cut in a name, the next on the same line", "audit(1.2:3): avc:  denied  { read } for  comm=\"cat\" name=\"divorce paudit(1.3:4): avc:  denied  { read } for  name=\"sda\" tcontext=u:object_r:block_device:s0", "audit(1.2:3): avc:  denied  { read } for  comm=\"cat\" name=\"<file-name>\"audit(1.3:4): avc:  denied  { read } for  name=\"sda\" tcontext=u:object_r:block_device:s0"},
+            {"command line of a denial", "audit(1.2:3): proctitle=636174002F7364636172642F4D79204356", "audit(1.2:3): proctitle=\"cat /sdcard/<file-name>\""},
+            {"address hidden in hex", "avc:  denied  { read } for  comm=5220736F6D652E6F6E6540676D61696C2E636F6D name=\"sda\" tcontext=u:object_r:block_device:s0", "avc:  denied  { read } for  comm=\"R <email>\" name=\"sda\" tcontext=u:object_r:block_device:s0"},
             {"caller", "mCallIncomingNumber=05321234567 x", "mCallIncomingNumber=<number> x"},
         };
         for (String[] g : gone) eq("removed: " + g[0], c.clean(g[1]), g[2]);
@@ -76,6 +87,11 @@ public class CleanerTest {
             "fingerprint AA:BB:CC:11:22:33:11:22:33", "inet 192.168.1.20/24 fe80::1", "scale=1.234, y=0.500",
             "rate +1234567 delta", "RILJ: [0123]> OEM_HOOK_RAW[0512345678] [PHONE0]", "LOAD:0_1234567,1_490154203237518", "AID={00:A4:04:00:07:D2:76:00:00:85:01}", "da:39:a3:ee:5e:6b:4b:0d",
             "[    0.123456] cpu 0123: 100 200 300 400", "size 0012345678 next", "12-23 00:02:45.123 01234 05678 I x: 10 20", "offset +12 345 67",
+            "audit(1766500000.123:45): avc:  denied  { read } for  pid=812 comm=\"init\" name=\"max_freq\" dev=\"sysfs\" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0",
+            "avc:  denied  { open } for  path=\"/mnt/vendor/efs/imei/mps_code.dat\" tcontext=u:object_r:efs_file:s0", "avc:  denied  { search } for  name=\"/\" tcontext=u:object_r:media_rw_data_file:s0",
+            "avc:  denied  { execute } for  path=\"/data/app/~~x==/com.a-y==/lib/arm64/liba.so\" tcontext=u:object_r:apk_data_file:s0",
+            "avc:  denied  { find } for pid=9 uid=10365 name=ADB scontext=u:r:shell:s0 tcontext=u:object_r:default_android_service:s0 tclass=service_manager permissive=0",
+            "avc:  denied  { find } for interface=android.hardware.nfc::INfc sid=u:r:shell:s0 pid=9 tcontext=u:object_r:hal_nfc_hwservice:s0 tclass=hwservice_manager", "open name=\"My File.pdf\"",
             "uid 10123 0 100 200 300 40 50", "imsi=null", "avg10=7.74 total=225656860"};
         for (String k : kept) eq("kept: " + k, c.clean(k), k);
 

@@ -1,8 +1,9 @@
 /*
  * Removes what identifies a person or a phone from the text of a problem report, line by line, before anything is
  * stored: serial numbers, IMEI and SIM numbers, e-mail addresses, phone numbers, the unique half of MAC addresses,
- * Wi-Fi names, the phone's own name, coordinates and public IPv6 addresses. A phone number is recognised by a country
- * code, a leading 0 or the field it stands in; bare digits without any of these stay, as they could be anything.
+ * Wi-Fi names, the phone's own name, coordinates, public IPv6 addresses and, in SELinux denials, the names of the
+ * user's and the apps' files. A phone number is recognised by a country code, a leading 0 or the field it stands in;
+ * bare digits without any of these stay, as they could be anything.
  *
  * Logs are full of numbers that only look personal (pointers, nanosecond clocks, "camera.provider@2.4.so"), and
  * those are what a report is for; every rule is as narrow as it can be. Pure Java, tested on a PC (tests/).
@@ -11,6 +12,7 @@
  */
 package io.github.yatogamiraito.s20feupdates;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -36,6 +38,15 @@ final class Cleaner {
     static final Pattern PLACE = Pattern.compile("(?i)(location\\[\\w+ |\\blat(?:itude)?\"? ?[=:] ?|\\b(?:lon|lng|long)(?:itude)?\"? ?[=:] ?)-?\\d{1,3}\\.\\d{3,}(,-?\\d{1,3}\\.\\d{3,})?");
     static final Pattern IP6 = Pattern.compile("(?<![0-9A-Za-z:.])([23][0-9A-Fa-f]{3}:[0-9A-Fa-f]{1,4}):[0-9A-Fa-f:]*[0-9A-Fa-f](?![0-9A-Za-z:])");
     static final Pattern CALLER = Pattern.compile("((?:mCallIncomingNumber|mLine1Number|mVoiceMailNumber|incomingNumber|msisdn|subscriberId|iccId|imsi) ?[=:] ?)(?!null|\\{|\\[)[^\\s,}\\]]+", Pattern.CASE_INSENSITIVE);
+
+    /** The kernel writes a value with a space, a quote or a non-ASCII letter in it as bare hex. */
+    static final Pattern AUDIT_HEX = Pattern.compile("(?<![\\w-])(name|path|cwd|exe|comm|ocomm|proctitle)=([0-9A-F]{2,})(?=\\s|$)");
+    static final Pattern AUDIT_FILE = Pattern.compile("(?<![\\w-])(name|path|cwd|exe|proctitle)=\"([^\"]*)(?:\"|$)");
+    static final Pattern AUDIT_TYPE = Pattern.compile("(?<!\\w)(?:tcontext|obj)=\\w+:\\w+:(\\w+)");
+    /** What the user's storage and the private files of apps are labelled. */
+    static final Pattern USER_TYPE = Pattern.compile("\\w*app_(?:exec_)?data_file\\w*|sdk_sandbox_data_file|shell_data_file|media_\\w*|mnt_\\w*|fuse\\w*|\\w*sdcard\\w*|\\w*fat|ntfs\\w*");
+    static final Pattern USER_PATH = Pattern.compile("((?:/storage/(?:emulated/\\d+|self/primary|[^/]+)|/sdcard|/mnt/(?!vendor/|product/)[^/]+/(?:\\d+/)?[^/]+(?:/\\d+)?"
+            + "|/data/media/\\d+|/data/(?:data|user(?:_de)?/\\d+)/[^/]+)/).+");
 
     private final List<String[]> exact = new ArrayList<>();     // value, replacement
     private final List<String> wifi = new ArrayList<>();        // known Wi-Fi names
@@ -63,6 +74,7 @@ final class Cleaner {
     }
 
     String clean(String s) {
+        if (s.contains("avc:") || s.contains("audit(")) s = audit(s);      // first: it makes hidden text readable for the rest
         for (String[] e : exact) if (s.contains(e[0])) s = s.replace(e[0], e[1]);
         // a Wi-Fi name can be an ordinary word: in quotes it is replaced everywhere, bare only in lines about Wi-Fi
         if (s.indexOf('"') >= 0) for (String w : wifi) if (s.contains(w)) s = s.replace("\"" + w + "\"", "\"<wifi-name>\"").replace("\"" + w + "\\\"", "\"<wifi-name>\\\"");
@@ -95,6 +107,43 @@ final class Cleaner {
     private static boolean any(String s, String... words) {
         for (String w : words) if (s.contains(w)) return true;
         return false;
+    }
+
+    /**
+     * SELinux denials and the other audit records: decodes the hex values and takes out the names of files that are the
+     * user's or an app's own. The storage or the app they are in stays, and so does everything about system files.
+     */
+    static String audit(String s) {
+        StringBuilder all = new StringBuilder();
+        // a record the kernel had to cut loses its line end: the next one follows on the same line
+        for (String r : s.split("(?=audit\\()")) {
+            Matcher m = AUDIT_HEX.matcher(r);
+            StringBuilder b = new StringBuilder();
+            int from = 0;
+            // servicemanager's own denials name a service, never in hex
+            if (!r.contains("service_manager")) for (; m.find(); from = m.end()) b.append(r, from, m.start()).append(m.group(1)).append("=\"").append(unhex(m.group(2))).append('"');
+            r = b.append(r, from, r.length()).toString();
+            Matcher t = AUDIT_TYPE.matcher(r);
+            boolean user = !t.find() || USER_TYPE.matcher(t.group(1)).matches();     // cut before the label: could be anything
+            m = AUDIT_FILE.matcher(r);
+            b = new StringBuilder();
+            for (from = 0; m.find(); from = m.end()) {
+                String k = m.group(1), v = m.group(2), c = USER_PATH.matcher(v).replaceFirst("$1<file-name>");
+                if (user && c.equals(v) && !v.equals("/") && (k.equals("name") || k.equals("path"))) c = "<file-name>";
+                b.append(r, from, m.start()).append(k).append("=\"").append(c).append('"');
+            }
+            all.append(b).append(r, from, r.length());
+        }
+        return all.toString();
+    }
+
+    private static String unhex(String h) {
+        byte[] d = new byte[h.length() / 2];
+        for (int i = 0; i < d.length; i++) {
+            int c = Integer.parseInt(h.substring(2 * i, 2 * i + 2), 16);
+            d[i] = (byte) (c < 0x20 || c == 0x7f ? ' ' : c == '"' ? '\'' : c);
+        }
+        return new String(d, StandardCharsets.UTF_8);
     }
 
     static String emails(String s) {
