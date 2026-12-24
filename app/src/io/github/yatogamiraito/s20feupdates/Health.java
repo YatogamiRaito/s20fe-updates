@@ -25,11 +25,8 @@ import android.widget.TextView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 final class Health {
@@ -38,9 +35,6 @@ final class Health {
     /** The 5G model files (SM-G781B, SM-G7810, SM-G781N) init.r8q.variant.rc bind-mounts over the SM-G780G ones: 8 audio, 10 camera, 12 IPA. */
     static final String AUDIO_DIR = "/vendor/etc/audconf/OPEN/";
     static final int AUDIO_FILES = 8;
-    /** Samsung reset reasons (/proc/reset_reason) that mean the phone did not restart on purpose: kernel panic,
-     *  watchdog, sudden power loss, warm reset, heat. */
-    static final Pattern UNEXPECTED = Pattern.compile("^(KP|DP|SP|WP|TP)ON$");
     static final Pattern OUR_KERNEL = Pattern.compile("^4\\.19\\.\\d+-cip\\d+-.*-g[0-9a-f]{12}.*");
 
     final MainActivity a;
@@ -136,30 +130,14 @@ final class Health {
             else if (deltas == 0) row(0, a.getString(R.string.hc_deltas_none));
             else row(3, a.getString(R.string.hc_deltas_some, deltas));
 
-            // 5. starts: "<boot id> <bootloader reason> <date>", or "-" for a start that never finished
-            List<String> reasons = new ArrayList<>();
-            SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
-            long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
-            String myId = myBoot.contains("-") ? myBoot.substring(0, myBoot.indexOf('-')) : myBoot;
-            int unfinished = 0;
-            boolean inBoots = false;
-            for (String l : report.split("\n")) {
-                if (l.startsWith("boots")) { inBoots = true; continue; }
-                if (inBoots && !l.startsWith("  ")) inBoots = false;
-                if (!inBoots) continue;
-                String[] p = l.trim().split(" ", 3);
-                if (p.length < 3) continue;
-                if (p[2].equals("-")) { if (!p[0].equals(myId)) unfinished++; continue; }
-                try {
-                    Date d = f.parse(p[2]);
-                    if (d != null && d.getTime() >= weekAgo) reasons.add(p[1]);
-                } catch (Throwable e) { Log.i(MainActivity.TAG, "boot line: " + l); }
-            }
-            if (!reasons.isEmpty()) row(3, a.getString(R.string.hc_boots, reasons.size(), summarize(reasons)));
+            // 5. starts; the report's own boot id also covers a phone where ours cannot be read
+            Starts st = Starts.read(report, fresh ? repBoot : myBoot, System.currentTimeMillis() - 7L * 24 * 3600 * 1000);
+            if (!st.reasons.isEmpty()) row(3, a.getString(R.string.hc_boots, st.reasons.size(), summarize(st.reasons)));
             List<String> bad = new ArrayList<>();
-            for (String x : reasons) if (UNEXPECTED.matcher(x).matches()) bad.add(x);
+            for (String x : st.reasons) if (Starts.UNEXPECTED.matcher(x).matches()) bad.add(x);
             if (!bad.isEmpty()) row(1, a.getString(R.string.hc_boots_bad, bad.size(), summarize(bad)));
-            if (unfinished > 0) row(1, a.getString(R.string.hc_boots_unfinished, unfinished));
+            if (st.unfinished > 0) row(1, a.getString(R.string.hc_boots_unfinished, st.unfinished));
+            if (st.unknown > 0) row(3, a.getString(R.string.hc_boots_unknown, st.unknown));
 
             boolean resetOn = report.contains("acdb_reset_enabled: 1");
             repairBtn.setVisibility(resetOn && REQUEST.getParentFile() != null && REQUEST.getParentFile().canWrite() ? View.VISIBLE : View.GONE);

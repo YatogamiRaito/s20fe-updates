@@ -111,6 +111,7 @@
     <string name="status_repair_restart">Restartování kvůli opravě…</string>
     <string name="hc_deltas_unreadable">Uložené změny kalibrace zvuku nelze zkontrolovat</string>
     <string name="hc_boots_unfinished">Nedokončená spuštění: %1$d (telefon se při startu restartoval nebo zamrzl)</string>
+    <string name="hc_boots_unknown">Spuštění bez času dokončení: %1$d (není známo, zda se dokončila)</string>
     <string name="hc_boots_bad">Nečekané restarty za posledních 7 dní: %1$d (%2$s) (KP = pád jádra, DP = watchdog, SP = náhlá ztráta napájení, WP = teplý reset, TP = přehřátí)</string>
     <string name="card_report">Hlášení problému</string>
     <string name="rp_intro">Uloží vše, co telefon o problému ví, do jednoho souboru, který nám můžete poslat, například přes Telegram. Nemění žádná nastavení.</string>

@@ -181,7 +181,8 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 `bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
 wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
 changing the recovery and returning to the previous kernel, the list tool, the signature/map checks and downloads of the
-app (a server that breaks off, ignores ranges or sends the wrong part), and what the problem report removes and keeps.
+app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, and
+how the health check counts the phone's starts.
 
 ## Security model
 

@@ -111,6 +111,7 @@
     <string name="status_repair_restart">Restarting to repair…</string>
     <string name="hc_deltas_unreadable">Cannot check the saved audio calibration changes</string>
     <string name="hc_boots_unfinished">Starts that never finished: %1$d (the phone restarted or froze while starting)</string>
+    <string name="hc_boots_unknown">Starts without a finish time: %1$d (it is not known whether they finished)</string>
     <string name="hc_boots_bad">Unexpected restarts in the last 7 days: %1$d (%2$s) (KP = kernel crash, DP = watchdog, SP = sudden power loss, WP = warm reset, TP = heat)</string>
     <string name="card_report">Problem report</string>
     <string name="rp_intro">Saves what the phone knows about a problem into one file that you can send us, for example on Telegram. It changes no settings.</string>

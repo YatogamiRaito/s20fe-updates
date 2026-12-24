@@ -111,6 +111,7 @@
     <string name="status_repair_restart">Herstarten om te repareren…</string>
     <string name="hc_deltas_unreadable">De opgeslagen wijzigingen in de audiokalibratie kunnen niet worden gecontroleerd</string>
     <string name="hc_boots_unfinished">Starts die niet zijn afgerond: %1$d (de telefoon herstartte of liep vast tijdens het opstarten)</string>
+    <string name="hc_boots_unknown">Starts zonder eindtijd: %1$d (onbekend of ze zijn afgerond)</string>
     <string name="hc_boots_bad">Onverwachte herstarts in de laatste 7 dagen: %1$d (%2$s) (KP = kernelcrash, DP = watchdog, SP = plotseling stroomverlies, WP = warme reset, TP = hitte)</string>
     <string name="card_report">Probleemrapport</string>
     <string name="rp_intro">Slaat alles wat de telefoon over een probleem weet op in één bestand dat je ons kunt sturen, bijvoorbeeld via Telegram. Er worden geen instellingen gewijzigd.</string>

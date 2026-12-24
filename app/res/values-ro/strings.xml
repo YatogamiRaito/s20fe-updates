@@ -111,6 +111,7 @@
     <string name="status_repair_restart">Repornire pentru reparare…</string>
     <string name="hc_deltas_unreadable">Modificările salvate ale calibrării audio nu pot fi verificate</string>
     <string name="hc_boots_unfinished">Porniri neterminate: %1$d (telefonul a repornit sau s-a blocat la pornire)</string>
+    <string name="hc_boots_unknown">Porniri fără oră de finalizare: %1$d (nu se știe dacă s-au terminat)</string>
     <string name="hc_boots_bad">Reporniri neașteptate în ultimele 7 zile: %1$d (%2$s) (KP = blocare kernel, DP = watchdog, SP = pierdere bruscă de alimentare, WP = resetare la cald, TP = căldură)</string>
     <string name="card_report">Raport de problemă</string>
     <string name="rp_intro">Salvează tot ce știe telefonul despre o problemă într-un fișier pe care ni-l poți trimite, de exemplu pe Telegram. Nu schimbă nicio setare.</string>

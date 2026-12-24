@@ -111,6 +111,7 @@
     <string name="status_repair_restart">Перезапуск для виправлення…</string>
     <string name="hc_deltas_unreadable">Не вдається перевірити збережені зміни калібрування звуку</string>
     <string name="hc_boots_unfinished">Незавершені запуски: %1$d (телефон перезапустився або завис під час запуску)</string>
+    <string name="hc_boots_unknown">Запуски без часу завершення: %1$d (невідомо, чи вони завершилися)</string>
     <string name="hc_boots_bad">Неочікувані перезапуски за останні 7 днів: %1$d (%2$s) (KP = збій ядра, DP = сторожовий таймер, SP = раптова втрата живлення, WP = теплий скид, TP = перегрів)</string>
     <string name="card_report">Звіт про проблему</string>
     <string name="rp_intro">Зберігає все, що телефон знає про проблему, в один файл, який можна надіслати нам, наприклад у Telegram. Налаштування не змінюються.</string>
