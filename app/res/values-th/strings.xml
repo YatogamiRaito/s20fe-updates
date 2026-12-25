@@ -66,6 +66,7 @@
     <string name="link_project">หน้าโปรเจกต์</string>
     <string name="link_kernel">ซอร์สโค้ด Kernel</string>
     <string name="link_issues">รายงานปัญหา</string>
+    <string name="link_telegram">กลุ่ม Telegram</string>
     <string name="card_profile">โปรไฟล์ประสิทธิภาพ</string>
     <string name="profile_explain">คูล คงขีดจำกัดความร้อนของ Samsung ไว้ โปรเซสเซอร์จะช้าลงตั้งแต่ 38 °C ส่วนแอกเกรสซีฟ คงความเร็วเต็มไว้จนถึง 42 °C แล้วค่อยลดลง ดังนั้นเมื่อใช้งานหนัก โทรศัพท์จะร้อนขึ้น การป้องกันที่ลดความเร็วตั้งแต่ 45 °C ขึ้นไปเหมือนกันทั้งสองโปรไฟล์ การเปลี่ยนโปรไฟล์จะรีสตาร์ทโทรศัพท์</string>
     <string name="profile_cool">คูล</string>

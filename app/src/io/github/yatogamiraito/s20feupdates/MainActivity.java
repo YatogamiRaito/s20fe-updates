@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
     static final String URL_PROJECT = "https://github.com/YatogamiRaito/s20fe-oneui9";
     static final String URL_KERNEL = "https://github.com/YatogamiRaito/s20fe-kernel";
     static final String URL_ISSUES = "https://github.com/YatogamiRaito/s20fe-oneui9/issues";
+    static final String URL_TELEGRAM = "https://t.me/raitoproject";
 
     SharedPreferences prefs;
     volatile JSONObject chosen;
@@ -298,6 +299,7 @@ public class MainActivity extends Activity {
         link(c, R.string.link_project, URL_PROJECT);
         link(c, R.string.link_kernel, URL_KERNEL);
         link(c, R.string.link_issues, URL_ISSUES);
+        link(c, R.string.link_telegram, URL_TELEGRAM);
         p.add(c);
         checkCard = ui.group();
         checkCard.setVisibility(View.GONE);

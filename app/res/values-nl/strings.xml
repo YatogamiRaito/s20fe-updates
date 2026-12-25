@@ -66,6 +66,7 @@
     <string name="link_project">Projectpagina</string>
     <string name="link_kernel">Kernelbroncode</string>
     <string name="link_issues">Een probleem melden</string>
+    <string name="link_telegram">Telegram-groep</string>
     <string name="card_profile">Prestatieprofiel</string>
     <string name="profile_explain">Cool houdt de warmtelimieten van Samsung aan: de processor vertraagt vanaf 38 °C. Agressief houdt hem tot 42 °C op volle snelheid en schakelt dan terug, dus de telefoon wordt bij zwaar gebruik warmer. De beveiligingsstappen vanaf 45 °C en hoger zijn in beide gelijk. Een profielwissel start de telefoon opnieuw.</string>
     <string name="profile_cool">Cool</string>

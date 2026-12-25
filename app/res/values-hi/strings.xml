@@ -66,6 +66,7 @@
     <string name="link_project">प्रोजेक्ट पेज</string>
     <string name="link_kernel">Kernel स्रोत</string>
     <string name="link_issues">कोई समस्या बताएँ</string>
+    <string name="link_telegram">टेलीग्राम ग्रुप</string>
     <string name="card_profile">परफ़ॉर्मेंस प्रोफ़ाइल</string>
     <string name="profile_explain">कूल Samsung की गर्मी सीमा बनाए रखता है: 38 °C से प्रोसेसर धीमा हो जाता है। आक्रामक इसे 42 °C तक पूरी गति पर रखता है और फिर गति घटाता है, इसलिए भारी उपयोग में फ़ोन ज़्यादा गरम होगा। 45 °C और उससे ऊपर की सुरक्षा सीमाएँ दोनों प्रोफ़ाइल में एक जैसी हैं। प्रोफ़ाइल बदलने पर फ़ोन रीस्टार्ट होता है।</string>
     <string name="profile_cool">कूल</string>

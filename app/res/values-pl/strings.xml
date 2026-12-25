@@ -66,6 +66,7 @@
     <string name="link_project">Strona projektu</string>
     <string name="link_kernel">Kod źródłowy jądra</string>
     <string name="link_issues">Zgłoś problem</string>
+    <string name="link_telegram">Grupa na Telegramie</string>
     <string name="card_profile">Profil wydajności</string>
     <string name="profile_explain">Chłodny zachowuje limity ciepła Samsunga: procesor zwalnia od 38 °C. Agresywny utrzymuje pełną prędkość do 42 °C, a potem zwalnia, więc przy dużym obciążeniu telefon nagrzewa się bardziej. Kroki ochrony od 45 °C wzwyż są takie same w obu. Zmiana profilu uruchamia telefon ponownie.</string>
     <string name="profile_cool">Chłodny</string>

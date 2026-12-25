@@ -66,6 +66,7 @@
     <string name="link_project">Pagina proiectului</string>
     <string name="link_kernel">Codul sursă al kernelului</string>
     <string name="link_issues">Raportează o problemă</string>
+    <string name="link_telegram">Grup Telegram</string>
     <string name="card_profile">Profil de performanță</string>
     <string name="profile_explain">Răcoros păstrează limitele de căldură Samsung: procesorul încetinește de la 38 °C. Agresiv îl menține la viteză maximă până la 42 °C, apoi coboară, deci telefonul se încălzește mai mult la utilizare intensă. Pragurile de protecție de la 45 °C în sus sunt aceleași în ambele. Schimbarea profilului repornește telefonul.</string>
     <string name="profile_cool">Răcoros</string>

@@ -66,6 +66,7 @@
     <string name="link_project">Projektseite</string>
     <string name="link_kernel">Kernel-Quellcode</string>
     <string name="link_issues">Problem melden</string>
+    <string name="link_telegram">Telegram-Gruppe</string>
     <string name="card_profile">Leistungsprofil</string>
     <string name="profile_explain">Cool behält die Hitzegrenzen von Samsung bei: Der Prozessor wird ab 38 °C langsamer. Aggressiv hält ihn bis 42 °C auf voller Geschwindigkeit und drosselt dann, daher wird das Telefon bei starker Nutzung wärmer. Die Schutzstufen ab 45 °C sind in beiden gleich. Ein Profilwechsel startet das Telefon neu.</string>
     <string name="profile_cool">Cool</string>

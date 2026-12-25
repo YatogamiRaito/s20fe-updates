@@ -66,6 +66,7 @@
     <string name="link_project">Stránka projektu</string>
     <string name="link_kernel">Zdrojový kód kernelu</string>
     <string name="link_issues">Nahlásit problém</string>
+    <string name="link_telegram">Skupina na Telegramu</string>
     <string name="card_profile">Výkonnostní profil</string>
     <string name="profile_explain">Chladný zachovává tepelné limity Samsungu: procesor zpomaluje od 38 °C. Agresivní udržuje plnou rychlost až do 42 °C a pak ji snižuje, takže se telefon při náročném používání více zahřívá. Ochranná snížení od 45 °C výš jsou u obou profilů stejná. Změna profilu restartuje telefon.</string>
     <string name="profile_cool">Chladný</string>

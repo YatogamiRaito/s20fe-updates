@@ -66,6 +66,7 @@
     <string name="link_project">Pagina del progetto</string>
     <string name="link_kernel">Codice sorgente del kernel</string>
     <string name="link_issues">Segnala un problema</string>
+    <string name="link_telegram">Gruppo Telegram</string>
     <string name="card_profile">Profilo prestazioni</string>
     <string name="profile_explain">Cool mantiene i limiti di temperatura di Samsung: il processore rallenta da 38 °C. Aggressivo lo mantiene a piena velocità fino a 42 °C, poi rallenta, quindi il telefono si scalda di più con un uso intensivo. Le protezioni da 45 °C in su sono uguali in entrambi. Cambiare profilo riavvia il telefono.</string>
     <string name="profile_cool">Cool</string>

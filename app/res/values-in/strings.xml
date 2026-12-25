@@ -66,6 +66,7 @@
     <string name="link_project">Halaman proyek</string>
     <string name="link_kernel">Sumber kernel</string>
     <string name="link_issues">Laporkan masalah</string>
+    <string name="link_telegram">Grup Telegram</string>
     <string name="card_profile">Profil performa</string>
     <string name="profile_explain">Dingin menjaga batas panas Samsung: prosesor melambat mulai 38 °C. Agresif menjaga kecepatan penuh hingga 42 °C lalu menurunkannya, sehingga ponsel lebih panas saat dipakai berat. Tahap perlindungan pada 45 °C ke atas sama di kedua profil. Mengubah profil akan memulai ulang ponsel.</string>
     <string name="profile_cool">Dingin</string>

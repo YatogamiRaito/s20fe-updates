@@ -66,6 +66,7 @@
     <string name="link_project">Сторінка проєкту</string>
     <string name="link_kernel">Вихідний код ядра</string>
     <string name="link_issues">Повідомити про проблему</string>
+    <string name="link_telegram">Група в Telegram</string>
     <string name="card_profile">Профіль продуктивності</string>
     <string name="profile_explain">Прохолодний зберігає обмеження Samsung щодо нагріву: процесор сповільнюється від 38 °C. Агресивний утримує повну швидкість до 42 °C, а потім знижує її, тож за інтенсивного використання телефон нагрівається сильніше. Захисні зниження від 45 °C і вище однакові в обох профілях. Зміна профілю перезапускає телефон.</string>
     <string name="profile_cool">Прохолодний</string>

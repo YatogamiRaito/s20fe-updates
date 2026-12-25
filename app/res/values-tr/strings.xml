@@ -66,6 +66,7 @@
     <string name="link_project">Proje sayfası</string>
     <string name="link_kernel">Çekirdek kaynağı</string>
     <string name="link_issues">Sorun bildir</string>
+    <string name="link_telegram">Telegram grubu</string>
     <string name="card_profile">Performans profili</string>
     <string name="profile_explain">Serin, Samsung\'un ısı sınırlarını korur: işlemci 38 °C\'den itibaren yavaşlar. Agresif, işlemciyi 42 °C\'ye kadar tam hızda tutar, sonra kademeli olarak düşürür; ağır kullanımda telefon daha sıcak olur. 45 °C ve üstündeki koruma basamakları ikisinde de aynıdır. Profili değiştirmek telefonu yeniden başlatır.</string>
     <string name="profile_cool">Serin</string>

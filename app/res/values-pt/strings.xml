@@ -66,6 +66,7 @@
     <string name="link_project">Página do projeto</string>
     <string name="link_kernel">Código-fonte do kernel</string>
     <string name="link_issues">Relatar um problema</string>
+    <string name="link_telegram">Grupo no Telegram</string>
     <string name="card_profile">Perfil de desempenho</string>
     <string name="profile_explain">Fresco mantém os limites de calor da Samsung: o processador desacelera a partir de 38 °C. Agressivo mantém a velocidade máxima até 42 °C e depois reduz, então o celular esquenta mais em uso pesado. As etapas de proteção a partir de 45 °C são iguais nos dois. Trocar o perfil reinicia o celular.</string>
     <string name="profile_cool">Fresco</string>

@@ -66,6 +66,7 @@
     <string name="link_project">Trang dự án</string>
     <string name="link_kernel">Mã nguồn kernel</string>
     <string name="link_issues">Báo cáo sự cố</string>
+    <string name="link_telegram">Nhóm Telegram</string>
     <string name="card_profile">Hồ sơ hiệu năng</string>
     <string name="profile_explain">Mát giữ giới hạn nhiệt của Samsung: bộ xử lý giảm tốc từ 38 °C. Mạnh mẽ giữ tốc độ tối đa đến 42 °C rồi giảm xuống, nên máy sẽ nóng hơn khi dùng nặng. Các mức bảo vệ từ 45 °C trở lên giống nhau ở cả hai hồ sơ. Đổi hồ sơ sẽ khởi động lại điện thoại.</string>
     <string name="profile_cool">Mát</string>
