@@ -33,7 +33,9 @@ it can be allowed.
 | `recovery/tests/` | PC tests for the scripts (fake partitions, fake `magiskboot`) |
 | `tools/recovery_zip.sh` | Makes a recovery zip from a recovery image |
 | `tools/ota_list.py` | Adds entries to, withdraws from and signs the update list |
-| `tests/` | PC tests for the list tool and the app's Java helpers; `tests/run-all.sh` runs everything |
+| `tools/plan.py` | The rules a phone is updated by: what it installs next, from what it has |
+| `tools/releases.py` | Keeps, checks and signs the list of releases, `releases.json` |
+| `tests/` | PC tests for the list tools and the app's Java helpers; `tests/run-all.sh` runs everything |
 | `rom/` | Files the ROM must carry for the app: privileged-permission list, system config, SELinux rule |
 
 ## The update list
@@ -83,6 +85,48 @@ the published pair, so a refused change leaves the list untouched.
 
 Name only models a recovery was really started on: its zip and the list both carry them, and a recovery that does not
 start can only be replaced with Odin.
+
+## The list of releases
+
+`releases.json` is what comes after `updates.json`: one list of every release of the ROM, the kernel, the app and the
+recovery. The app does not read it yet; `updates.json` stays for the versions that do not know it.
+
+A version is three numbers, `1.4.2`: the last one goes up for fixes, the middle one for new things, the first one for a
+new Android or One UI. They are compared as numbers, so 1.10.0 comes after 1.9.0, and a date only says when.
+
+* **ROM**: a phone goes through every release between its own and the newest, in order, each with the package made from
+  the one before (`skyward-delta`). If one package of the way is missing, none of it is installed.
+* **Kernel, app, recovery**: each comes whole, so the phone goes straight to the newest that fits.
+* The order is app, recovery, ROM, kernel. Packages wait in the cache partition, so a long way takes several restarts.
+* Nothing goes back to an older version, but a kernel that was withdrawn and has no newer one.
+
+`tools/plan.py` holds these rules and `Plan.java` holds them in the app; `tests/plan-cases.json` has 720 phones that both
+have to plan alike (`python3 tests/test_releases.py --cases` writes it anew).
+
+A release goes through these steps, and `publish` refuses what misses one:
+
+1. `add-...` puts it in the draft, on the **test** channel. A ROM package has to be signed with both keys and to lead
+   from exactly the release named to the new one.
+2. `check` follows the plan of every phone there can be (each release, kernel, app, recovery, model and channel) to its
+   end: it has to arrive at the newest, through every release, with nothing taken back.
+3. `publish` reads every new file back, whole, from each place it is to be had from (two hosts at least), and only then
+   signs the list with ECDSA P-256 and ML-DSA-87. Until then phones read the list from before.
+4. `promote` gives it to everybody, once it ran on a phone (`--tried`).
+
+`withdraw` takes back a release that turned out bad. If it is a ROM in the middle of the way, `package` adds the one that
+leads round it, and `publish` refuses the list without. What was published once is never changed: a fix is a new version.
+
+GitHub takes no file of 2 GiB, so a whole ROM is there in pieces (`split`), each with its SHA-256 in the list.
+
+```sh
+AT="--at https://dl.example.org/ --at https://github.com/OWNER/REPO/releases/download/v1.4.0"
+KEYS="--p256-public p256.pub.pem --ml-dsa-public ml-dsa.pub.pem"
+python3 tools/releases.py add-rom --dir list --version 1.4.0 --models G780G,G781B --kernel 1.2.0 --app 2.5.0 --notes en=notes.txt $AT \
+    --full ROM-1.4.0.zip --from 1.3.0=1.3.0-1.4.0.delta $KEYS
+python3 tools/releases.py check   --dir list
+python3 tools/releases.py publish --dir list $KEYS --p256 p256.pem --ml-dsa ml-dsa.pem
+python3 tools/releases.py promote --dir list rom 1.4.0 --tried G780G
+```
 
 ## How a kernel update is installed
 
@@ -183,9 +227,9 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 
 ## Tests
 
-`bash tests/run-all.sh` (needs bash, python3, openssl, zip, tar, a JDK): 16 script scenarios (including a stale package,
+`bash tests/run-all.sh` (needs bash, python3, openssl 3.5, zip, tar, a JDK): 16 script scenarios (including a stale package,
 wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
-changing the recovery and returning to the previous kernel, the list tool, the signature/map checks and downloads of the
+changing the recovery and returning to the previous kernel, the list tools, the plan of 720 phones in Python and Java, the signature/map checks and downloads of the
 app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, what
 its collector writes with and without root, and how the health check counts the phone's starts.
 
