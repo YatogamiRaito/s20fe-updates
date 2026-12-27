@@ -370,9 +370,14 @@ def check_delta(path, a, old, new):
     for args in (['verify', path, *keys], ['show', path]):
         r = subprocess.run(tool + args, capture_output=True, text=True, encoding='utf-8')
         ensure(r.returncode == 0, f'{path}: {r.stderr.strip()}')
-    m = re.match(r'[0-9a-f]{64} for r8q: (\S+) becomes (\S+)\n', r.stdout)
-    ensure(m and m.groups() == (old['id'], new['id']),
-           f'{path} leads {" to ".join(m.groups()) if m else "nowhere"}, not {old["id"]} to {new["id"]}')
+    # A file may hold several packages, which the app puts together itself and has no use for here.
+    ways = re.findall(r'^[0-9a-f]{64} for r8q: (\S+) becomes (\S+)$', r.stdout, re.M)
+    ensure(ways == [(old['id'], new['id'])],
+           f'{path} leads {", ".join(" to ".join(w) for w in ways) or "nowhere"}, not {old["id"]} to {new["id"]}')
+    # The phone may have a newer kernel than either ROM, which only another kernel is to take the place of. Two builds
+    # with one kernel still have different boot images where each was signed with a salt of its own.
+    writes, other = bool(re.search(r'^  boot +\S+ MB, written whole$', r.stdout, re.M)), old['kernel'] != new['kernel']
+    ensure(writes == other, f'{path} writes {"a" if writes else "no"} boot image, and the kernel goes from {old["kernel"]} to {new["kernel"]}')
 
 
 # ------------------------------------------------------------------ signatures

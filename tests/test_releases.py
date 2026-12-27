@@ -469,7 +469,7 @@ class Tool(unittest.TestCase):
                           '--full', self.rom_zip('1.1.0', 'r9q'), *self.at, *self.notes)
 
     def test_a_package_has_to_be_signed_whole_and_between_the_two_roms(self):
-        rom = lambda i: {'id': i}  # noqa: E731
+        rom = lambda i, kernel='1.0.0': {'id': i, 'kernel': kernel}  # noqa: E731
         a = argparse.Namespace(delta_tool='x', p256_public='p', ml_dsa_public='m')
         said = [0, 0]
         self.addCleanup(setattr, rel.subprocess, 'run', subprocess.run)
@@ -479,6 +479,19 @@ class Tool(unittest.TestCase):
         for old, new in (('two', 'one'), ('one', 'three')):
             with self.assertRaisesRegex(rel.Wrong, 'leads one to two'):
                 self.check_delta('d', a, rom(old), rom(new))
+        whole = rel.subprocess.run
+        boot = '  boot        67.1 MB, written whole\n'
+        rel.subprocess.run = lambda args, **_: subprocess.CompletedProcess(args, 0, whole(args).stdout + boot, '')
+        self.check_delta('d', a, rom('one'), rom('two', '1.0.1'))
+        with self.assertRaisesRegex(rel.Wrong, 'writes a boot image'):
+            self.check_delta('d', a, rom('one'), rom('two'))
+        rel.subprocess.run = whole
+        with self.assertRaisesRegex(rel.Wrong, 'writes no boot image'):
+            self.check_delta('d', a, rom('one'), rom('two', '1.0.1'))
+        rel.subprocess.run = lambda args, **_: subprocess.CompletedProcess(args, 0, whole(args).stdout * 2, '')
+        with self.assertRaisesRegex(rel.Wrong, 'one to two, one to two'):
+            self.check_delta('d', a, rom('one'), rom('two'))
+        rel.subprocess.run = whole
         said[0] = 1
         with self.assertRaisesRegex(rel.Wrong, 'refused'):
             self.check_delta('d', a, rom('one'), rom('two'))

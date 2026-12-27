@@ -106,7 +106,8 @@ have to plan alike (`python3 tests/test_releases.py --cases` writes it anew).
 A release goes through these steps, and `publish` refuses what misses one:
 
 1. `add-...` puts it in the draft, on the **test** channel. A ROM package has to be signed with both keys and to lead
-   from exactly the release named to the new one.
+   from exactly the release named to the new one, and to write the kernel only if the two ROMs have different ones: the
+   phone may have a newer one.
 2. `check` follows the plan of every phone there can be (each release, kernel, app, recovery, model and channel) to its
    end: it has to arrive at the newest, through every release, with nothing taken back.
 3. `publish` reads every new file back, whole, from each place it is to be had from (two hosts at least), and only then
