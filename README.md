@@ -89,7 +89,8 @@ start can only be replaced with Odin.
 ## The list of releases
 
 `releases.json` is what comes after `updates.json`: one list of every release of the ROM, the kernel, the app and the
-recovery. The app does not read it yet; `updates.json` stays for the versions that do not know it.
+recovery. The app has what reads, checks and plans by it (`Releases`, `MlDsa`, `Plan`, `Fetch`), and no page uses that
+yet; `updates.json` stays for the versions that do not know it.
 
 A version is three numbers, `1.4.2`: the last one goes up for fixes, the middle one for new things, the first one for a
 new Android or One UI. They are compared as numbers, so 1.10.0 comes after 1.9.0, and a date only says when.
@@ -230,7 +231,8 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 
 `bash tests/run-all.sh` (needs bash, python3, openssl 3.5, zip, tar, a JDK): 16 script scenarios (including a stale package,
 wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
-changing the recovery and returning to the previous kernel, the list tools, the plan of 720 phones in Python and Java, the signature/map checks and downloads of the
+changing the recovery and returning to the previous kernel, the list tools, the plan of 720 phones in Python and Java, the
+app's own ML-DSA-87 against openssl's signatures, the signed list and the downloads of its files, the signature/map checks and downloads of the
 app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, what
 its collector writes with and without root, and how the health check counts the phone's starts.
 

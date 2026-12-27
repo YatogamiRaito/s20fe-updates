@@ -7,6 +7,7 @@ bash "$HERE/../recovery/tests/test-update-binary.sh" || rc=1
 bash "$HERE/../recovery/tests/test-recovery-binary.sh" || rc=1
 bash "$HERE/test-ota-list.sh" || rc=1
 python3 "$HERE/test_releases.py" || rc=1
+bash "$HERE/test-releases-app.sh" || rc=1
 # what the problem report removes and keeps, and the collector's syntax
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 javac -encoding UTF-8 -d "$T" "$HERE/../app/src/io/github/yatogamiraito/s20feupdates/Cleaner.java" "$HERE/CleanerTest.java" \
