@@ -2,13 +2,19 @@
 
 # s20fe-updates
 
-Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G and SM-G781B, and the SM-G7810 and SM-G781N from the ROM release after 2026.12.18 on; `r8q`): the **Raito Kernel**
-system app (package `io.github.yatogamiraito.s20feupdates`; the package name and signing key stay the same so updates install over older versions), the recovery-side installer script it relies on, and the tool that maintains the signed update list.
+Over-the-air updates for the Raito ROM on the Galaxy S20 FE (SM-G780G, SM-G781B, SM-G7810 and SM-G781N; `r8q`): the **Raito Kernel**
+system app (package `io.github.yatogamiraito.s20feupdates`; the package name and signing key stay the same so updates install over older versions), the recovery-side installer script it relies on, and the tools that maintain the signed update lists.
 
-An update here is a small zip (about 45 MB) that replaces only the kernel in the boot image. The app finds the
-newest kernel made for the installed ROM, downloads it, verifies it and lets the recovery install it. The app can
-also update itself, return to the previous kernel, change the recovery (Skyward or OrangeFox) and tell when a new ROM
-version is out. Once a day it looks at the list by itself and notifies; it never downloads or installs anything
+The app finds what is newer than what the phone has, downloads it, verifies it and lets the recovery install it:
+
+* **The ROM**, from Raito ROM 1.0.0 on: a package that holds only what changed since the release before, usually tens of
+  MB instead of the whole zip of 7 GB. Apps and data stay. It needs Skyward `r8q-1.0.0` or newer as the recovery; the app
+  offers it first where it is missing. A phone that is several releases behind goes through each of them in order.
+* **The kernel**: a zip of about 70 MB that replaces only the kernel in the boot image.
+
+The app can also update itself, return to the previous kernel, change the recovery (Skyward or OrangeFox) and, on an
+older ROM, tell when a new version is out. Once a day it looks at the list by itself and notifies; it never downloads or
+installs anything
 without being asked, and the daily check can be turned off.
 
 Telegram group of the project: [t.me/raitoproject](https://t.me/raitoproject)
@@ -244,8 +250,11 @@ its collector writes with and without root, and how the health check counts the 
 
 ## Security model
 
-* Trust anchor: the EC public key compiled into the app. Whoever holds the private key can publish kernels and app
-  updates, so keep it offline and out of this repository.
+* Trust anchors: the two public keys compiled into the app, ECDSA P-256 and ML-DSA-87. `updates.json` is signed with the
+  first, `releases.json` and every ROM package with both. Whoever holds the private keys can publish updates, so keep
+  them offline and out of this repository.
+* The app holds a ROM package against the SHA-256 in the signed list; Skyward then checks its two signatures
+  and refuses a package that lacks either or was not made from the installed ROM.
 * Kernel zips are verified three times: SHA-256 from the signed list (app), SHA-256 again against the expectation
   (recovery), and `SHA256SUMS` inside the zip.
 * Each recovery script writes one partition (boot, or recovery for `recovery-binary`), never touches `/data`, keeps a
