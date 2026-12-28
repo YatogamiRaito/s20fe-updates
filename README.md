@@ -91,7 +91,8 @@ start can only be replaced with Odin.
 `releases.json` is what comes after `updates.json`: one list of every release of the ROM, the kernel, the app and the
 recovery. The app goes by it from 2.5.0 on (`Check`, and `Releases`, `MlDsa`, `Plan`, `Way`, `Fetch`): it reads the list
 from every place it knows and takes the newest whose two signatures hold. `updates.json` stays for older versions, for
-a ROM the list does not name and for the other recoveries.
+a ROM the list does not name and for the other recoveries. Versions up to 2.4.0 tell a newer ROM by
+the date its name ends with, so `updates.json` names a numbered one with its date, as in `1.0.0-2027.01.10`.
 
 The app downloads everything the way takes and checks it before the first restart. The packages of one restart go to the
 recovery as one file; once the phone has started again, a notification tells of the rest. Which recovery the phone has
