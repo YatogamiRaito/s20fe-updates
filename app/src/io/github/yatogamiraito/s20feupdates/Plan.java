@@ -22,6 +22,8 @@ final class Plan {
         Map<String, Object> file;
         /** To an older version: only a kernel does that, when the installed one was withdrawn. */
         boolean back;
+        /** Why that one was withdrawn. */
+        String why;
 
         long size() { return (Long) file.get("size"); }
 
@@ -178,6 +180,7 @@ final class Plan {
         if (fit != null && fit != kernel && (kernel == null || older(kernel, fit) || kernel.containsKey("withdrawn"))) {
             Step s = step("kernel", fit, get(fit, "file"), null);
             s.back = kernel != null && older(fit, kernel);
+            if (s.back) s.why = get(kernel, "withdrawn");
             if (s.size() <= p.room) out.round(s);
             else if (out.problem == null) out.problem("room", "kernel " + s.version + " takes " + s.size() + " bytes");
         }

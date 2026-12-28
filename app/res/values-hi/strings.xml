@@ -138,4 +138,16 @@
     <string name="tab_report">रिपोर्ट</string>
     <string name="tab_phone">फ़ोन</string>
     <string name="btn_rp_open_root">BakaSU खोलें</string>
+    <string name="btn_install_rom">ROM अपडेट इंस्टॉल करें</string>
+    <string name="btn_install_rom_confirm">दोबारा टैप करें: सब कुछ डाउनलोड करें, रीस्टार्ट करें और इंस्टॉल करें</string>
+    <string name="way_through">इस क्रम में: %1$s</string>
+    <string name="way_restarts">रीस्टार्ट: %1$d</string>
+    <string name="way_recovery">पहले recovery को Skyward %1$s से बदला जाता है, क्योंकि यही अपडेट इंस्टॉल करता है।</string>
+    <string name="way_kernel_back">इंस्टॉल किया हुआ kernel वापस ले लिया गया है (%1$s), इसलिए पहले वाला kernel लगाया जाता है।</string>
+    <string name="info_download">डाउनलोड: %1$d MB</string>
+    <string name="rom_in">ROM %1$s इंस्टॉल हो गया है।</string>
+    <string name="rom_not_in">%1$s का ROM अपडेट इंस्टॉल नहीं हुआ। फ़ोन में पहले वाला ROM ही है।</string>
+    <string name="rom_whole">इंस्टॉल किए हुए ROM को हिस्सों में अपडेट नहीं किया जा सकता, इसलिए एक बार पूरा ROM चाहिए।</string>
+    <string name="err_storage">डाउनलोड के लिए पर्याप्त खाली स्टोरेज नहीं है।</string>
+    <string name="rom_in_part">ROM %1$s तक का कुछ हिस्सा इंस्टॉल हो गया है। आगे बढ़ने के लिए अपडेट जाँचें।</string>
 </resources>

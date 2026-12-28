@@ -138,4 +138,16 @@
     <string name="tab_report">Kayıt</string>
     <string name="tab_phone">Telefon</string>
     <string name="btn_rp_open_root">BakaSU\'yu aç</string>
+    <string name="btn_install_rom">ROM güncellemesini kur</string>
+    <string name="btn_install_rom_confirm">Tekrar dokun: hepsini indir, yeniden başlat ve kur</string>
+    <string name="way_through">Sırayla kurulacaklar: %1$s</string>
+    <string name="way_restarts">Yeniden başlatma sayısı: %1$d</string>
+    <string name="way_recovery">Bu güncellemeleri Skyward kurduğu için önce kurtarma yazılımı Skyward %1$s ile değiştirilir.</string>
+    <string name="way_kernel_back">Kurulu çekirdek geri çekildi (%1$s), bu yüzden daha önceki bir çekirdek geri konur.</string>
+    <string name="info_download">İndirilecek: %1$d MB</string>
+    <string name="rom_in">ROM %1$s kuruldu.</string>
+    <string name="rom_not_in">%1$s ROM güncellemesi kurulmadı. Telefonda önceki ROM duruyor.</string>
+    <string name="rom_whole">Kurulu ROM parça parça güncellenemiyor; bir kez ROM\'un tamamı gerekiyor.</string>
+    <string name="err_storage">İndirme için yeterli boş depolama alanı yok.</string>
+    <string name="rom_in_part">ROM %1$s yolunun bir kısmı kuruldu. Sürdürmek için güncellemeleri denetle.</string>
 </resources>

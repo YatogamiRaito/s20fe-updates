@@ -48,6 +48,10 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Records the system log while the user reproduces a problem; started and stopped by the user." />
         </service>
         <service android:name=".CheckJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- tells of the rest of an update that takes more than one restart -->
+        <receiver android:name=".CheckJob$Started" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <provider android:name=".LogProvider" android:authorities="io.github.yatogamiraito.s20feupdates.reports"
             android:exported="false" android:grantUriPermissions="true" />
     </application>

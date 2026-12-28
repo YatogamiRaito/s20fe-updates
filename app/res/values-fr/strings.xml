@@ -138,4 +138,16 @@
     <string name="tab_report">Rapport</string>
     <string name="tab_phone">Téléphone</string>
     <string name="btn_rp_open_root">Ouvrir BakaSU</string>
+    <string name="btn_install_rom">Installer la mise à jour de la ROM</string>
+    <string name="btn_install_rom_confirm">Appuyez à nouveau : tout télécharger, redémarrer et installer</string>
+    <string name="way_through">Dans cet ordre : %1$s</string>
+    <string name="way_restarts">Redémarrages : %1$d</string>
+    <string name="way_recovery">Le recovery est d\'abord remplacé par Skyward %1$s, qui installe ces mises à jour.</string>
+    <string name="way_kernel_back">Le kernel installé a été retiré (%1$s), un kernel antérieur est donc remis en place.</string>
+    <string name="info_download">Téléchargement : %1$d MB</string>
+    <string name="rom_in">La ROM %1$s est installée.</string>
+    <string name="rom_not_in">La mise à jour de la ROM vers %1$s n\'a pas été installée. Le téléphone garde la ROM qu\'il avait.</string>
+    <string name="rom_whole">La ROM installée ne peut pas être mise à jour par parties : il faut la ROM complète une fois.</string>
+    <string name="err_storage">L\'espace de stockage libre ne suffit pas pour le téléchargement.</string>
+    <string name="rom_in_part">Une partie du chemin vers la ROM %1$s est installée. Recherchez les mises à jour pour continuer.</string>
 </resources>

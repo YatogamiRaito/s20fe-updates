@@ -138,4 +138,16 @@
     <string name="tab_report">تقرير</string>
     <string name="tab_phone">الهاتف</string>
     <string name="btn_rp_open_root">فتح BakaSU</string>
+    <string name="btn_install_rom">تثبيت تحديث ROM</string>
+    <string name="btn_install_rom_confirm">اضغط مرة أخرى: تنزيل الكل ثم إعادة تشغيل وتثبيت</string>
+    <string name="way_through">بالترتيب: %1$s</string>
+    <string name="way_restarts">عدد مرات إعادة التشغيل: %1$d</string>
+    <string name="way_recovery">يُستبدل وضع الاسترداد أولًا بـ Skyward %1$s لأنه هو الذي يثبّت هذه التحديثات.</string>
+    <string name="way_kernel_back">سُحبت النواة المثبّتة (%1$s)، لذلك تُعاد نواة أقدم.</string>
+    <string name="info_download">التنزيل: %1$d MB</string>
+    <string name="rom_in">تم تثبيت ROM %1$s.</string>
+    <string name="rom_not_in">لم يُثبَّت تحديث ROM إلى %1$s. ما زال الهاتف على ROM السابق.</string>
+    <string name="rom_whole">لا يمكن تحديث ROM المثبّت على أجزاء، لذلك يلزم ROM كاملًا مرة واحدة.</string>
+    <string name="err_storage">لا توجد مساحة تخزين كافية للتنزيل.</string>
+    <string name="rom_in_part">تم تثبيت جزء من الطريق إلى ROM %1$s. تحقق من التحديثات للمتابعة.</string>
 </resources>

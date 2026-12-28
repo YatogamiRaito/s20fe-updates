@@ -89,8 +89,13 @@ start can only be replaced with Odin.
 ## The list of releases
 
 `releases.json` is what comes after `updates.json`: one list of every release of the ROM, the kernel, the app and the
-recovery. The app has what reads, checks and plans by it (`Releases`, `MlDsa`, `Plan`, `Fetch`), and no page uses that
-yet; `updates.json` stays for the versions that do not know it.
+recovery. The app goes by it from 2.5.0 on (`Check`, and `Releases`, `MlDsa`, `Plan`, `Way`, `Fetch`): it reads the list
+from every place it knows and takes the newest whose two signatures hold. `updates.json` stays for older versions, for
+a ROM the list does not name and for the other recoveries.
+
+The app downloads everything the way takes and checks it before the first restart. The packages of one restart go to the
+recovery as one file; once the phone has started again, a notification tells of the rest. Which recovery the phone has
+is read from `/cache/recovery/last_skyward`, which Skyward writes, or from the note of the last one installed here.
 
 A version is three numbers, `1.4.2`: the last one goes up for fixes, the middle one for new things, the first one for a
 new Android or One UI. They are compared as numbers, so 1.10.0 comes after 1.9.0, and a date only says when.
@@ -221,7 +226,7 @@ That directory needs `framework.jar` and, from the ROM's tethering APEX, `framew
 BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-VERSION_CODE=22 VERSION_NAME=2.4.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+OTA_PUBKEY_ML_DSA=/path/to/ml-dsa-public.pem VERSION_CODE=23 VERSION_NAME=2.5.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux

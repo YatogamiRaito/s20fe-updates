@@ -138,4 +138,16 @@
     <string name="tab_report">รายงาน</string>
     <string name="tab_phone">โทรศัพท์</string>
     <string name="btn_rp_open_root">เปิด BakaSU</string>
+    <string name="btn_install_rom">ติดตั้งการอัปเดต ROM</string>
+    <string name="btn_install_rom_confirm">แตะอีกครั้ง: ดาวน์โหลดทั้งหมด รีสตาร์ท และติดตั้ง</string>
+    <string name="way_through">ตามลำดับ: %1$s</string>
+    <string name="way_restarts">จำนวนครั้งที่รีสตาร์ท: %1$d</string>
+    <string name="way_recovery">จะแทนที่ recovery ด้วย Skyward %1$s ก่อน เพราะเป็นตัวที่ติดตั้งการอัปเดตเหล่านี้</string>
+    <string name="way_kernel_back">Kernel ที่ติดตั้งอยู่ถูกถอนออก (%1$s) จึงนำ Kernel ก่อนหน้ากลับมา</string>
+    <string name="info_download">ดาวน์โหลด: %1$d MB</string>
+    <string name="rom_in">ติดตั้ง ROM %1$s แล้ว</string>
+    <string name="rom_not_in">ไม่ได้ติดตั้งการอัปเดต ROM เป็น %1$s โทรศัพท์ยังใช้ ROM เดิมอยู่</string>
+    <string name="rom_whole">ROM ที่ติดตั้งอยู่อัปเดตเป็นส่วน ๆ ไม่ได้ จึงต้องใช้ ROM ทั้งชุดหนึ่งครั้ง</string>
+    <string name="err_storage">พื้นที่จัดเก็บว่างไม่พอสำหรับการดาวน์โหลด</string>
+    <string name="rom_in_part">ติดตั้งไปแล้วบางส่วนของทางไป ROM %1$s ตรวจหาการอัปเดตเพื่อทำต่อ</string>
 </resources>

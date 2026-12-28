@@ -138,4 +138,16 @@
     <string name="tab_report">Отчёт</string>
     <string name="tab_phone">Телефон</string>
     <string name="btn_rp_open_root">Открыть BakaSU</string>
+    <string name="btn_install_rom">Установить обновление ROM</string>
+    <string name="btn_install_rom_confirm">Нажмите ещё раз: загрузка всего, перезагрузка и установка</string>
+    <string name="way_through">По порядку: %1$s</string>
+    <string name="way_restarts">Перезагрузок: %1$d</string>
+    <string name="way_recovery">Сначала recovery заменяется на Skyward %1$s, который устанавливает эти обновления.</string>
+    <string name="way_kernel_back">Установленное ядро отозвано (%1$s), поэтому возвращается более раннее.</string>
+    <string name="info_download">Загрузка: %1$d МБ</string>
+    <string name="rom_in">ROM %1$s установлен.</string>
+    <string name="rom_not_in">Обновление ROM до %1$s не установлено. На телефоне остался прежний ROM.</string>
+    <string name="rom_whole">Установленный ROM нельзя обновить по частям, поэтому один раз нужен ROM целиком.</string>
+    <string name="err_storage">Недостаточно свободной памяти для загрузки.</string>
+    <string name="rom_in_part">Часть пути к ROM %1$s установлена. Проверьте обновления, чтобы продолжить.</string>
 </resources>

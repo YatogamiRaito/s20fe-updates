@@ -138,4 +138,16 @@
     <string name="tab_report">Raport</string>
     <string name="tab_phone">Telefon</string>
     <string name="btn_rp_open_root">Deschide BakaSU</string>
+    <string name="btn_install_rom">Instalează actualizarea ROM-ului</string>
+    <string name="btn_install_rom_confirm">Atinge din nou: descarcă tot, repornește și instalează</string>
+    <string name="way_through">În această ordine: %1$s</string>
+    <string name="way_restarts">Reporniri: %1$d</string>
+    <string name="way_recovery">Mai întâi recovery-ul este înlocuit cu Skyward %1$s, care instalează aceste actualizări.</string>
+    <string name="way_kernel_back">Kernelul instalat a fost retras (%1$s), așa că se pune la loc unul anterior.</string>
+    <string name="info_download">Descărcare: %1$d MB</string>
+    <string name="rom_in">ROM-ul %1$s este instalat.</string>
+    <string name="rom_not_in">Actualizarea ROM-ului la %1$s nu a fost instalată. Telefonul are în continuare ROM-ul de dinainte.</string>
+    <string name="rom_whole">ROM-ul instalat nu poate fi actualizat pe părți, așa că este nevoie o dată de ROM-ul întreg.</string>
+    <string name="err_storage">Nu este destul spațiu liber pentru descărcare.</string>
+    <string name="rom_in_part">O parte din drumul spre ROM-ul %1$s este instalată. Verifică actualizările pentru a continua.</string>
 </resources>

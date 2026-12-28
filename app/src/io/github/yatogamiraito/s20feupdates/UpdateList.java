@@ -1,6 +1,6 @@
 /*
  * The signed list (updates.json + updates.json.sig): downloads it, checks the signature and picks what is meant for this
- * phone and ROM. The Updates page and the daily check (CheckJob) both use it, so they can never disagree.
+ * phone and ROM. See Check for when it is used.
  *
  * Copyright (C) 2026 YatogamiRaito. GPL-2.0-or-later.
  */
@@ -67,6 +67,15 @@ final class UpdateList {
             if (m.length() == 5 && bootloader.startsWith(m)) return true;
         }
         return false;
+    }
+
+    Package appPackage() {
+        return Package.at("app", app.optString("version_name"), app.optString("version_code"), app.optString("notes", ""), app.optString("url"), app.optLong("size"), app.optString("sha256"));
+    }
+
+    Package kernelPackage() {
+        String release = kernel.optString("kernel_release");
+        return Package.at("kernel", release, release, kernel.optString("notes", ""), kernel.optString("url"), kernel.optLong("size"), kernel.optString("sha256"));
     }
 
     private static boolean malformed(JSONObject o, long max) {

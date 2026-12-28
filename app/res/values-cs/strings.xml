@@ -138,4 +138,16 @@
     <string name="tab_report">Hlášení</string>
     <string name="tab_phone">Telefon</string>
     <string name="btn_rp_open_root">Otevřít BakaSU</string>
+    <string name="btn_install_rom">Nainstalovat aktualizaci ROM</string>
+    <string name="btn_install_rom_confirm">Klepněte znovu: stáhnout vše, restartovat a nainstalovat</string>
+    <string name="way_through">V tomto pořadí: %1$s</string>
+    <string name="way_restarts">Počet restartů: %1$d</string>
+    <string name="way_recovery">Nejprve se recovery nahradí verzí Skyward %1$s, která tyto aktualizace instaluje.</string>
+    <string name="way_kernel_back">Nainstalovaný kernel byl stažen (%1$s), proto se vrátí dřívější.</string>
+    <string name="info_download">Ke stažení: %1$d MB</string>
+    <string name="rom_in">ROM %1$s je nainstalována.</string>
+    <string name="rom_not_in">Aktualizace ROM na %1$s se nenainstalovala. V telefonu je dál dosavadní ROM.</string>
+    <string name="rom_whole">Nainstalovanou ROM nelze aktualizovat po částech, proto je jednou potřeba celá ROM.</string>
+    <string name="err_storage">Pro stažení není dost volného místa.</string>
+    <string name="rom_in_part">Část cesty k ROM %1$s je nainstalována. Pokračujte kontrolou aktualizací.</string>
 </resources>

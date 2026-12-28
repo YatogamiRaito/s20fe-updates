@@ -138,4 +138,16 @@
     <string name="tab_report">Bericht</string>
     <string name="tab_phone">Telefon</string>
     <string name="btn_rp_open_root">BakaSU öffnen</string>
+    <string name="btn_install_rom">ROM-Update installieren</string>
+    <string name="btn_install_rom_confirm">Erneut tippen: alles herunterladen, neu starten und installieren</string>
+    <string name="way_through">Der Reihe nach: %1$s</string>
+    <string name="way_restarts">Neustarts: %1$d</string>
+    <string name="way_recovery">Zuerst wird die Recovery durch Skyward %1$s ersetzt, das diese Updates installiert.</string>
+    <string name="way_kernel_back">Der installierte Kernel wurde zurückgezogen (%1$s), deshalb wird ein früherer wieder eingesetzt.</string>
+    <string name="info_download">Download: %1$d MB</string>
+    <string name="rom_in">ROM %1$s ist installiert.</string>
+    <string name="rom_not_in">Das ROM-Update auf %1$s wurde nicht installiert. Auf dem Telefon ist weiterhin das bisherige ROM.</string>
+    <string name="rom_whole">Das installierte ROM lässt sich nicht in Teilen aktualisieren, deshalb ist einmal das ganze ROM nötig.</string>
+    <string name="err_storage">Für den Download ist nicht genug Speicherplatz frei.</string>
+    <string name="rom_in_part">Ein Teil des Wegs zu ROM %1$s ist installiert. Suche nach Updates, um fortzufahren.</string>
 </resources>

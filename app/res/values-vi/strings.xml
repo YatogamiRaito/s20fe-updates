@@ -138,4 +138,16 @@
     <string name="tab_report">Báo cáo</string>
     <string name="tab_phone">Điện thoại</string>
     <string name="btn_rp_open_root">Mở BakaSU</string>
+    <string name="btn_install_rom">Cài đặt cập nhật ROM</string>
+    <string name="btn_install_rom_confirm">Chạm lần nữa: tải xuống tất cả, khởi động lại và cài đặt</string>
+    <string name="way_through">Lần lượt: %1$s</string>
+    <string name="way_restarts">Số lần khởi động lại: %1$d</string>
+    <string name="way_recovery">Trước tiên recovery được thay bằng Skyward %1$s, vì chính nó cài các bản cập nhật này.</string>
+    <string name="way_kernel_back">Kernel đang cài đã bị thu hồi (%1$s), nên một kernel trước đó được đưa trở lại.</string>
+    <string name="info_download">Tải xuống: %1$d MB</string>
+    <string name="rom_in">Đã cài ROM %1$s.</string>
+    <string name="rom_not_in">Bản cập nhật ROM lên %1$s chưa được cài. Điện thoại vẫn dùng ROM trước đó.</string>
+    <string name="rom_whole">ROM đang cài không thể cập nhật từng phần, nên cần toàn bộ ROM một lần.</string>
+    <string name="err_storage">Không đủ bộ nhớ trống để tải xuống.</string>
+    <string name="rom_in_part">Đã cài một phần đường tới ROM %1$s. Hãy kiểm tra bản cập nhật để tiếp tục.</string>
 </resources>

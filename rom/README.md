@@ -10,7 +10,8 @@ What a ROM has to carry for the app (the app is installed as a privileged system
   listed system apps would otherwise ignore it) and `hidden-api-whitelisted-app` (the app calls the recovery service
   through hidden APIs) and `bugreport-whitelisted` (problem reports without root include Android's own bug report).
 * SELinux: `kupdate_map.cil` appended to the platform policy (`FS_IOC_FIEMAP` on `cache_recovery_file` for `priv_app`).
-* Properties: `ro.s20fe.ota_url` (URL of `updates.json`), `ro.s20fe.rom_abi` (kernel ABI of the ROM).
+* Properties: `ro.unica.version` (what the ROM is called in the list of releases), `ro.s20fe.releases_url` (where
+  `releases.json` is, places separated by spaces; optional), `ro.s20fe.ota_url` (URL of `updates.json`), `ro.s20fe.rom_abi` (kernel ABI of the ROM).
 * A recovery that installs `--update_package=@/cache/recovery/block.map` without decrypting `/data`, and runs the
   zip's `META-INF/com/google/android/update-binary`.
 

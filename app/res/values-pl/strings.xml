@@ -138,4 +138,16 @@
     <string name="tab_report">Raport</string>
     <string name="tab_phone">Telefon</string>
     <string name="btn_rp_open_root">Otwórz BakaSU</string>
+    <string name="btn_install_rom">Zainstaluj aktualizację ROM-u</string>
+    <string name="btn_install_rom_confirm">Dotknij ponownie: pobierz wszystko, uruchom ponownie i zainstaluj</string>
+    <string name="way_through">W tej kolejności: %1$s</string>
+    <string name="way_restarts">Ponowne uruchomienia: %1$d</string>
+    <string name="way_recovery">Najpierw recovery zostanie zamienione na Skyward %1$s, który instaluje te aktualizacje.</string>
+    <string name="way_kernel_back">Zainstalowane jądro zostało wycofane (%1$s), dlatego wraca wcześniejsze.</string>
+    <string name="info_download">Do pobrania: %1$d MB</string>
+    <string name="rom_in">ROM %1$s jest zainstalowany.</string>
+    <string name="rom_not_in">Aktualizacja ROM-u do %1$s nie została zainstalowana. W telefonie jest nadal poprzedni ROM.</string>
+    <string name="rom_whole">Zainstalowanego ROM-u nie da się aktualizować częściami, więc raz potrzebny jest cały ROM.</string>
+    <string name="err_storage">Za mało wolnej pamięci na pobranie.</string>
+    <string name="rom_in_part">Zainstalowano część drogi do ROM-u %1$s. Sprawdź aktualizacje, aby kontynuować.</string>
 </resources>

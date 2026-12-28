@@ -138,4 +138,16 @@
     <string name="tab_report">Laporan</string>
     <string name="tab_phone">Ponsel</string>
     <string name="btn_rp_open_root">Buka BakaSU</string>
+    <string name="btn_install_rom">Pasang pembaruan ROM</string>
+    <string name="btn_install_rom_confirm">Ketuk lagi: unduh semuanya, mulai ulang, lalu pasang</string>
+    <string name="way_through">Secara berurutan: %1$s</string>
+    <string name="way_restarts">Mulai ulang: %1$d kali</string>
+    <string name="way_recovery">Recovery diganti dulu dengan Skyward %1$s, karena itulah yang memasang pembaruan ini.</string>
+    <string name="way_kernel_back">Kernel yang terpasang ditarik (%1$s), jadi kernel sebelumnya dipasang kembali.</string>
+    <string name="info_download">Unduhan: %1$d MB</string>
+    <string name="rom_in">ROM %1$s sudah terpasang.</string>
+    <string name="rom_not_in">Pembaruan ROM ke %1$s tidak terpasang. Ponsel masih memakai ROM sebelumnya.</string>
+    <string name="rom_whole">ROM yang terpasang tidak bisa diperbarui per bagian, jadi perlu ROM lengkap satu kali.</string>
+    <string name="err_storage">Ruang penyimpanan kosong tidak cukup untuk unduhan.</string>
+    <string name="rom_in_part">Sebagian jalan menuju ROM %1$s sudah terpasang. Periksa pembaruan untuk melanjutkan.</string>
 </resources>

@@ -138,4 +138,16 @@
     <string name="tab_report">Rapport</string>
     <string name="tab_phone">Telefoon</string>
     <string name="btn_rp_open_root">BakaSU openen</string>
+    <string name="btn_install_rom">ROM-update installeren</string>
+    <string name="btn_install_rom_confirm">Tik nogmaals: alles downloaden, opnieuw opstarten en installeren</string>
+    <string name="way_through">In deze volgorde: %1$s</string>
+    <string name="way_restarts">Aantal keer opnieuw opstarten: %1$d</string>
+    <string name="way_recovery">Eerst wordt de recovery vervangen door Skyward %1$s, die deze updates installeert.</string>
+    <string name="way_kernel_back">De geïnstalleerde kernel is teruggetrokken (%1$s), daarom wordt een eerdere teruggezet.</string>
+    <string name="info_download">Download: %1$d MB</string>
+    <string name="rom_in">ROM %1$s is geïnstalleerd.</string>
+    <string name="rom_not_in">De ROM-update naar %1$s is niet geïnstalleerd. De telefoon heeft nog de ROM die erop stond.</string>
+    <string name="rom_whole">De geïnstalleerde ROM kan niet in delen worden bijgewerkt, dus is één keer de hele ROM nodig.</string>
+    <string name="err_storage">Er is niet genoeg vrije opslagruimte voor de download.</string>
+    <string name="rom_in_part">Een deel van de weg naar ROM %1$s is geïnstalleerd. Controleer op updates om verder te gaan.</string>
 </resources>

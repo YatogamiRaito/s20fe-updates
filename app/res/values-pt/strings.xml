@@ -138,4 +138,16 @@
     <string name="tab_report">Relatório</string>
     <string name="tab_phone">Telefone</string>
     <string name="btn_rp_open_root">Abrir o BakaSU</string>
+    <string name="btn_install_rom">Instalar atualização da ROM</string>
+    <string name="btn_install_rom_confirm">Toque de novo: baixar tudo, reiniciar e instalar</string>
+    <string name="way_through">Nesta ordem: %1$s</string>
+    <string name="way_restarts">Reinicializações: %1$d</string>
+    <string name="way_recovery">Primeiro o recovery é substituído pelo Skyward %1$s, que instala estas atualizações.</string>
+    <string name="way_kernel_back">O kernel instalado foi retirado (%1$s), por isso um anterior é colocado de volta.</string>
+    <string name="info_download">Download: %1$d MB</string>
+    <string name="rom_in">A ROM %1$s está instalada.</string>
+    <string name="rom_not_in">A atualização da ROM para %1$s não foi instalada. O celular continua com a ROM que tinha.</string>
+    <string name="rom_whole">A ROM instalada não pode ser atualizada em partes, por isso é preciso a ROM completa uma vez.</string>
+    <string name="err_storage">Não há armazenamento livre suficiente para o download.</string>
+    <string name="rom_in_part">Parte do caminho até a ROM %1$s está instalada. Verifique as atualizações para continuar.</string>
 </resources>

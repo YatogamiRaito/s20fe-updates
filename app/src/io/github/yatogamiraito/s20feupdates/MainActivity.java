@@ -1,23 +1,28 @@
 /*
  * S20 FE updates.
  *
- * Reads a signed list (updates.json + updates.json.sig, ECDSA P-256; see UpdateList) and offers two things:
+ * Reads the signed lists of what there is (see Check) and offers three things:
  *
- *  - a kernel update: the newest kernel made for the installed ROM (ro.s20fe.rom_abi, ro.unica.version,
- *    model). It is downloaded to the unencrypted /cache partition, its SHA-256 is checked, a block map of
- *    it is written with FIEMAP and the phone reboots into recovery with --update_package=@/cache/recovery/block.map,
- *    so the recovery can install the zip without decrypting /data. The zip itself checks the model, the ROM,
+ *  - a ROM update: every release between the installed one and the newest, in order, each as the package that holds
+ *    only what changed (see Plan and Way). All of it is downloaded and checked before the first restart, so a way that
+ *    was begun is never left without its next package. The packages of one restart go to the recovery as one file.
+ *
+ *  - a kernel update: the newest kernel made for the installed ROM. The zip itself checks the model, the ROM,
  *    the security patch level and the battery again, backs up the current boot image and verifies what it wrote.
  *    Before the reboot the app also leaves last_kupdate-expect (sha256, size, kernel release of what it just
  *    downloaded); the recovery script refuses to write anything if the package it reads is not that one.
+ *
+ *    Both are put on the unencrypted /cache partition, a block map of the file is written with FIEMAP and the phone
+ *    reboots into recovery with --update_package=@/cache/recovery/block.map, so the recovery can install it without
+ *    decrypting /data.
  *
  *  - an update of this app: the APK named in the list is downloaded, its SHA-256 is checked and it is
  *    installed with a PackageInstaller session (the system requires the same signing key).
  *
  * The same way through the recovery does two more things: changing the recovery (a zip from the list with
  * recovery/recovery-binary, which writes only the recovery partition) and returning to the kernel the last kernel update
- * replaced (a small zip the app makes itself from recovery/restore-binary; nothing is downloaded). A new ROM release is
- * only shown, with its page. CheckJob looks at the list once a day and notifies.
+ * replaced (a small zip the app makes itself from recovery/restore-binary; nothing is downloaded). A ROM that cannot be
+ * updated in parts is only shown, with its page. CheckJob looks at the lists once a day and notifies.
  *
  * It also switches the ROM's thermal profile when the ROM supports it (ro.raito.thermal_profiles=1): the choice is
  * Settings.Global raito_thermal_profile ("cool" or "aggressive"), which the ROM's SDHMS reads when it starts, so the
@@ -75,10 +80,15 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -110,16 +120,17 @@ public class MainActivity extends Activity {
     /** Writes the AOSP block map of zipFd (on the unencrypted /cache) to mapFd; ranges or a negative error. */
     static native int makeBlockMap(int zipFd, long size, int mapFd);
 
+    static final String URL_DOWNLOAD = "https://yatogami.com/s20fe/";
     static final String URL_PROJECT = "https://github.com/YatogamiRaito/s20fe-oneui9";
     static final String URL_KERNEL = "https://github.com/YatogamiRaito/s20fe-kernel";
     static final String URL_ISSUES = "https://github.com/YatogamiRaito/s20fe-oneui9/issues";
     static final String URL_TELEGRAM = "https://t.me/raitoproject";
 
     SharedPreferences prefs;
-    volatile JSONObject chosen;
-    volatile JSONObject appUpdate;
-    volatile UpdateList found;
+    volatile Check found;
     volatile boolean busy;
+    /** An install is being made ready, by this window or one before it: what it downloads is not for the daily check to remove. */
+    static volatile boolean working;
     volatile boolean errorShown;
     BroadcastReceiver appReceiver;
 
@@ -316,12 +327,14 @@ public class MainActivity extends Activity {
         progressText.setVisibility(View.GONE);
         p.hero.addView(progressText, p.hero.indexOfChild(progress) + 1, Ui.lp(ui.dp(4)));
         installBtn = ui.button(R.string.btn_install, Ui.HERO, v -> {
-            if (busy || chosen == null) return;
-            if (Ui.confirmed(installBtn, downloadQuestion(chosen, getString(R.string.btn_install_confirm)))) startInstall(chosen);
+            Check k = found;
+            if (busy || k == null || k.restarts.isEmpty()) return;
+            String question = getString(isRom(k) ? R.string.btn_install_rom_confirm : R.string.btn_install_confirm);
+            if (Ui.confirmed(installBtn, downloadQuestion(Package.size(k.restarts), question))) startInstall(k.restarts);
         });
         installBtn.setVisibility(View.GONE);
         ui.add(p.hero, installBtn);
-        appBtn = ui.button(R.string.btn_update_app, Ui.HERO, v -> { if (!busy && appUpdate != null) startAppInstall(); });
+        appBtn = ui.button(R.string.btn_update_app, Ui.HERO, v -> { if (!busy && appUpdate() != null) startAppInstall(); });
         appBtn.setVisibility(View.GONE);
         ui.add(p.hero, appBtn);
         checkBtn = ui.button(R.string.btn_check, Ui.HERO, v -> startCheck());
@@ -350,8 +363,6 @@ public class MainActivity extends Activity {
             if (!testChannel() && !Ui.confirmed(channelBtn, R.string.btn_to_test_confirm)) return;
             prefs.edit().putBoolean("test", !testChannel()).apply();
             showChannel();
-            chosen = null;
-            appUpdate = null;
             found = null;
             ui(false, false);
             showFound();
@@ -380,7 +391,7 @@ public class MainActivity extends Activity {
 
         // Last install result
         LinearLayout results = resultCard();
-        restoreBtn = ui.button(R.string.btn_restore, Ui.PLAIN, v -> { if (!busy && Ui.confirmed(restoreBtn, R.string.btn_restore_confirm)) startInstall(null); });
+        restoreBtn = ui.button(R.string.btn_restore, Ui.PLAIN, v -> { if (!busy && Ui.confirmed(restoreBtn, R.string.btn_restore_confirm)) startInstall(new ArrayList<>()); });
         if (KERNEL_BACKUP.exists() || kernelWasReplaced()) ui.add(results, restoreBtn);
         p.add(results);
         recoveryCard = ui.group();
@@ -410,49 +421,53 @@ public class MainActivity extends Activity {
     }
 
     /** What the second tap will do; on mobile data it says first how much will be downloaded. */
-    String downloadQuestion(JSONObject o, String question) {
-        return onMobileData() ? getString(R.string.metered, (int) ((o.optLong("size") + (1 << 20) - 1) >> 20)) + " " + question : question;
+    String downloadQuestion(long size, String question) {
+        return onMobileData() ? getString(R.string.metered, megabytes(size)) + " " + question : question;
     }
+
+    static int megabytes(long size) { return (int) ((size + (1 << 20) - 1) >> 20); }
+
+    /** Whether what is installed next brings the phone to another ROM. */
+    static boolean isRom(Check k) { return k.way != null && k.way.hasRom() && !k.restarts.isEmpty(); }
+
+    Package appUpdate() { Check k = found; return k == null ? null : k.app; }
+
+    boolean canInstall() { Check k = found; return k != null && !k.restarts.isEmpty(); }
 
     /** The ROM and the recoveries the check found. */
     void showFound() {
-        UpdateList u = found;
+        Check k = found;
+        List<JSONObject> recoveries = k == null || k.old == null ? new ArrayList<>() : k.old.recoveries;
         romCard.removeAllViews();
         recoveryCard.removeAllViews();
-        Ui.show(romCard, u != null && u.rom != null);
-        Ui.show(recoveryCard, u != null && !u.recoveries.isEmpty());
-        if (u == null) return;
-        if (u.rom != null) {
-            final String url = u.rom.optString("url");
+        Ui.show(romCard, k != null && k.wholeRom != null);
+        Ui.show(recoveryCard, !recoveries.isEmpty());
+        if (k == null) return;
+        if (k.wholeRom != null) {
+            final String url = k.wholePage;
             ui.title(romCard, R.string.card_rom);
-            romCard.addView(ui.text(getString(R.string.info_installed, prop("ro.unica.version", "?")) + "\n" + getString(R.string.info_available, u.rom.optString("version")), 15f, R.color.text_primary, false), Ui.lp(ui.dp(6)));
-            String notes = u.rom.optString("notes", "");
-            if (!notes.isEmpty()) romCard.addView(ui.text(notes, 15f, R.color.text_primary, false), Ui.lp(ui.dp(8)));
-            romCard.addView(ui.text(getString(R.string.rom_how), 13f, R.color.text_secondary, false), Ui.lp(ui.dp(8)));
+            String installed = k.way != null ? k.way.installed : prop("ro.unica.version", "?");
+            romCard.addView(ui.text(getString(R.string.info_installed, installed) + "\n" + getString(R.string.info_available, k.wholeRom), 15f, R.color.text_primary, false), Ui.lp(ui.dp(6)));
+            if (!k.wholeNotes.isEmpty()) romCard.addView(ui.text(k.wholeNotes, 15f, R.color.text_primary, false), Ui.lp(ui.dp(8)));
+            romCard.addView(ui.text(getString(R.string.rom_whole) + " " + getString(R.string.rom_how), 13f, R.color.text_secondary, false), Ui.lp(ui.dp(8)));
             ui.add(romCard, ui.button(R.string.btn_rom_page, Ui.PLAIN, v -> browse(url)));
         }
-        if (u.recoveries.isEmpty()) return;
+        if (recoveries.isEmpty()) return;
         ui.title(recoveryCard, R.string.card_recovery);
         TextView why = ui.text(getString(R.string.recovery_explain), 13f, R.color.text_secondary, false);
         why.setLineSpacing(0, 1.12f);
         recoveryCard.addView(why, Ui.lp(ui.dp(4)));
         String note = readSmall(RECOVERY_NOTE), last = note == null ? "" : lineValue(note, "release");
         if (!last.isEmpty()) recoveryCard.addView(ui.text(getString(R.string.recovery_last, last), 14f, R.color.text_primary, false), Ui.lp(ui.dp(8)));
-        for (final JSONObject r : u.recoveries) {
+        for (final JSONObject r : recoveries) {
             final String name = r.optString("release");
             final Button[] b = new Button[1];
             b[0] = ui.button(R.string.card_recovery, Ui.PLAIN, v -> {
-                if (!busy && Ui.confirmed(b[0], downloadQuestion(r, getString(R.string.btn_recovery_confirm, name)))) startInstall(asPackage(r));
+                if (!busy && Ui.confirmed(b[0], downloadQuestion(r.optLong("size"), getString(R.string.btn_recovery_confirm, name)))) startInstall(Arrays.asList(Check.recoveryPackage(r)));
             });
             b[0].setText(getString(R.string.btn_recovery, name));
             ui.add(recoveryCard, b[0]);
         }
-    }
-
-    /** A recovery's entry in the form install() takes: the recovery script compares "release" with the zip's own. */
-    static JSONObject asPackage(JSONObject r) {
-        try { return new JSONObject(r.toString()).put("kernel_release", r.getString("release")); }
-        catch (org.json.JSONException e) { throw new IllegalStateException(e); }
     }
 
     void browse(String url) {
@@ -465,6 +480,13 @@ public class MainActivity extends Activity {
         ui.title(card, R.string.card_result);
         String mine = prefs.getString("install_id", "");
         boolean any = false;
+        String to = prefs.getString("rom_to", ""), rom = prop("ro.unica.version", "");
+        boolean in = to.equals(rom), was = prefs.getString("rom_from", "").equals(rom);
+        if (!to.isEmpty() && (in || !prefs.getBoolean("rom_done", false))) {
+            if (in) prefs.edit().putBoolean("rom_done", true).apply();
+            card.addView(ui.text((in ? "✓ " : "! ") + getString(in ? R.string.rom_in : was ? R.string.rom_not_in : R.string.rom_in_part, prefs.getString("rom_to_name", "")), 14f, in ? R.color.ok : R.color.warn, false), Ui.lp(ui.dp(4)));
+            any = true;
+        }
         for (String f : RESULT_FILES) {
             String s = readSmall(new File(f));
             if (s == null || s.trim().isEmpty()) continue;
@@ -608,6 +630,7 @@ public class MainActivity extends Activity {
         int r = R.string.err_generic;
         if (low.contains("battery")) r = R.string.err_battery;
         else if (low.contains("free space")) r = R.string.err_space;
+        else if (low.contains("free storage")) r = R.string.err_storage;
         else if (low.contains("signature")) r = R.string.err_signature;
         else if (low.contains("damaged")) r = R.string.err_download;
         else if (low.contains("unknownhost") || low.contains("http ") || low.contains("timeout") || low.contains("connect")) r = R.string.err_network;
@@ -651,16 +674,20 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() {
             public void run() {
                 checkBtn.setEnabled(!busyNow);
+                // with the screen off Android stops a long download
+                checkBtn.setKeepScreenOn(busyNow);
                 channelBtn.setEnabled(!busyNow);
                 installBtn.setEnabled(!busyNow && canInstall);
+                if (canInstall && found != null) installBtn.setText(isRom(found) ? R.string.btn_install_rom : R.string.btn_install);
                 Ui.show(installBtn, canInstall);
                 restoreBtn.setEnabled(!busyNow);
                 for (int i = 0; i < recoveryCard.getChildCount(); i++) if (recoveryCard.getChildAt(i) instanceof Button) recoveryCard.getChildAt(i).setEnabled(!busyNow);
-                appBtn.setEnabled(!busyNow && appUpdate != null);
-                Ui.show(appBtn, appUpdate != null);
+                boolean app = appUpdate() != null;
+                appBtn.setEnabled(!busyNow && app);
+                Ui.show(appBtn, app);
                 // one main button: installing what was found comes before checking again
                 ui.style(appBtn, canInstall ? Ui.GLASS : Ui.HERO);
-                ui.style(checkBtn, canInstall || appUpdate != null ? Ui.GLASS : Ui.HERO);
+                ui.style(checkBtn, canInstall || app ? Ui.GLASS : Ui.HERO);
                 if (!busyNow) { progress.setVisibility(View.GONE); progressText.setVisibility(View.GONE); }
                 if (!canInstall) Ui.disarm(installBtn);
             }
@@ -687,53 +714,93 @@ public class MainActivity extends Activity {
 
     /** One-line outcome and the installed/available versions after a check. */
     void summarize() {
-        JSONObject k = chosen, a = appUpdate;
-        StringBuilder sb = new StringBuilder();
-        if (k != null) {
-            sb.append(getString(R.string.info_installed, kernelRelease())).append('\n');
-            sb.append(getString(R.string.info_available, k.optString("kernel_release", "?")));
-            String n = k.optString("notes", "");
-            if (!n.isEmpty()) sb.append("\n\n").append(n);
+        Check k = found;
+        if (k == null) { setStatus(getString(R.string.status_uptodate)); return; }
+        List<String> lines = new ArrayList<>();
+        String notes = "";
+        if (isRom(k)) {
+            Way w = k.way;
+            String newest = w.through.get(w.through.size() - 1);
+            lines.add(getString(R.string.info_installed, w.installed));
+            lines.add(getString(R.string.info_available, newest));
+            if (w.through.size() > 1) lines.add(getString(R.string.way_through, TextUtils.join(", ", w.through)));
+            lines.add(getString(R.string.info_download, megabytes(Package.size(k.restarts))));
+            lines.add(getString(R.string.way_restarts, k.restarts.size()));
+            if (w.recovery != null) lines.add(getString(R.string.way_recovery, w.recovery));
+            StringBuilder all = new StringBuilder();
+            for (Package p : k.restarts) if (p.what.equals("rom") && !p.notes.isEmpty()) all.append(all.length() > 0 ? "\n\n" : "").append(p.notes);
+            notes = all.toString();
+            setStatus(getString(R.string.status_rom_available));
+        } else if (!k.restarts.isEmpty()) {
+            Package p = k.restarts.get(k.restarts.size() - 1);
+            lines.add(getString(R.string.info_installed, kernelRelease()));
+            lines.add(getString(R.string.info_available, p.release.equals(p.name) ? p.name : p.name + " (" + p.release + ")"));
+            if (k.way != null && k.way.recovery != null) lines.add(getString(R.string.way_recovery, k.way.recovery));
+            if (k.way != null && k.way.withdrawn != null) lines.add(getString(R.string.way_kernel_back, k.way.withdrawn));
+            notes = p.notes;
             setStatus(getString(R.string.status_kernel_available));
-        } else if (a != null) {
-            sb.append(getString(R.string.info_installed, ownVersionName())).append('\n');
-            sb.append(getString(R.string.info_available, a.optString("version_name", "?")));
-            String n = a.optString("notes", "");
-            if (!n.isEmpty()) sb.append("\n\n").append(n);
+        } else if (k.app != null) {
+            lines.add(getString(R.string.info_installed, ownVersionName()));
+            lines.add(getString(R.string.info_available, k.app.name));
+            notes = k.app.notes;
             setStatus(getString(R.string.status_app_available));
-        } else {
-            setStatus(getString(found != null && found.rom != null ? R.string.status_rom_available : R.string.status_uptodate));
-        }
-        setInfo(sb.toString());
+        } else setStatus(getString(k.wholeRom != null ? R.string.status_rom_available : R.string.status_uptodate));
+        setInfo(TextUtils.join("\n", lines) + (notes.isEmpty() ? "" : "\n\n" + notes));
     }
 
     boolean check() throws Exception {
-        chosen = null;
-        appUpdate = null;
         found = null;
-        UpdateList u = UpdateList.fetch(prefs, ownVersionCode(), ownVersionName(), this::say);
-        if (u == null) return false;
-        found = u;
-        appUpdate = u.app;
-        chosen = u.kernel;
-        return chosen != null;
+        Check k = Check.run(this, prefs, this::say);
+        found = k;
+        return canInstall();
+    }
+
+    // ---------------------------------------------------------------- downloads
+
+    /** All files of all of these, whole and checked, in order; null (with an ERROR line) when there is no room. */
+    List<File> download(List<Package> all) throws Exception {
+        File dir = Check.downloads(this);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot make " + dir);
+        Set<String> wanted = new HashSet<>();
+        for (Package p : all) for (Map<String, Object> f : p.files) wanted.add((String) f.get("sha256"));
+        Check.keepOnly(this, wanted);
+        long size = Package.size(all), there = 0;
+        for (File f : dir.listFiles()) there += f.length();
+        if (dir.getUsableSpace() + there < size + (500L << 20)) { say("ERROR: not enough free storage: " + megabytes(size) + " MB are to be downloaded."); return null; }
+        stage(R.string.stage_downloading);
+        List<File> files = new ArrayList<>();
+        long[] before = {0}, told = {0};
+        for (Package p : all) {
+            for (Map<String, Object> f : p.files) {
+                say(p + ": " + f.get("name"));
+                files.add(Fetch.get(f, dir, (got, of) -> {
+                    progress(before[0] + got, size);
+                    if (Math.abs(got - told[0]) >= (8L << 20)) { told[0] = got; say("  " + (got >> 20) + " / " + (of >> 20) + " MB"); }
+                }, this::say));
+                before[0] += Package.size(f);
+                progress(before[0], size);
+            }
+        }
+        return files;
     }
 
     // ---------------------------------------------------------------- install through the recovery
 
-    /** Installs the package k names (a kernel or a recovery); null returns to the previous kernel. */
-    void startInstall(final JSONObject k) {
+    /** Downloads all of these and installs the first; none returns to the previous kernel. */
+    void startInstall(final List<Package> all) {
         errorShown = false;
         ui(true, false);
         new Thread(new Runnable() {
             public void run() {
                 boolean armed = false;
-                try { armed = install(k); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
+                working = true;
+                try { armed = install(all); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
+                finally { working = false; }
                 // Once the recovery command is stored the next restart installs the update, which
                 // reads the zip through the block map: keep all of it until then.
-                // An interrupted download (PART) stays too: the next try goes on from there.
-                if (!armed) { ZIP.delete(); MAP.delete(); MAP_CHECK.delete(); EXPECT.delete(); }
-                ui(false, !armed && chosen != null);
+                // What was downloaded stays in any case: the next try goes on from there.
+                if (!armed) { PART.delete(); ZIP.delete(); MAP.delete(); MAP_CHECK.delete(); EXPECT.delete(); }
+                ui(false, !armed && canInstall());
             }
         }).start();
     }
@@ -745,7 +812,7 @@ public class MainActivity extends Activity {
     }
 
     /** Returns true once the recovery command is stored (the update installs on the next restart). */
-    boolean install(JSONObject k) throws Exception {
+    boolean install(List<Package> all) throws Exception {
         BatteryManager bm = (BatteryManager) getSystemService("batterymanager");
         int cap = bm.getIntProperty(4); // BATTERY_PROPERTY_CAPACITY
         // BatteryManager.isCharging() answered false while the phone charged from USB; the battery
@@ -753,19 +820,21 @@ public class MainActivity extends Activity {
         int status = bm.getIntProperty(6); // BATTERY_PROPERTY_STATUS
         boolean charging = status == 2 || status == 5;
         if (cap < 30 && !charging) { say("ERROR: battery is at " + cap + "%; charge it to 30% or connect the charger."); return false; }
-        boolean restore = k == null;
-        long size = restore ? 0 : k.getLong("size");
-        String wantSha = restore ? "" : k.getString("sha256").toLowerCase();
-        String release = restore ? "previous" : k.getString("kernel_release");
-        // the beginning of this very package may be there from an interrupted download
-        boolean resume = !restore && wantSha.equals(prefs.getString("part_sha", ""));
-        if (!resume) mustDelete(PART);
+        boolean restore = all.isEmpty();
+        Package k = restore ? null : all.get(0);
+        boolean rom = !restore && k.what.equals("rom");
+        // Everything, for the restarts after this one too, before anything is begun: what is on the servers may change.
+        List<File> files = restore ? null : download(all);
+        if (!restore && files == null) return false;
+        long size = restore ? 0 : k.size();
+        String wantSha, release = restore ? "previous" : k.release;
         // the recovery script keeps a copy of what it replaces next to the package
-        if (DIR.getUsableSpace() + PART.length() < size + (100L << 20)) { say("ERROR: not enough free space in /cache."); return false; }
+        if (DIR.getUsableSpace() + PART.length() + ZIP.length() < size + Check.CACHE_KEPT) { say("ERROR: not enough free space in /cache."); return false; }
 
         // Everything an earlier install may have left must be gone before the new package exists: a block
         // map of an older package would make the recovery install that one. Failing to remove any of them
         // stops the install here, before anything is downloaded.
+        mustDelete(PART);
         mustDelete(EXPECT);
         mustDelete(MAP);
         mustDelete(MAP_CHECK);
@@ -778,36 +847,21 @@ public class MainActivity extends Activity {
             if (rf.exists() && !rf.delete() && rf.exists()) say("Note: cannot remove the old result " + rf.getName() + "; results carry an install id.");
         }
 
+        stage(R.string.stage_preparing);
         if (restore) {
-            stage(R.string.stage_preparing);
             makeRestoreZip(PART);
             size = PART.length();
             wantSha = Net.sha256(PART);
         } else {
-            prefs.edit().putString("part_sha", wantSha).commit();
-            say("Downloading " + k.getString("url"));
-            stage(R.string.stage_downloading);
-            final long[] step = {PART.length()};
-            Net.download(k.getString("url"), PART, size, (got, all) -> {
-                progress(got, all);
-                if (got - step[0] >= (8L << 20)) { step[0] = got; say("  " + (got >> 20) + " / " + (all >> 20) + " MB"); }
-            }, this::say);
-            stage(R.string.stage_verifying);
-            String sha = Net.sha256(PART);
-            if (PART.length() != size || !sha.equals(wantSha)) {
-                say("ERROR: download is damaged (size " + PART.length() + ", sha256 " + sha + "). Try again.");
-                mustDelete(PART);
-                return false;
-            }
+            wantSha = Fetch.join(files.subList(0, k.files.size()), PART);
+            if (k.files.size() == 1 && !wantSha.equals(k.files.get(0).get("sha256"))) throw new IOException("the download changed on the phone");
         }
-        prefs.edit().remove("part_sha").commit();
         if (!PART.renameTo(ZIP)) throw new IOException("cannot rename the download");
         ZIP.setReadable(true, false);
         if (ZIP.length() != size) throw new IOException("the package on /cache has " + ZIP.length() + " bytes, expected " + size);
         say("Package ready (sha256 " + wantSha.substring(0, 16) + "...).");
 
         // uncrypt maps only files under /data, so the block map of the /cache copy is made here (FIEMAP).
-        stage(R.string.stage_preparing);
         say("Preparing the recovery block map...");
         int ranges;
         try {
@@ -835,20 +889,26 @@ public class MainActivity extends Activity {
         }
         say("Block map ready (" + ranges + " range" + (ranges == 1 ? "" : "s") + ", " + ZIP.length() + " bytes).");
 
-        // announce to the recovery script what it must find
+        // announce to the recovery script what it must find; a ROM package has no script, and says itself what it is for
         String id = Long.toHexString(System.currentTimeMillis()) + Long.toHexString(new SecureRandom().nextLong() & 0xffffffffL);
         String expect = "id=" + id + "\nsha256=" + wantSha + "\nsize=" + size + "\nkernel_release=" + release + "\n";
-        try (FileOutputStream eo = new FileOutputStream(EXPECT)) {
-            eo.write(expect.getBytes(StandardCharsets.UTF_8));
-            eo.getFD().sync();
+        if (!rom) {
+            try (FileOutputStream eo = new FileOutputStream(EXPECT)) {
+                eo.write(expect.getBytes(StandardCharsets.UTF_8));
+                eo.getFD().sync();
+            }
+            EXPECT.setReadable(true, false);
+            if (!expect.equals(readFile(EXPECT, 4096))) { say("ERROR: cannot store what the recovery should expect; nothing was changed."); return false; }
         }
-        EXPECT.setReadable(true, false);
-        if (!expect.equals(readFile(EXPECT, 4096))) { say("ERROR: cannot store what the recovery should expect; nothing was changed."); return false; }
-        prefs.edit().putString("install_id", id).commit();
-
         Object svc = recoveryService();
         Object set = method(svc, "setupBcb", 1).invoke(svc, "--update_package=@/cache/recovery/block.map\n--locale=en-US\n");
         if (!Boolean.TRUE.equals(set)) { say("ERROR: cannot store the recovery command; nothing was changed."); return false; }
+        prefs.edit().putString("install_id", id).putString("rom_to", rom ? release : "").putString("rom_to_name", rom ? k.name : "")
+                .putString("rom_from", prop("ro.unica.version", "")).putBoolean("rom_done", false)
+                // The recovery may not have had room for all of it either.
+                .putBoolean("go_on", all.size() > 1 || !restore && k.files.size() > 1).commit();
+        // Only the recovery that installs this says which one it is again, see Way.recovery.
+        if (rom) for (File f : new File[] {RECOVERY_NOTE, Check.RECOVERY_SAID}) if (f.exists() && !f.delete()) say("Note: cannot remove " + f.getName());
         say("Recovery command stored (install " + id + "). Rebooting into recovery to install...");
         stage(R.string.stage_rebooting);
         try {
@@ -972,23 +1032,27 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- app install
 
     void startAppInstall() {
-        final JSONObject a = appUpdate;
+        final Package a = appUpdate();
         errorShown = false;
         ui(true, false);
         new Thread(new Runnable() {
             public void run() {
                 boolean committed = false;
+                working = true;
                 try { committed = installApp(a); } catch (Throwable t) { Log.e(TAG, "failed", t); say("ERROR: " + t); }
+                finally { working = false; }
                 // after a commit the session reports back to appReceiver, which ends the busy state
-                if (!committed) ui(false, chosen != null);
+                if (!committed) ui(false, canInstall());
             }
         }).start();
     }
 
-    /** Downloads the APK into a PackageInstaller session, checks its SHA-256 and commits. True once committed. */
-    boolean installApp(JSONObject a) throws Exception {
-        long size = a.getLong("size");
-        String wantSha = a.getString("sha256").toLowerCase();
+    /** Downloads the APK, puts it into a PackageInstaller session, checks its SHA-256 there and commits. True once committed. */
+    boolean installApp(Package a) throws Exception {
+        List<File> apk = download(Arrays.asList(a));
+        if (apk == null) return false;
+        long size = a.size();
+        String wantSha = (String) a.files.get(0).get("sha256");
         PackageInstaller pi = getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         p.setAppPackageName(getPackageName());
@@ -998,24 +1062,19 @@ public class MainActivity extends Activity {
         PackageInstaller.Session s = pi.openSession(id);
         boolean committed = false;
         try {
-            say("Downloading " + a.getString("url"));
-            stage(R.string.stage_downloading);
+            stage(R.string.stage_verifying);
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            HttpURLConnection c = Net.open(a.getString("url"), 0);
             long got = 0;
-            try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("base.apk", 0, size)) {
+            try (InputStream in = new FileInputStream(apk.get(0)); OutputStream out = s.openWrite("base.apk", 0, size)) {
                 byte[] buf = new byte[1 << 16];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     md.update(buf, 0, n);
                     got += n;
-                    if (got > size) throw new IOException("download is larger than announced");
-                    progress(got, size);
                 }
                 s.fsync(out);
-            } finally { c.disconnect(); }
-            stage(R.string.stage_verifying);
+            }
             String sha = Util.hex(md.digest());
             if (got != size || !sha.equals(wantSha)) {
                 say("ERROR: the app download is damaged (size " + got + ", sha256 " + sha + "). Nothing was installed.");
@@ -1056,7 +1115,7 @@ public class MainActivity extends Activity {
                 else say("The app was not updated (status " + st + (msg != null ? ": " + msg : "") + ").");
                 unregisterReceiver(this);
                 appReceiver = null;
-                ui(false, chosen != null);
+                ui(false, canInstall());
             }
         };
         registerReceiver(appReceiver, new IntentFilter(APP_RESULT_ACTION), Context.RECEIVER_NOT_EXPORTED);
