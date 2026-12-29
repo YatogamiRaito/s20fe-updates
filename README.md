@@ -7,8 +7,8 @@ system app (package `io.github.yatogamiraito.s20feupdates`; the package name and
 
 The app finds what is newer than what the phone has, downloads it, verifies it and lets the recovery install it:
 
-* **The ROM**, from Raito ROM 1.0.0 on: a package that holds only what changed since the release before, usually tens of
-  MB instead of the whole zip of 7 GB. Apps and data stay. It needs Skyward `r8q-1.0.0` or newer as the recovery; the app
+* **The ROM**, from Raito ROM 1.0.1 on: a package that holds only what changed since the release before, usually tens of
+  MB instead of the whole zip of 7 GB. Apps and data stay. It needs Skyward `r8q-1.0.1` or newer as the recovery; the app
   offers it first where it is missing. A phone that is several releases behind goes through each of them in order.
 * **The kernel**: a zip of about 70 MB that replaces only the kernel in the boot image.
 
@@ -98,7 +98,7 @@ start can only be replaced with Odin.
 recovery. The app goes by it from 2.5.0 on (`Check`, and `Releases`, `MlDsa`, `Plan`, `Way`, `Fetch`): it reads the list
 from every place it knows and takes the newest whose two signatures hold. `updates.json` stays for older versions, for
 a ROM the list does not name and for the other recoveries. Versions up to 2.4.0 tell a newer ROM by
-the date its name ends with, so `updates.json` names a numbered one with its date, as in `1.0.0-2027.01.10`.
+the date its name ends with, so `updates.json` names a numbered one with its date, as in `1.0.1-2027.01.10`.
 
 The app downloads everything the way takes and checks it before the first restart. The packages of one restart go to the
 recovery as one file; once the phone has started again, a notification tells of the rest. Which recovery the phone has
