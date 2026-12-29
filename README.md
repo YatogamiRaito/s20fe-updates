@@ -117,8 +117,8 @@ A release goes through these steps, and `publish` refuses what misses one:
    phone may have a newer one.
 2. `check` follows the plan of every phone there can be (each release, kernel, app, recovery, model and channel) to its
    end: it has to arrive at the newest, through every release, with nothing taken back.
-3. `publish` reads every new file back, whole, from each place it is to be had from (two hosts at least), and only then
-   signs the list with ECDSA P-256 and ML-DSA-87. Until then phones read the list from before.
+3. `publish` reads every new file back, whole, from each place it is to be had from (two hosts at least, one for a
+   whole ROM, which phones never download), and only then signs the list with ECDSA P-256 and ML-DSA-87. Until then phones read the list from before.
 4. `promote` gives it to everybody, once it ran on a phone (`--tried`).
 
 `withdraw` takes back a release that turned out bad. If it is a ROM in the middle of the way, `package` adds the one that
