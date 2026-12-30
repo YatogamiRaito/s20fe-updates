@@ -8,8 +8,9 @@ system app (package `io.github.yatogamiraito.s20feupdates`; the package name and
 The app finds what is newer than what the phone has, downloads it, verifies it and lets the recovery install it:
 
 * **The ROM**, from Raito ROM 1.0.1 on: a package that holds only what changed since the release before, usually tens of
-  MB instead of the whole zip of 7 GB. Apps and data stay. It needs Skyward `r8q-1.0.1` or newer as the recovery; the app
-  offers it first where it is missing. A phone that is several releases behind goes through each of them in order.
+  MB instead of the whole zip of 7 GB. Apps and data stay. Skyward `r8q-1.0.1` or newer installs it by itself; for
+  OrangeFox, TWRP and others the app sends the installer along (see [below](#small-rom-updates-in-other-recoveries)).
+  Samsung's own recovery cannot. A phone that is several releases behind goes through each of them in order.
 * **The kernel**: a zip of about 70 MB that replaces only the kernel in the boot image.
 
 The app can also update itself, return to the previous kernel, change the recovery (Skyward or OrangeFox) and, on an
@@ -38,6 +39,7 @@ it can be allowed.
 | `recovery/restore-binary` | Puts the previous kernel back. The app carries it and packs it into a zip itself |
 | `recovery/tests/` | PC tests for the scripts (fake partitions, fake `magiskboot`) |
 | `tools/recovery_zip.sh` | Makes a recovery zip from a recovery image |
+| `tools/update_zip.sh` | Makes the zip that installs small ROM updates from the menu of another recovery, or undoes the last one |
 | `tools/ota_list.py` | Adds entries to, withdraws from and signs the update list |
 | `tools/plan.py` | The rules a phone is updated by: what it installs next, from what it has |
 | `tools/releases.py` | Keeps, checks and signs the list of releases, `releases.json` |
@@ -102,7 +104,9 @@ the date its name ends with, so `updates.json` names a numbered one with its dat
 
 The app downloads everything the way takes and checks it before the first restart. The packages of one restart go to the
 recovery as one file; once the phone has started again, a notification tells of the rest. Which recovery the phone has
-is read from `/cache/recovery/last_skyward`, which Skyward writes, or from the note of the last one installed here.
+is read, with root, from the recovery partition itself (`Recovery`); without root from `/cache/recovery/last_skyward`,
+which Skyward writes, or from the note of the last one installed here. The Updates page names it and says whether small
+ROM updates work with it. An older Skyward is updated first; a recovery that is not ours is left as it is.
 
 A version is three numbers, `1.4.2`: the last one goes up for fixes, the middle one for new things, the first one for a
 new Android or One UI. They are compared as numbers, so 1.10.0 comes after 1.9.0, and a date only says when.
@@ -160,8 +164,31 @@ python3 tools/releases.py promote --dir list rom 1.4.0 --tried G780G
 6. After the next boot the app shows the recovery's result, marked with the install id so that a result of an older
    install cannot be mistaken for the new one.
 
+TWRP and OrangeFox name the block map instead of the package to the script, which then reads the package beside it.
+
 A manual install of the same zip from the recovery works too; it has no expectation file and is checked only against
 the zip's own `SHA256SUMS`.
+
+## Small ROM updates in other recoveries
+
+OrangeFox and TWRP know nothing of `skyward-delta`, but they run the program in an install zip. For every recovery other
+than Skyward the app therefore packs the packages of one restart into such a zip (`Wrap`), with Skyward's own installer
+as a static program (`updater`, crate `skyward-updater`), and starts it with the same recovery command as a kernel
+update. Nothing has to be in the ROM or in the recovery beforehand.
+
+The program goes through the same steps as Skyward and shares its code: both signatures, the model, the ROM the package
+was made from, the battery; then the new blocks go into the free room of `super`, the new ROM is read back and compared,
+and only then the phone is switched over. Until the switch the installed ROM is not touched. Its log is in
+`/cache/recovery/last_kupdate-result.txt`. What Skyward does better:
+
+* A power cut before the switch leaves the old ROM, and the update has to be started again.
+* A power cut during the switch is finished by a small zip the program leaves in `/cache/skyward-update`; the recovery
+  starts it by itself. Restarting from the recovery's menu instead of letting it finish can leave a ROM that does not
+  start until `finish.zip` is installed.
+* Going back to the ROM before the last update takes a zip made with `tools/update_zip.sh ... --undo`, or Skyward. The
+  note it needs is in the cache partition, so wiping cache takes the way back with it.
+
+`tools/update_zip.sh` makes the same zip on a computer, for an SD card, a USB drive or `adb sideload`.
 
 ## Returning to the previous kernel
 
@@ -233,7 +260,15 @@ That directory needs `framework.jar` and, from the ROM's tethering APEX, `framew
 BUILD_TOOLS=/path/to/build-tools/35.0.0 ANDROID_JAR=/path/to/platforms/android-37.0/android.jar \
 FRAMEWORK_RES=/path/to/the/ROM/framework-res.apk \
 SIGN_KEY=/path/to/key (key.pk8 + key.x509.pem) OTA_PUBKEY=/path/to/ota-public.pem \
-OTA_PUBKEY_ML_DSA=/path/to/ml-dsa-public.pem VERSION_CODE=23 VERSION_NAME=2.5.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+OTA_PUBKEY_ML_DSA=/path/to/ml-dsa-public.pem UPDATER=/path/to/updater VERSION_CODE=24 VERSION_NAME=2.6.0 CLANG=/path/to/clang  app/build.sh      # writes dist/S20FEUpdates.apk
+```
+
+`UPDATER` is built from Skyward, for a device file that has the same two public keys; `build.sh` refuses one that does
+not, that is not a static arm64 program, or that names a folder of the computer it was built on:
+
+```sh
+UPDATER_DEVICE=/path/to/devices/r8q.toml RUSTFLAGS="-C target-feature=+crt-static --remap-path-prefix=$HOME=/build" \
+cargo ndk -t arm64-v8a --platform 30 build --release --locked -p skyward-updater
 ```
 
 The app must be signed with the ROM's release key (not the platform key: a platform-signed app runs in a SELinux
@@ -241,11 +276,11 @@ domain that cannot reach the recovery service). Raise `VERSION_CODE` with every 
 
 ## Tests
 
-`bash tests/run-all.sh` (needs bash, python3, openssl 3.5, zip, tar, a JDK): 16 script scenarios (including a stale package,
-wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 23 more for
+`bash tests/run-all.sh` (needs bash, python3, openssl 3.5, zip, tar, a JDK): 18 script scenarios (including a stale package,
+wrong size, wrong kernel release, damaged zip, wrong model, low battery, a write that does not stick), 27 more for
 changing the recovery and returning to the previous kernel, the list tools, the plan of 720 phones in Python and Java, the
 app's own ML-DSA-87 against openssl's signatures, the signed list and the downloads of its files, the signature/map checks and downloads of the
-app (a server that breaks off, ignores ranges or sends the wrong part), what the problem report removes and keeps, what
+app (a server that breaks off, ignores ranges or sends the wrong part), how the app knows a recovery and packs an update for it, what the problem report removes and keeps, what
 its collector writes with and without root, and how the health check counts the phone's starts.
 
 ## Security model
@@ -253,8 +288,9 @@ its collector writes with and without root, and how the health check counts the 
 * Trust anchors: the two public keys compiled into the app, ECDSA P-256 and ML-DSA-87. `updates.json` is signed with the
   first, `releases.json` and every ROM package with both. Whoever holds the private keys can publish updates, so keep
   them offline and out of this repository.
-* The app holds a ROM package against the SHA-256 in the signed list; Skyward then checks its two signatures
-  and refuses a package that lacks either or was not made from the installed ROM.
+* The app holds a ROM package against the SHA-256 in the signed list; Skyward, or its installer in another recovery, then checks its two signatures
+  and refuses a package that lacks either or was not made from the installed ROM. OrangeFox and TWRP do not check who
+  made a zip, so there the installer itself is only as safe as the app that packed it.
 * Kernel zips are verified three times: SHA-256 from the signed list (app), SHA-256 again against the expectation
   (recovery), and `SHA256SUMS` inside the zip.
 * Each recovery script writes one partition (boot, or recovery for `recovery-binary`), never touches `/data`, keeps a
