@@ -20,7 +20,8 @@ releases.json.p256 and releases.json.mldsa beside it, is what phones read. Only 
 first: once the list is sound, and once every new file in it was read back whole from every place it is to be had from.
 Each release goes to the test channel first, and to everybody once it ran on a phone.
 
---at NAME=URL (for the add commands and `package`) says where files are, one folder a place; at least two.
+--at URL (for the add commands and `package`) says where files are, one folder a place; at least two.
+--full-at URL (for add-rom) says it for the whole ROM alone: one is enough, no phone downloads it.
 A ROM's id is what the installed ROM calls itself (ro.unica.version), read from its zip.
 A place that takes no file over 2 GB (github.com) has a large one in pieces, NAME.001 and on.
 """
@@ -101,7 +102,9 @@ def check_file(what, f):
             ensure(u.scheme == 'https' and u.hostname and not u.query and not u.fragment and not u.username,
                    f'{what}: {url}')
             hosts.add(u.hostname)
-    ensure(len(f['places']) >= 2 and len(hosts) >= 2, f'{what}: has to be had from two hosts at least')
+    # A file in pieces is a whole ROM: phones never download it, and few hosts take one.
+    ensure(f['places'], f'{what}: is nowhere to be had from')
+    ensure(count > 1 or len(f['places']) >= 2 and len(hosts) >= 2, f'{what}: has to be had from two hosts at least')
 
 
 def files(m):
@@ -453,7 +456,7 @@ def cmd_add_rom(m, a):
     info = told(a.full, 'build_info.txt')
     ensure(info.get('device') == 'r8q' and info.get('version'), f'{a.full} is no ROM for r8q')
     r = base_release(a, info['version'], a.models.split(','))
-    r.update(kernel=a.kernel, app=a.app, full=describe(a.full, a.at), **{'from': {}})
+    r.update(kernel=a.kernel, app=a.app, full=describe(a.full, a.full_at or a.at), **{'from': {}})
     add(m, 'rom', r)
     kernel = by_version(m['kernel'], a.kernel)
     ensure(kernel, f'kernel {a.kernel} is not in the list')
@@ -583,6 +586,7 @@ def parser():
     p = command('add-rom', cmd_add_rom, 'release', 'packages')
     for f in ('--models', '--kernel', '--app', '--full'):
         p.add_argument(f, required=True)
+    p.add_argument('--full-at', action='append', help='the folder URL of one place the whole ROM is at, if not as --at')
     p = command('add-kernel', cmd_add_kernel, 'release')
     p.add_argument('--file', required=True)
     p.add_argument('--roms', default='')
