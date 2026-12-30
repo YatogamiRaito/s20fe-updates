@@ -89,8 +89,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 public class MainActivity extends Activity {
     static final String TAG = "S20FEUpdates";
@@ -148,7 +146,7 @@ public class MainActivity extends Activity {
     int page = -1, before = UPDATES;         // the page shown, and the one About returns to
     OnBackInvokedCallback back;
 
-    TextView channelValue, infoText, progressText, log, profileNote;
+    TextView channelValue, recoveryValue, recoveryMeans, infoText, progressText, log, profileNote;
     ProgressBar progress;
     Button checkBtn, installBtn, appBtn, channelBtn, detailsBtn, restoreBtn;
     Switch daily;
@@ -356,6 +354,11 @@ public class MainActivity extends Activity {
         ui.row(c, R.string.lbl_kernel, kernelRelease());
         ui.row(c, R.string.lbl_rom, prop("ro.unica.version", "?") + " (ABI " + prop("ro.s20fe.rom_abi", "-") + ")");
         ui.row(c, R.string.lbl_app, ownVersionName() + " (" + ownVersionCode() + ")");
+        recoveryValue = ui.row(c, R.string.card_recovery, "");
+        recoveryMeans = ui.text("", 13f, R.color.text_secondary, false);
+        recoveryMeans.setLineSpacing(0, 1.12f);
+        c.addView(recoveryMeans, Ui.lp(0));
+        showRecovery(Check.lastSeen(prefs));
         channelValue = ui.row(c, R.string.lbl_channel, "");
         channelBtn = ui.button(R.string.btn_to_test, Ui.PLAIN, v -> {
             if (busy) return;
@@ -410,6 +413,15 @@ public class MainActivity extends Activity {
         return p;
     }
 
+    /** Which recovery the phone has, and what that means for the ROM's small updates. */
+    void showRecovery(Recovery r) {
+        boolean known = r.kind != Recovery.Kind.UNKNOWN;
+        recoveryValue.setText(known ? r.toString() : getString(R.string.recovery_unknown));
+        int means = r.kind == Recovery.Kind.SKYWARD ? R.string.ota_auto : r.kind == Recovery.Kind.STOCK ? R.string.ota_stock : known ? R.string.ota_zip : R.string.ota_unknown;
+        recoveryMeans.setText(getString(means) + (r.seen ? "" : " " + getString(R.string.ota_root)));
+        recoveryMeans.setTextColor(getColor(r.kind == Recovery.Kind.STOCK ? R.color.warn : R.color.text_secondary));
+    }
+
     /** The last result says that a kernel was installed from here (for a ROM that does not let the app look at the backup). */
     static boolean kernelWasReplaced() {
         String s = readSmall(new File(RESULT_FILES[0]));
@@ -443,6 +455,7 @@ public class MainActivity extends Activity {
         Ui.show(romCard, k != null && k.wholeRom != null);
         Ui.show(recoveryCard, !recoveries.isEmpty());
         if (k == null) return;
+        showRecovery(k.recovery);
         if (k.wholeRom != null) {
             final String url = k.wholePage;
             ui.title(romCard, R.string.card_rom);
@@ -500,8 +513,8 @@ public class MainActivity extends Activity {
                 String low = line.toLowerCase();
                 String mark = "";
                 if (low.startsWith("error") || line.startsWith("!!!") || low.contains("restore failed")) { color = R.color.err; mark = "✗ "; }
-                else if (low.contains("kernel installed") || low.contains("recovery installed") || low.contains("kernel restored") || low.contains("installed by recovery") || low.contains("matches the app")) { color = R.color.ok; mark = "✓ "; }
-                else if (low.startsWith("nothing was written") || low.startsWith("no expectation") || low.contains("already installed") || low.startsWith("note")) { color = R.color.warn; mark = "! "; }
+                else if (low.contains("kernel installed") || low.contains("recovery installed") || low.contains("kernel restored") || low.contains("installed by recovery") || low.startsWith("installed: raito rom") || low.contains("matches the app")) { color = R.color.ok; mark = "✓ "; }
+                else if (low.startsWith("nothing was written") || low.startsWith("your installed rom is unchanged") || low.startsWith("the switch to the other rom is not") || low.startsWith("no expectation") || low.contains("already installed") || low.startsWith("note")) { color = R.color.warn; mark = "! "; }
                 TextView t = ui.text(mark + line, 14f, color, false);
                 t.setTextIsSelectable(true);
                 card.addView(t, Ui.lp(ui.dp(4)));
@@ -744,13 +757,18 @@ public class MainActivity extends Activity {
             lines.add(getString(R.string.info_available, k.app.name));
             notes = k.app.notes;
             setStatus(getString(R.string.status_app_available));
+        } else if (k.way != null && k.way.blocked != null) {
+            lines.add(getString(R.string.info_installed, k.way.installed != null ? k.way.installed : prop("ro.unica.version", "?")));
+            lines.add(getString(R.string.info_available, k.way.blocked));
+            lines.add(getString(R.string.ota_stock));
+            setStatus(getString(R.string.status_rom_available));
         } else setStatus(getString(k.wholeRom != null ? R.string.status_rom_available : R.string.status_uptodate));
         setInfo(TextUtils.join("\n", lines) + (notes.isEmpty() ? "" : "\n\n" + notes));
     }
 
     boolean check() throws Exception {
         found = null;
-        Check k = Check.run(this, prefs, this::say);
+        Check k = Check.run(this, prefs, true, this::say);
         found = k;
         return canInstall();
     }
@@ -848,8 +866,8 @@ public class MainActivity extends Activity {
         }
 
         stage(R.string.stage_preparing);
-        if (restore) {
-            makeRestoreZip(PART);
+        if (restore || k.wrapped) {
+            if (restore) makeRestoreZip(PART); else makeUpdateZip(files.subList(0, k.files.size()), PART);
             size = PART.length();
             wantSha = Net.sha256(PART);
         } else {
@@ -889,10 +907,10 @@ public class MainActivity extends Activity {
         }
         say("Block map ready (" + ranges + " range" + (ranges == 1 ? "" : "s") + ", " + ZIP.length() + " bytes).");
 
-        // announce to the recovery script what it must find; a ROM package has no script, and says itself what it is for
+        // announce to the recovery script what it must find; a ROM package by itself has no script, and says itself what it is for
         String id = Long.toHexString(System.currentTimeMillis()) + Long.toHexString(new SecureRandom().nextLong() & 0xffffffffL);
         String expect = "id=" + id + "\nsha256=" + wantSha + "\nsize=" + size + "\nkernel_release=" + release + "\n";
-        if (!rom) {
+        if (!rom || k.wrapped) {
             try (FileOutputStream eo = new FileOutputStream(EXPECT)) {
                 eo.write(expect.getBytes(StandardCharsets.UTF_8));
                 eo.getFD().sync();
@@ -908,7 +926,8 @@ public class MainActivity extends Activity {
                 // The recovery may not have had room for all of it either.
                 .putBoolean("go_on", all.size() > 1 || !restore && k.files.size() > 1).commit();
         // Only the recovery that installs this says which one it is again, see Way.recovery.
-        if (rom) for (File f : new File[] {RECOVERY_NOTE, Check.RECOVERY_SAID}) if (f.exists() && !f.delete()) say("Note: cannot remove " + f.getName());
+        // The note of one that is not ours stays: it is not taken for ours.
+        if (rom) for (File f : k.wrapped ? new File[] {Check.RECOVERY_SAID} : new File[] {RECOVERY_NOTE, Check.RECOVERY_SAID}) if (f.exists() && !f.delete()) say("Note: cannot remove " + f.getName());
         say("Recovery command stored (install " + id + "). Rebooting into recovery to install...");
         stage(R.string.stage_rebooting);
         try {
@@ -925,18 +944,12 @@ public class MainActivity extends Activity {
 
     /** The package that returns to the previous kernel: only the script, which the APK carries as an asset. */
     void makeRestoreZip(File out) throws IOException {
-        try (InputStream in = getAssets().open("restore-binary"); FileOutputStream f = new FileOutputStream(out); ZipOutputStream z = new ZipOutputStream(f)) {
-            z.putNextEntry(new ZipEntry("META-INF/com/google/android/update-binary"));
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) z.write(buf, 0, n);
-            z.closeEntry();
-            z.putNextEntry(new ZipEntry("META-INF/com/google/android/updater-script"));
-            z.write("#dummy\n".getBytes(StandardCharsets.UTF_8));
-            z.closeEntry();
-            z.finish();
-            f.getFD().sync();
-        }
+        try (InputStream in = getAssets().open("restore-binary")) { Wrap.zip(in, new ArrayList<>(), out); }
+    }
+
+    /** The ROM's packages in a zip with the program that installs them, for a recovery that does not do so by itself. */
+    void makeUpdateZip(List<File> deltas, File out) throws IOException {
+        try (InputStream in = getAssets().open("updater")) { Wrap.zip(in, deltas, out); }
     }
 
     /** Writes the block map of ZIP to out (replacing it); returns the number of ranges. */

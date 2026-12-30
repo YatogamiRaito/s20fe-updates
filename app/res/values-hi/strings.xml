@@ -150,4 +150,10 @@
     <string name="rom_whole">इंस्टॉल किए हुए ROM को हिस्सों में अपडेट नहीं किया जा सकता, इसलिए एक बार पूरा ROM चाहिए।</string>
     <string name="err_storage">डाउनलोड के लिए पर्याप्त खाली स्टोरेज नहीं है।</string>
     <string name="rom_in_part">ROM %1$s तक का कुछ हिस्सा इंस्टॉल हो गया है। आगे बढ़ने के लिए अपडेट जाँचें।</string>
+    <string name="recovery_unknown">अज्ञात</string>
+    <string name="ota_auto">ROM के छोटे अपडेट इस recovery के साथ अपने आप इंस्टॉल होते हैं।</string>
+    <string name="ota_zip">ROM के छोटे अपडेट इस recovery के साथ भी अपने आप इंस्टॉल होते हैं। अगर रीस्टार्ट के बाद सिर्फ़ उसका मेन्यू दिखे, तो वहाँ Install पर टैप करें और /cache/recovery/kupdate.zip चुनें।</string>
+    <string name="ota_stock">Samsung की अपनी recovery ROM के छोटे अपडेट इंस्टॉल नहीं कर सकती। पहले कंप्यूटर पर Raito Kernel Uploader से Skyward इंस्टॉल करें।</string>
+    <string name="ota_unknown">ऐप इस recovery को नहीं पहचानता। ROM के छोटे अपडेट Skyward, OrangeFox और TWRP के साथ काम करते हैं। कोई दूसरी recovery इन्हें ठुकरा सकती है; तब कुछ नहीं बदलता।</string>
+    <string name="ota_root">अगर आप ऐप को root एक्सेस देते हैं, तो वह देख सकता है कि कौन-सी recovery इंस्टॉल है।</string>
 </resources>

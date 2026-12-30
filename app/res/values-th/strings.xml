@@ -150,4 +150,10 @@
     <string name="rom_whole">ROM ที่ติดตั้งอยู่อัปเดตเป็นส่วน ๆ ไม่ได้ จึงต้องใช้ ROM ทั้งชุดหนึ่งครั้ง</string>
     <string name="err_storage">พื้นที่จัดเก็บว่างไม่พอสำหรับการดาวน์โหลด</string>
     <string name="rom_in_part">ติดตั้งไปแล้วบางส่วนของทางไป ROM %1$s ตรวจหาการอัปเดตเพื่อทำต่อ</string>
+    <string name="recovery_unknown">ไม่ทราบ</string>
+    <string name="ota_auto">การอัปเดต ROM ขนาดเล็กจะติดตั้งเองด้วย recovery นี้</string>
+    <string name="ota_zip">การอัปเดต ROM ขนาดเล็กจะติดตั้งเองด้วย recovery นี้เช่นกัน หากหลังรีสตาร์ทเห็นเพียงเมนู ให้แตะ Install ในนั้นแล้วเลือก /cache/recovery/kupdate.zip</string>
+    <string name="ota_stock">recovery ของ Samsung ติดตั้งการอัปเดต ROM ขนาดเล็กไม่ได้ ให้ติดตั้ง Skyward ก่อนด้วย Raito Kernel Uploader บนคอมพิวเตอร์</string>
+    <string name="ota_unknown">แอปไม่รู้จัก recovery นี้ การอัปเดต ROM ขนาดเล็กใช้ได้กับ Skyward, OrangeFox และ TWRP ตัวอื่นอาจปฏิเสธ ซึ่งในกรณีนั้นจะไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="ota_root">หากคุณอนุญาตสิทธิ์ root ให้แอป แอปจะเห็นได้ว่าติดตั้ง recovery ตัวใดอยู่</string>
 </resources>

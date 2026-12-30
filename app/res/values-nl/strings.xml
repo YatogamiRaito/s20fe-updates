@@ -150,4 +150,10 @@
     <string name="rom_whole">De geïnstalleerde ROM kan niet in delen worden bijgewerkt, dus is één keer de hele ROM nodig.</string>
     <string name="err_storage">Er is niet genoeg vrije opslagruimte voor de download.</string>
     <string name="rom_in_part">Een deel van de weg naar ROM %1$s is geïnstalleerd. Controleer op updates om verder te gaan.</string>
+    <string name="recovery_unknown">Onbekend</string>
+    <string name="ota_auto">Kleine ROM-updates installeren zichzelf met deze recovery.</string>
+    <string name="ota_zip">Kleine ROM-updates installeren zichzelf ook met deze recovery. Zie je na het opnieuw opstarten alleen het menu, tik daar dan op Install en kies /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">De recovery van Samsung kan geen kleine ROM-updates installeren. Zet er eerst Skyward op met Raito Kernel Uploader op een computer.</string>
+    <string name="ota_unknown">De app kent deze recovery niet. Kleine ROM-updates werken met Skyward, OrangeFox en TWRP. Een andere kan ze weigeren; dan verandert er niets.</string>
+    <string name="ota_root">Als je de app roottoegang geeft, kan die zien welke recovery is geïnstalleerd.</string>
 </resources>

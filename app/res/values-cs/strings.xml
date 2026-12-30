@@ -150,4 +150,10 @@
     <string name="rom_whole">Nainstalovanou ROM nelze aktualizovat po částech, proto je jednou potřeba celá ROM.</string>
     <string name="err_storage">Pro stažení není dost volného místa.</string>
     <string name="rom_in_part">Část cesty k ROM %1$s je nainstalována. Pokračujte kontrolou aktualizací.</string>
+    <string name="recovery_unknown">Neznámé</string>
+    <string name="ota_auto">Malé aktualizace ROM se s touto recovery nainstalují samy.</string>
+    <string name="ota_zip">Malé aktualizace ROM se nainstalují samy i s touto recovery. Pokud se po restartu ukáže jen její nabídka, klepněte v ní na Install a vyberte /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">Vlastní recovery od Samsungu malé aktualizace ROM nainstalovat neumí. Nejprve nahrajte Skyward pomocí Raito Kernel Uploader na počítači.</string>
+    <string name="ota_unknown">Aplikace tuto recovery nezná. Malé aktualizace ROM fungují se Skyward, OrangeFox a TWRP. Jiná je může odmítnout; pak se nic nezmění.</string>
+    <string name="ota_root">Pokud aplikaci povolíte přístup root, uvidí, která recovery je nainstalovaná.</string>
 </resources>

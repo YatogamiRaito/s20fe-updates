@@ -68,7 +68,7 @@ public class CheckJob extends JobService {
 
     private void check() throws Exception {
         SharedPreferences prefs = getSharedPreferences("s20fe", 0);
-        Check k = Check.run(this, prefs, s -> Log.i(MainActivity.TAG, s));
+        Check k = Check.run(this, prefs, false, s -> Log.i(MainActivity.TAG, s));
         if (k == null) return;
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (!nm.areNotificationsEnabled()) return;

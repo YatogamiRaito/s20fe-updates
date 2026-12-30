@@ -150,4 +150,10 @@
     <string name="rom_whole">لا يمكن تحديث ROM المثبّت على أجزاء، لذلك يلزم ROM كاملًا مرة واحدة.</string>
     <string name="err_storage">لا توجد مساحة تخزين كافية للتنزيل.</string>
     <string name="rom_in_part">تم تثبيت جزء من الطريق إلى ROM %1$s. تحقق من التحديثات للمتابعة.</string>
+    <string name="recovery_unknown">غير معروف</string>
+    <string name="ota_auto">تُثبَّت تحديثات ROM الصغيرة تلقائيًا مع وضع الاسترداد هذا.</string>
+    <string name="ota_zip">تُثبَّت تحديثات ROM الصغيرة تلقائيًا مع وضع الاسترداد هذا أيضًا. إذا ظهرت قائمته فقط بعد إعادة التشغيل، فاضغط على Install فيه واختر /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">لا يستطيع وضع الاسترداد الخاص بسامسونج تثبيت تحديثات ROM الصغيرة. ثبّت Skyward أولًا باستخدام Raito Kernel Uploader على حاسوب.</string>
+    <string name="ota_unknown">لا يعرف التطبيق وضع الاسترداد هذا. تعمل تحديثات ROM الصغيرة مع Skyward وOrangeFox وTWRP. قد يرفضها غيرها، وعندئذ لا يتغير شيء.</string>
+    <string name="ota_root">إذا منحت التطبيق صلاحية root فسيتمكن من معرفة وضع الاسترداد المثبّت.</string>
 </resources>

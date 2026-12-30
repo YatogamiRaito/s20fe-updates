@@ -26,9 +26,11 @@ final class Check {
     static final long CACHE_KEPT = 100L << 20;
     /** Which release the recovery is, said by itself as it starts; see Way.recovery. */
     static final File RECOVERY_SAID = new File(MainActivity.DIR, "last_skyward");
+    private static final String RECOVERY_PARTITION = "/dev/block/by-name/recovery";
 
     /** Null when there is no list of releases, or it does not know the installed ROM. */
     Way way;
+    Recovery recovery;
     /** Null when it could not be read and the list of releases was enough. */
     UpdateList old;
     /** The next thing to install through the recovery, first of `restarts`; empty when there is none. */
@@ -39,10 +41,45 @@ final class Check {
 
     private Check() {}
 
+    /**
+     * The recovery the phone has. Its partition is only read where the user started this, or root was given before: some
+     * root managers ask, and the daily check is not to raise questions. What was seen stays for the page to show.
+     */
+    static Recovery recovery(SharedPreferences prefs, boolean asked, UpdateList.Log log) {
+        if (asked || prefs.getBoolean("recovery_read", false)) {
+            Process p = null;
+            try {
+                p = new ProcessBuilder("su", "-c", "cat " + RECOVERY_PARTITION).redirectError(new File("/dev/null")).start();
+                p.getOutputStream().close();
+                Recovery r = Recovery.read(p.getInputStream());
+                prefs.edit().putBoolean("recovery_read", true).putString("recovery_kind", r.kind.name()).putString("recovery_version", r.version).apply();
+                return r;
+            } catch (IOException | RuntimeException e) {
+                log.say("The recovery partition cannot be read: " + e.getMessage());
+            } finally {
+                if (p != null) p.destroy();
+            }
+            prefs.edit().remove("recovery_read").remove("recovery_kind").remove("recovery_version").apply();
+        }
+        return told();
+    }
+
+    /** What the last look at it saw, for the page to open with. */
+    static Recovery lastSeen(SharedPreferences prefs) {
+        try { return new Recovery(Recovery.Kind.valueOf(prefs.getString("recovery_kind", "")), prefs.getString("recovery_version", ""), true); }
+        catch (IllegalArgumentException e) { return told(); }
+    }
+
+    private static Recovery told() {
+        String note = MainActivity.readSmall(MainActivity.RECOVERY_NOTE);
+        return Recovery.told(Way.recovery(note == null ? null : MainActivity.lineValue(note, "release"), MainActivity.readSmall(RECOVERY_SAID)));
+    }
+
     /** Null when what was read cannot be trusted (an ERROR line says why); throws when nothing could be read. */
-    static Check run(Context c, SharedPreferences prefs, UpdateList.Log log) throws Exception {
+    static Check run(Context c, SharedPreferences prefs, boolean asked, UpdateList.Log log) throws Exception {
         Check k = new Check();
         long code = MainActivity.versionCode(c);
+        k.recovery = recovery(prefs, asked, log);
         Map<String, Object> list;
         try {
             list = releases(prefs, log);
@@ -50,7 +87,7 @@ final class Check {
             log.say("ERROR: the signed list of releases is not gone by (" + e.getMessage() + "). Nothing will be installed.");
             return null;
         }
-        Way w = list == null ? null : Way.of(list, phone(prefs, code, log), Locale.getDefault().getLanguage());
+        Way w = list == null ? null : Way.of(list, phone(prefs, code, k.recovery, log), Locale.getDefault().getLanguage());
         if (w != null) {
             if (w.problem != null) log.say("The ROM cannot be updated in parts: " + w.problem);
             k.app = w.app;
@@ -119,18 +156,18 @@ final class Check {
         return best;
     }
 
-    private static Plan.Phone phone(SharedPreferences prefs, long appCode, UpdateList.Log log) {
+    private static Plan.Phone phone(SharedPreferences prefs, long appCode, Recovery recovery, UpdateList.Log log) {
         Plan.Phone p = new Plan.Phone();
         p.model = MainActivity.model().replace("SM-", "");
         p.channel = prefs.getBoolean("test", false) ? "test" : "stable";
         p.rom = MainActivity.prop("ro.unica.version", "");
         p.kernel = MainActivity.kernelRelease();
         p.app = String.valueOf(appCode);
-        String note = MainActivity.readSmall(MainActivity.RECOVERY_NOTE);
-        p.recovery = Way.recovery(note == null ? null : MainActivity.lineValue(note, "release"), MainActivity.readSmall(RECOVERY_SAID));
+        p.recovery = recovery.release();
+        p.stock = recovery.kind == Recovery.Kind.STOCK;
         // What an earlier install left there goes before the next one comes.
         p.room = Math.max(0, MainActivity.DIR.getUsableSpace() + MainActivity.ZIP.length() + MainActivity.PART.length() - CACHE_KEPT);
-        log.say("This phone: " + p.model + ", ROM " + p.rom + ", recovery " + p.recovery + ", " + (p.room >> 20) + " MB for packages");
+        log.say("This phone: " + p.model + ", ROM " + p.rom + ", recovery " + recovery + (recovery.seen ? "" : " (not looked at)") + ", " + (p.room >> 20) + " MB for packages");
         return p;
     }
 

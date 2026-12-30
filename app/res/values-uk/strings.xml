@@ -150,4 +150,10 @@
     <string name="rom_whole">Встановлений ROM не можна оновити частинами, тому один раз потрібен ROM цілком.</string>
     <string name="err_storage">Недостатньо вільної пам\'яті для завантаження.</string>
     <string name="rom_in_part">Частину шляху до ROM %1$s встановлено. Перевірте оновлення, щоб продовжити.</string>
+    <string name="recovery_unknown">Невідомо</string>
+    <string name="ota_auto">Невеликі оновлення ROM із цим recovery встановлюються самі.</string>
+    <string name="ota_zip">Невеликі оновлення ROM встановлюються самі й із цим recovery. Якщо після перезапуску видно лише його меню, торкніться там Install і виберіть /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">Recovery від Samsung не вміє встановлювати невеликі оновлення ROM. Спершу встановіть Skyward за допомогою Raito Kernel Uploader на комп\'ютері.</string>
+    <string name="ota_unknown">Застосунок не знає цього recovery. Невеликі оновлення ROM працюють зі Skyward, OrangeFox і TWRP. Інше може їх відхилити; тоді нічого не зміниться.</string>
+    <string name="ota_root">Якщо ви дозволите застосунку доступ root, він побачить, яке recovery встановлено.</string>
 </resources>

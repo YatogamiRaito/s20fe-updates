@@ -150,4 +150,10 @@
     <string name="rom_whole">ROM đang cài không thể cập nhật từng phần, nên cần toàn bộ ROM một lần.</string>
     <string name="err_storage">Không đủ bộ nhớ trống để tải xuống.</string>
     <string name="rom_in_part">Đã cài một phần đường tới ROM %1$s. Hãy kiểm tra bản cập nhật để tiếp tục.</string>
+    <string name="recovery_unknown">Không rõ</string>
+    <string name="ota_auto">Các bản cập nhật ROM nhỏ tự cài với recovery này.</string>
+    <string name="ota_zip">Các bản cập nhật ROM nhỏ cũng tự cài với recovery này. Nếu sau khi khởi động lại chỉ thấy menu của nó, hãy chạm Install ở đó và chọn /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">Recovery của Samsung không cài được các bản cập nhật ROM nhỏ. Trước tiên hãy cài Skyward bằng Raito Kernel Uploader trên máy tính.</string>
+    <string name="ota_unknown">Ứng dụng không biết recovery này. Các bản cập nhật ROM nhỏ hoạt động với Skyward, OrangeFox và TWRP. Recovery khác có thể từ chối; khi đó không có gì thay đổi.</string>
+    <string name="ota_root">Nếu bạn cho phép ứng dụng quyền root, ứng dụng có thể thấy recovery nào đang được cài.</string>
 </resources>

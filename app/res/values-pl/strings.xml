@@ -150,4 +150,10 @@
     <string name="rom_whole">Zainstalowanego ROM-u nie da się aktualizować częściami, więc raz potrzebny jest cały ROM.</string>
     <string name="err_storage">Za mało wolnej pamięci na pobranie.</string>
     <string name="rom_in_part">Zainstalowano część drogi do ROM-u %1$s. Sprawdź aktualizacje, aby kontynuować.</string>
+    <string name="recovery_unknown">Nieznane</string>
+    <string name="ota_auto">Małe aktualizacje ROM-u instalują się w tym recovery same.</string>
+    <string name="ota_zip">Małe aktualizacje ROM-u także w tym recovery instalują się same. Jeśli po ponownym uruchomieniu widać tylko jego menu, dotknij tam Install i wybierz /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">Recovery Samsunga nie potrafi instalować małych aktualizacji ROM-u. Najpierw wgraj Skyward za pomocą Raito Kernel Uploader na komputerze.</string>
+    <string name="ota_unknown">Aplikacja nie zna tego recovery. Małe aktualizacje ROM-u działają ze Skyward, OrangeFox i TWRP. Inne może je odrzucić; wtedy nic się nie zmienia.</string>
+    <string name="ota_root">Jeśli zezwolisz aplikacji na dostęp root, zobaczy ona, które recovery jest zainstalowane.</string>
 </resources>

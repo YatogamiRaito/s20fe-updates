@@ -150,4 +150,10 @@
     <string name="rom_whole">ROM yang terpasang tidak bisa diperbarui per bagian, jadi perlu ROM lengkap satu kali.</string>
     <string name="err_storage">Ruang penyimpanan kosong tidak cukup untuk unduhan.</string>
     <string name="rom_in_part">Sebagian jalan menuju ROM %1$s sudah terpasang. Periksa pembaruan untuk melanjutkan.</string>
+    <string name="recovery_unknown">Tidak diketahui</string>
+    <string name="ota_auto">Pembaruan ROM kecil terpasang sendiri dengan recovery ini.</string>
+    <string name="ota_zip">Pembaruan ROM kecil juga terpasang sendiri dengan recovery ini. Jika setelah mulai ulang hanya menunya yang muncul, ketuk Install di sana dan pilih /cache/recovery/kupdate.zip.</string>
+    <string name="ota_stock">Recovery bawaan Samsung tidak bisa memasang pembaruan ROM kecil. Pasang Skyward dulu dengan Raito Kernel Uploader di komputer.</string>
+    <string name="ota_unknown">Aplikasi tidak mengenal recovery ini. Pembaruan ROM kecil berfungsi dengan Skyward, OrangeFox, dan TWRP. Recovery lain mungkin menolaknya; dalam hal itu tidak ada yang diubah.</string>
+    <string name="ota_root">Jika Anda memberi aplikasi akses root, aplikasi bisa melihat recovery mana yang terpasang.</string>
 </resources>

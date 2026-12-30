@@ -150,4 +150,10 @@
     <string name="rom_whole">Kurulu ROM parça parça güncellenemiyor; bir kez ROM\'un tamamı gerekiyor.</string>
     <string name="err_storage">İndirme için yeterli boş depolama alanı yok.</string>
     <string name="rom_in_part">ROM %1$s yolunun bir kısmı kuruldu. Sürdürmek için güncellemeleri denetle.</string>
+    <string name="recovery_unknown">Bilinmiyor</string>
+    <string name="ota_auto">Küçük ROM güncellemeleri bu kurtarma moduyla kendiliğinden kurulur.</string>
+    <string name="ota_zip">Küçük ROM güncellemeleri bu kurtarma moduyla da kendiliğinden kurulur. Yeniden başlatmadan sonra yalnızca menü görünürse oradaki Install (Yükle) düğmesine dokunup /cache/recovery/kupdate.zip dosyasını seç.</string>
+    <string name="ota_stock">Samsung\'un kendi kurtarma modu küçük ROM güncellemelerini kuramaz. Önce bilgisayarda Raito Kernel Uploader ile Skyward kur.</string>
+    <string name="ota_unknown">Uygulama bu kurtarma modunu tanımıyor. Küçük ROM güncellemeleri Skyward, OrangeFox ve TWRP ile çalışır. Başka biri bunları geri çevirebilir; o zaman hiçbir şey değişmez.</string>
+    <string name="ota_root">Uygulamaya root izni verirsen hangi kurtarma modunun kurulu olduğunu görebilir.</string>
 </resources>
