@@ -31,6 +31,8 @@ rec() {
     local E="$C/cache/recovery/last_kupdate-expect" zs; zs=$(sha "$zip"); [ "$exp" = stale ] && zs=$(sha "$T/bad.zip")
     local rel="OrangeFox R12.0_3"; [ "$exp" = badrel ] && rel="Skyward 1"
     [ "$exp" = none ] || printf 'id=abc123\nsha256=%s\nsize=%s\nkernel_release=%s\n' "$zs" "$(wc -c < "$zip" | tr -d ' ')" "$rel" > "$E"
+    # as TWRP and OrangeFox start it for the app: the block map's name instead of the package's
+    [ -n "${MAPPED:-}" ] && { cp "$zip" "$C/cache/recovery/kupdate.zip"; zip="@$C/cache/recovery/block.map"; }
     env KUPD_RECOVERY="$C/recovery" KUPD_CACHE="$C/cache" KUPD_TMP="$C/tmp" KUPD_GETPROP="$C/getprop" KUPD_BATTERY="$C/batt" "$@" \
         sh "$RB" 3 0 "$zip" > "$C/out" 2>&1
     local rc=$?
@@ -62,6 +64,10 @@ rec r10-damaged-zip           $S $G 80 Discharging "$T/bad.zip" none   1 same
 rec r11-not-a-boot-image      $S $G 80 Discharging "$T/nomagic.zip" none 1 same
 rec r12-wrong-size            $S $G 80 Discharging "$T/short.zip" none 1 same
 rec r13-write-did-not-stick   $S $G 80 Discharging "$T/fox.zip" good   1 same KUPD_TEST_CORRUPT_WRITE=1
+MAPPED=1
+rec r15-by-the-block-map      $S $G 80 Discharging "$T/fox.zip" good   0 new
+rec r16-stale-by-the-map      $S $G 80 Discharging "$T/fox.zip" stale  1 same
+MAPPED=""
 
 # the tool refuses an image that cannot be the r8q's recovery
 if bash "$HERE/../../tools/recovery_zip.sh" orangefox X "G780G" "$T/fox.img" "$T/x.zip" >/dev/null 2>&1; then report r14-tool-checks-size " a 1 MiB image was accepted" /dev/null; else PASS=$((PASS+1)); echo "PASS  r14-tool-checks-size"; fi
@@ -79,8 +85,10 @@ ker() {
     cp "$bak" "$K/boot.bak"; sha "$bak" > "$K/boot.bak.sha256"
     printf 'kernel_release=x\nmode=swap\nnew_sha256=%s\nold_sha256=%s\n' "$(sha "$T/new.boot")" "$(sha "$T/old.boot")" > "$K/pending"
     printf 'id=abc123\nsha256=%s\nsize=1\nkernel_release=restore\n' "$(sha "$T/restore.zip")" > "$C/cache/recovery/last_kupdate-expect"
+    local zip="$T/restore.zip"
+    [ -n "${MAPPED:-}" ] && { cp "$zip" "$C/cache/recovery/kupdate.zip"; zip="@$C/cache/recovery/block.map"; }
     eval "$prep"
-    env KUPD_BOOT="$C/boot" KUPD_CACHE="$C/cache" KUPD_GETPROP="$C/getprop" KUPD_BATTERY="$C/batt" "$@" sh "$KB" 3 0 "$T/restore.zip" > "$C/out" 2>&1
+    env KUPD_BOOT="$C/boot" KUPD_CACHE="$C/cache" KUPD_GETPROP="$C/getprop" KUPD_BATTERY="$C/batt" "$@" sh "$KB" 3 0 "$zip" > "$C/out" 2>&1
     local rc=$?
     [ $rc = "$erc" ] || why=" rc=$rc (want $erc)"
     if [ "$eres" = same ]; then cmp -s "$C/boot" "$cur" || why="$why boot changed"
@@ -104,5 +112,9 @@ ker k06-backup-of-another-rom $N "$T/rom.boot" 80 : 1 same
 ker k07-low-battery           $N $O 10 : 1 same
 ker k08-write-did-not-stick   $N $O 80 : 1 same KUPD_TEST_CORRUPT_WRITE=1
 ker k09-wrong-package         $N $O 80 'sed -i "s/^sha256=./sha256=x/" $C/cache/recovery/last_kupdate-expect' 1 same
+MAPPED=1
+ker k10-by-the-block-map      $N $O 80 : 0 old
+ker k11-map-of-nothing        $N $O 80 'rm $C/cache/recovery/kupdate.zip' 1 same
+MAPPED=""
 echo "== result: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

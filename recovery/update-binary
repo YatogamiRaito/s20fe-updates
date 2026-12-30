@@ -26,6 +26,9 @@ BOOT="${KUPD_BOOT:-/dev/block/bootdevice/by-name/boot}"
 SYSDEV="${KUPD_SYSTEM_DEV:-/dev/block/mapper/system}"
 SYSDIR="${KUPD_SYSTEM_DIR:-}"
 CACHE="${KUPD_CACHE:-/cache}"
+# The app has the recovery read its package by a block map. Skyward hands the package itself on; TWRP and OrangeFox give
+# the script the map's name behind an "@", and what it maps is the one package the app keeps beside it.
+case "$ZIP" in "@$CACHE/recovery/block.map") ZIP="$CACHE/recovery/kupdate.zip" ;; esac
 TMP="${KUPD_TMP:-/tmp/kupdate}"
 GETPROP="${KUPD_GETPROP:-getprop}"
 BATTERY="${KUPD_BATTERY:-/sys/class/power_supply/battery}"

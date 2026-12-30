@@ -62,6 +62,8 @@ run() {
         incomplete) printf 'id=abc123\n' > "$E" ;;
         upper) printf 'id=abc123\nsha256=%s\nsize=%s\nkernel_release=REL-NEW\n' "$(echo "$zs" | tr a-f A-F)" "$zsz" > "$E" ;;
     esac
+    # as TWRP and OrangeFox start it for the app: the block map's name instead of the package's
+    [ -n "${MAPPED:-}" ] && { cp "$zip" "$C/cache/recovery/kupdate.zip"; zip="@$C/cache/recovery/block.map"; }
     env KUPD_BOOT="$C/boot" KUPD_SYSTEM_DIR="$C/sys" KUPD_CACHE="$C/cache" KUPD_TMP="$C/tmp" \
         KUPD_GETPROP="$C/getprop" KUPD_BATTERY="$C/batt" KUPD_MB="$MB" "$@" \
         sh "$UB" 3 0 "$zip" > "$C/out.txt" 2>&1
@@ -101,6 +103,10 @@ run 15-other-ramdisk-abi-ok  "$T/otherrd.img"   $G 1 80 Discharging "$T/new.zip"
 # a damaged zip: flip one byte of the kernel inside a copy
 BAD="$T/bad.zip"; rm -rf "$T/bz"; mkdir "$T/bz"; (cd "$T/bz" && unzip -q "$T/new.zip" && printf 'Z' | dd of=kernel bs=1 seek=2 conv=notrunc 2>/dev/null && zip -q -X -r "$BAD" .)
 run 16-damaged-zip           "$T/installed.img" $G - 80 Discharging "$BAD" none 1 same
+MAPPED=1
+run 17-by-the-block-map      "$T/installed.img" $G - 80 Discharging "$T/new.zip" good       0 new
+run 18-stale-by-the-map      "$T/installed.img" $G - 80 Discharging "$T/old.zip" stale      1 same
+MAPPED=""
 
 echo "== result: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]
