@@ -10,9 +10,11 @@ import java.util.Map;
  * Java, so that it can be tested on a PC.
  */
 final class Plan {
-    /** What a phone runs, each part as it calls itself; recovery is null where it is not known. */
+    /** What a phone runs, each part as it calls itself; recovery is null where it is not ours, or not known. */
     static final class Phone {
         String model, channel, rom, kernel, app, recovery;
+        /** The recovery is known to be Samsung's, which runs no zip of ours. */
+        boolean stock;
         /** The bytes the cache partition has for packages. */
         long room;
     }
@@ -34,7 +36,7 @@ final class Plan {
 
     /** Each round is installed by one restart, the app's by none. */
     final List<List<Step>> rounds = new ArrayList<>();
-    /** Why the ROM stays as it is, in a word (unknown-rom, gap, needs, room), and what the word is about. */
+    /** Why the ROM stays as it is, in a word (recovery, unknown-rom, gap, needs, room), and what the word is about. */
     String problem, detail;
 
     private Plan() {}
@@ -117,6 +119,11 @@ final class Plan {
             out.round(step("app", app, get(app, "file"), null));
         }
 
+        if (p.stock) {
+            out.problem("recovery", "the stock recovery installs nothing of ours");
+            return out;
+        }
+
         List<Map<String, Object>> can = offered(roms, p);
         if (here == null) {
             // Not a release of ours, or changed: no package fits it, and only the whole ROM does.
@@ -137,10 +144,9 @@ final class Plan {
             way.add(r);
         }
 
-        // The recovery installs what follows, so it is brought up first. One that is not known is left alone until
-        // something needs ours.
+        // The recovery installs what follows, so ours is brought up first. Any other is left alone: see Package.wrapped.
         Map<String, Object> recovery = p.recovery == null ? null : find(recoveries, "id", p.recovery), want = last(offered(recoveries, p));
-        if (want != null && (recovery != null ? older(recovery, want) : way.size() > 1)) {
+        if (want != null && recovery != null && older(recovery, want)) {
             recovery = want;
             out.round(step("recovery", want, get(want, "file"), null));
         }
@@ -150,6 +156,7 @@ final class Plan {
             for (String kind : new String[] {"recovery", "app"}) {
                 Map<String, Object> have = kind.equals("app") ? app : recovery;
                 String need = (String) needs.get(kind);
+                if (kind.equals("recovery") && have == null) continue;
                 if (need != null && (have == null || compare(version(have), need) < 0))
                     out.problem("needs", version(r) + " needs " + kind + " " + need);
             }

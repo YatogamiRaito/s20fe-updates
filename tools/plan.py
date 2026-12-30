@@ -7,6 +7,8 @@ Versions are three numbers (1.4.2) and are compared as numbers; dates only say w
   from the one before. None is passed over but one that was withdrawn, or is of a channel or for a model the phone is
   not on. Where one package of the way is missing, nothing of the ROM is installed.
 * A kernel, the app and the recovery come whole, so the newest holds all before it and is installed at once.
+* Only our own recovery installs a ROM's packages as they are. Any other that runs install zips (OrangeFox, TWRP) stays
+  what it is: the app wraps them in a zip with the program that installs them. The stock recovery runs no zip of ours.
 * Nothing goes back to an older version, but a kernel that was withdrawn and has no newer one.
 
 app/src/.../Plan.java holds the same rules; tests/plan-cases.json is what both have to answer.
@@ -57,7 +59,8 @@ def plan(m, phone):
     """What the phone installs, as rounds: each round is installed by one restart (the app's by none).
 
     phone: model (G780G), channel, rom, kernel, app and recovery as they call themselves (the recovery's may be None:
-    not known, such as another recovery), room: the bytes the cache partition has for packages.
+    not ours, or not known), room: the bytes the cache partition has for packages, stock: whether the recovery is
+    known to be Samsung's (left out: it is not).
     Gives {'rounds': [[step, ...], ...], 'problem': None or a word, 'detail': what the word is about}. With a
     problem the ROM stays as it is; the other rounds are still good.
     """
@@ -77,6 +80,10 @@ def plan(m, phone):
         app = new[-1]
         out['rounds'].append([step('app', app, app['file'])])
 
+    if phone.get('stock'):
+        problem('recovery', 'the stock recovery installs nothing of ours')
+        return out
+
     if not here:
         # Not a release of ours, or changed: no package fits it, and only the whole ROM does.
         problem('unknown-rom', can['rom'][-1]['version'] if can['rom'] else None)
@@ -94,17 +101,18 @@ def plan(m, phone):
         way.append((at, r))
         at = r
 
-    # 3. The recovery installs what follows, so it is brought up first. One that is not known is left alone until
-    # something needs ours.
+    # 3. The recovery installs what follows, so ours is brought up first. Any other is left alone.
     recovery = by_id(m['recovery'], phone['recovery']) if phone['recovery'] else None
     want = can['recovery'][-1] if can['recovery'] else None
-    if want and (older(recovery['version'], want['version']) if recovery else bool(way)):
+    if want and recovery and older(recovery['version'], want['version']):
         recovery = want
         out['rounds'].append([step('recovery', want, want['file'])])
 
     for a, r in way:
         for kind, have in (('recovery', recovery), ('app', app)):
             need = r['needs'].get(kind)
+            if kind == 'recovery' and not have:
+                continue
             if need and (not have or older(have['version'], need)):
                 problem('needs', f"{r['version']} needs {kind} {need}")
         big = r['from'][a['version']]['size']

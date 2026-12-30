@@ -19,12 +19,14 @@ final class Way {
     String installed;
     /** The releases of the ROM it goes through; the last is the newest. */
     final List<String> through = new ArrayList<>();
-    /** The recovery that is put in before the ROM; null when the phone's own does. */
+    /** The recovery that is put in before the ROM, a newer one of ours; null when the phone's own does. */
     String recovery;
     /** Why the installed kernel is replaced by an older one; null when it is not. */
     String withdrawn;
     /** The newest ROM there is where the phone cannot be brought to it in parts; null when it can, or has it. */
     String whole;
+    /** The newest ROM there is where the recovery the phone has installs none; null when it does, or has it. */
+    String blocked;
     /** Why, in words for the log. */
     String problem;
 
@@ -51,6 +53,7 @@ final class Way {
             }
             if (first.what.equals("app")) { w.app = p; continue; }
             if (first.what.equals("recovery")) w.recovery = last.version;
+            p.wrapped = first.what.equals("rom") && (phone.recovery == null || find(list, "recovery", "id", phone.recovery) == null);
             if (first.back) w.withdrawn = first.why;
             w.restarts.add(p);
         }
@@ -68,6 +71,7 @@ final class Way {
                 boolean newer = w.installed == null || Plan.compare(w.installed, (String) r.get("version")) < 0;
                 if (ours && newer && !r.containsKey("withdrawn") && ((List<?>) r.get("models")).contains(phone.model)) w.whole = (String) r.get("version");
             }
+            if (phone.stock) { w.blocked = w.whole; w.whole = null; }
         }
         return w;
     }

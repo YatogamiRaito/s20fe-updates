@@ -22,6 +22,8 @@ final class Package {
     final String notes;
     /** One after the other, in the order they are installed in. */
     final List<Map<String, Object>> files = new ArrayList<>();
+    /** They go to the recovery in a zip with the program that installs them, as it is not one that does by itself. */
+    boolean wrapped;
 
     Package(String what, String name, String release, String notes) {
         this.what = what;

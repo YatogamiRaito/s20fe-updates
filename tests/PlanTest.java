@@ -59,6 +59,7 @@ public final class PlanTest {
                 p.app = (String) f.get("app");
                 p.recovery = (String) f.get("recovery");
                 p.room = (Long) f.get("room");
+                p.stock = Boolean.TRUE.equals(f.get("stock"));
                 Plan got = Plan.of(map(map(c).get("list")), p);
                 String want = told(map(map(o).get("plan")));
                 check(" case " + n + ": " + told(got) + "\nand tools/plan.py says\n" + want, told(got).equals(want));

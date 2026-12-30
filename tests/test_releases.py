@@ -121,7 +121,7 @@ class Plans(unittest.TestCase):
                    [release('app', '2.5.0'), release('app', '2.6.0')], [release('recovery', '1.0.0'), release('recovery', '1.1.0')])
         full = [[('app', None, '2.6.0')], [('recovery', None, '1.1.0')], [('rom', '1.4.0', '1.4.1')], [('kernel', None, '1.0.1')]]
         self.assertEqual(way(plan(m, phone())), full)
-        self.assertEqual(way(plan(m, phone(recovery=None))), full, 'a recovery that is not known cannot install it')
+        self.assertEqual(way(plan(m, phone(recovery=None))), full[:1] + full[2:], 'the app brings the installer along')
         rel.check(m)
         m['recovery'][1].update(channel='test', tried=[])
         p = plan(m, phone())
@@ -129,8 +129,15 @@ class Plans(unittest.TestCase):
         with self.assertRaisesRegex(rel.Wrong, 'needs'):
             rel.check(m)
 
-    def test_a_recovery_that_is_not_known_is_left_alone_until_the_rom_needs_ours(self):
+    def test_a_recovery_that_is_not_ours_is_left_alone(self):
         self.assertEqual(plan(example(), phone('1.7.0', recovery=None))['rounds'], [])
+        self.assertEqual(plan(example(), phone(recovery=None)), plan(example(), phone()))
+        self.assertEqual(plan(example(), phone(recovery='OrangeFox R12.0_3')), plan(example(), phone()))
+
+    def test_the_stock_recovery_gets_nothing_but_the_app(self):
+        m = listed([rom('1.4.0', []), rom('1.4.1', ['1.4.0'])], apps=[release('app', '2.5.0'), release('app', '2.6.0')])
+        p = plan(m, phone(recovery=None, stock=True))
+        self.assertEqual((way(p), p['problem']), ([[('app', None, '2.6.0')]], 'recovery'))
 
     def test_a_kernel_and_the_app_go_straight_to_the_newest(self):
         m = listed([rom('1.4.0', [])], [release('kernel', f'1.0.{i}', roms=['1.4.0']) for i in range(4)],
@@ -546,6 +553,8 @@ def cases():
         for p in asked[:2]:
             p['room'] = rnd.choice((30, 45, 200, 400)) * MB
         asked[2]['rom'] = 'own'
+        if i % 4 == 1:
+            asked[3].update(recovery=None, stock=True)
         out.append({'list': lean, 'phones': [{'phone': p, 'plan': plan(lean, p)} for p in asked]})
     return out
 

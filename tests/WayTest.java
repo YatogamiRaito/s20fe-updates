@@ -56,6 +56,7 @@ public final class WayTest {
                 Plan.Phone p = phone((String) f.get("rom"), (String) f.get("kernel"), (String) f.get("app"), (String) f.get("recovery"), (Long) f.get("room"));
                 p.model = (String) f.get("model");
                 p.channel = (String) f.get("channel");
+                p.stock = Boolean.TRUE.equals(f.get("stock"));
                 Way w = Way.of(list, p, "en");
                 List<Object> want = new ArrayList<>(), got = new ArrayList<>();
                 List<String> roms = new ArrayList<>();
@@ -97,7 +98,16 @@ public final class WayTest {
         w = Way.of(list(""), phone("r0", "k0", "23", "1.1.0", 150), "en");
         check("with less room in /cache it takes two", w.restarts.size() == 2 && w.through.size() == 2 && Package.size(w.restarts) == 200);
         w = Way.of(list(""), phone("r0", "k0", "23", null, room), "en");
-        check("another recovery is replaced first", w.restarts.size() == 2 && w.restarts.get(0).what.equals("recovery") && w.recovery.equals("1.1.0"));
+        check("another recovery stays, and gets the ROM in a zip that installs it", w.restarts.size() == 1 && w.restarts.get(0).what.equals("rom") && w.restarts.get(0).wrapped && w.recovery == null);
+        check("ours gets it as it is", !Way.of(list(""), phone("r0", "k0", "23", "1.1.0", room), "en").restarts.get(0).wrapped);
+        check("one the list does not have is no reason to pass on its word", Way.of(list(""), phone("r0", "k0", "23", "OrangeFox R12.0_3", room), "en").restarts.get(0).wrapped);
+        Plan.Phone stock = phone("r0", "k0", "23", null, room);
+        stock.stock = true;
+        w = Way.of(list("," + release("2.6.0", "24", ",\"file\":" + file("a1"))), stock, "en");
+        check("the stock recovery installs nothing, and the app still comes", w.app != null && w.restarts.isEmpty());
+        stock.app = "24";
+        w = Way.of(list("," + release("2.6.0", "24", ",\"file\":" + file("a1"))), stock, "en");
+        check("then it says so, and offers no whole ROM either", w.app == null && w.restarts.isEmpty() && w.problem.startsWith("recovery") && w.whole == null && "1.4.2".equals(w.blocked));
         w = Way.of(list(""), phone("r2", "k0", "23", null, room), "en");
         check("and is left alone when there is no ROM to install", w.restarts.isEmpty() && w.recovery == null && w.whole == null);
         w = Way.of(list("," + release("2.6.0", "24", ",\"file\":" + file("a1"))), phone("r0", "k0", "23", "1.1.0", room), "en");
